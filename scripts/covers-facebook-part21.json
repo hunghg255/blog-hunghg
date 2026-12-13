@@ -1,0 +1,306 @@
+[
+  {
+    "file": "fb-animation-chain-lateness.png",
+    "eyebrow": "FACEBOOK #188",
+    "title": "Animation chains that never drift",
+    "accent": "#1877f2",
+    "fileName": "rafAnimation.ts",
+    "codeLines": [
+      [
+        [
+          "start = now",
+          "#7dd3fc"
+        ],
+        [
+          " - lateness",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// end timer writes the last frame",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          ".checkpoint",
+          "#7dd3fc"
+        ],
+        [
+          "(0.5, next)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "chain",
+    "results": [
+      [
+        "ends on schedule",
+        "#34d399"
+      ],
+      [
+        "last value written",
+        "#34d399"
+      ],
+      [
+        "user scroll wins",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-easing-function-algebra.png",
+    "eyebrow": "FACEBOOK #189",
+    "title": "The algebra of easing curves",
+    "accent": "#1877f2",
+    "fileName": "easing.ts",
+    "codeLines": [
+      [
+        [
+          "reflect",
+          "#7dd3fc"
+        ],
+        [
+          "(quadIn)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "inOutOf",
+          "#7dd3fc"
+        ],
+        [
+          "(backIn)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// f(0) = 0, f(1) = 1",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "curve",
+    "results": [
+      [
+        "ends pinned",
+        "#34d399"
+      ],
+      [
+        "back dips 10%",
+        "#ff8a3d"
+      ],
+      [
+        "CSS linear() out",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-emoticon-boundary-replace.png",
+    "eyebrow": "FACEBOOK #190",
+    "title": "Turning :) into emoji at the right time",
+    "accent": "#1877f2",
+    "fileName": "emoticons.ts",
+    "codeLines": [
+      [
+        [
+          "(?<=^|\\s)",
+          "#fcd34d"
+        ],
+        [
+          ":)",
+          "#7dd3fc"
+        ],
+        [
+          "(?=\\s|$)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// longest code first",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "replaceWhileTyping",
+          "#7dd3fc"
+        ],
+        [
+          "(caret)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "text",
+    "results": [
+      [
+        ":) :) both replaced",
+        "#34d399"
+      ],
+      [
+        "caret stays put",
+        "#34d399"
+      ],
+      [
+        "a:)b untouched",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-video-scrubber-drag.png",
+    "eyebrow": "FACEBOOK #191",
+    "title": "A scrubber that holds while you drag",
+    "accent": "#1877f2",
+    "fileName": "scrubber.ts",
+    "codeLines": [
+      [
+        [
+          "dragReducer",
+          "#7dd3fc"
+        ],
+        [
+          "(state, move)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// same object if nothing changed",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "displayRatio",
+          "#7dd3fc"
+        ],
+        [
+          "({ drag, t })",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "scrubber",
+    "results": [
+      [
+        "no jump back after seek",
+        "#34d399"
+      ],
+      [
+        "rect measured once",
+        "#34d399"
+      ],
+      [
+        "keys clamp to end",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-date-range-presets-compare.png",
+    "eyebrow": "FACEBOOK #192",
+    "title": "Date ranges with presets and compare",
+    "accent": "#1877f2",
+    "fileName": "dateRangePresets.ts",
+    "codeLines": [
+      [
+        [
+          "resolvePreset",
+          "#7dd3fc"
+        ],
+        [
+          "('last_7_days')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "compareInterval",
+          "#7dd3fc"
+        ],
+        [
+          "('previous_month')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// half-open [start, end)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "range",
+    "results": [
+      [
+        "same length, just before",
+        "#34d399"
+      ],
+      [
+        "Mar 30 not empty",
+        "#34d399"
+      ],
+      [
+        "today in your zone",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-callback-dependency-arbiter.png",
+    "eyebrow": "FACEBOOK #193",
+    "title": "Run when enough events have happened",
+    "accent": "#1877f2",
+    "fileName": "callbackDeps.ts",
+    "codeLines": [
+      [
+        [
+          "bus.when",
+          "#7dd3fc"
+        ],
+        [
+          "(['user', 'config'], mount)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// persistent vs transient",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "inform",
+          "#7dd3fc"
+        ],
+        [
+          "('theme', t, 'state')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "bus",
+    "results": [
+      [
+        "runs once when all met",
+        "#34d399"
+      ],
+      [
+        "late subscriber gets state",
+        "#34d399"
+      ],
+      [
+        "false stops the rest",
+        "#ff8a3d"
+      ]
+    ]
+  }
+]

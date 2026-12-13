@@ -1,0 +1,648 @@
+---
+title: 'Học từ Facebook #189: Đại số của hàm easing, viết dạng "in" rồi suy ra "out" và "inOut"'
+description: 'Module Ease của facebook.com có hơn hai mươi đường cong easing nhưng chỉ viết thật vài công thức. Dạng "out" là phản chiếu của "in" qua tâm, dạng "inOut" ghép hai nửa, họ lũy thừa sinh từ một hàm makePowerIn(n), còn back, elastic, bounce nhận tham số. Bài này đọc Ease, chỉ ra vì sao expoOut(1) ra 0,999 thay vì 1, và viết lại kèm cách kiểm tra hình dạng đường cong và xuất ra CSS linear().'
+date: '2026-12-14T08:10'
+series: facebook
+seriesOrder: 189
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-easing-function-algebra.png
+tags: ['facebook', 'animation', 'easing', 'math', 'javascript']
+---
+
+Một hàm easing nhận tiến độ thời gian `t` trong `[0, 1]` và trả tiến độ chuyển động. `t` đi đều, kết quả thì nhanh dần, chậm dần, vượt quá rồi quay lại, hay nảy. Thư viện nào cũng có một bảng dài: `quadIn`, `quadOut`, `quadInOut`, `cubicIn`... Nhìn bảng thì tưởng mỗi tên là một công thức. Thực ra phần lớn là cùng một công thức nhìn từ hướng khác.
+
+Module `Ease` (file `59.js` của [facebook-codebase](https://github.com/hunghg255/codebase/tree/main/facebook-codebase)) được bộ chọn emoji (`EmojiFullPicker.react`) và carousel (`XUICarouselAnimator`) dùng. Nó gọn vì đi đúng con đường đó: viết dạng "in", rồi dùng hai phép biến đổi để có phần còn lại. Bài [#27](/blogs/facebook-keyframes-loop-cubic-bezier) nói về cách giải `cubic-bezier`; bài này nói về các đường cong không phải bezier.
+
+> [!TIP]
+> **Tóm tắt**
+> - **Phản chiếu**: `out(t) = 1 − in(1 − t)`. Đường cong nhanh dần lật thành chậm dần, và ngược lại.
+> - **Ghép**: `inOut(t)` chạy `in` nén vào nửa đầu và `out` nén vào nửa sau: `t < 0.5 ? in(2t)/2 : 0.5 + out(2t − 1)/2`.
+> - Họ lũy thừa (quad, cubic, quart...) là `makePowerIn(n) = t ↦ tⁿ`. Bản gốc cắt kết quả về 4 chữ số thập phân.
+> - `back(s) = t²((s + 1)t − s)` lùi xuống dưới 0 trước khi đi tới; `elastic(a, p)` là sin tắt dần theo `2^(−10t)`; `bounceOut` là bốn cung parabol.
+> - Cạm bẫy: `expoOut(t) = 1 − 2^(−10t)` cho `expoOut(1) ≈ 0,999`. Hoạt ảnh dừng thiếu 0,1%. Bản viết lại kẹp hai đầu cho mọi đường cong.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/easing-algebra" title="Demo easing-algebra" loading="lazy" style="height: 700px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/easing-algebra" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/easing.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/easing.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+Chọn một họ đường cong và kéo tham số. Ba biểu đồ là `in`, `out` và `inOut` của cùng một công thức; chấm tròn chạy theo `out`. Chọn `expo` rồi tắt "kẹp hai đầu" để thấy `out(1)` ra 0,9990. Dòng cuối là đường cong đó viết thành `linear()` của CSS.
+
+## Facebook làm thế nào?
+
+### Hai phép biến đổi
+
+```js
+// (rút gọn)
+makePowerIn: function (n) {
+  return function (t) {
+    var v = Math.pow(t, n);
+    return ((v * 1e4) | 0) / 1e4;
+  };
+},
+makePowerOut: function (n) {
+  var easeIn = Ease.makePowerIn(n);
+  return function (t) { return 1 - easeIn(1 - t); };
+},
+makePowerInOut: function (n) {
+  var easeIn = Ease.makePowerIn(n), easeOut = Ease.makePowerOut(n);
+  return function (t) {
+    return t < 0.5 ? 0.5 * easeIn(t * 2) : 0.5 * easeOut(t * 2 - 1) + 0.5;
+  };
+},
+```
+
+Cùng khuôn đó lặp lại cho `expo`, `circ`, `bounce`, `elastic`, `back`: mỗi họ viết một chiều, hai chiều còn lại là `1 − f(1 − t)` và phép ghép hai nửa. Chỉ có hai chỗ viết tay: `sineInOut` dùng công thức đóng `−0.5(cos(πt) − 1)` (trùng với kết quả ghép), và `expo`, `circ` viết dạng "out" làm gốc rồi suy ra "in".
+
+### Các họ có tham số
+
+```js
+// (rút gọn)
+makeBackIn: function (s) {
+  return function (t) { return t * t * ((s + 1) * t - s); };
+},
+makeBackInOut: function (s) {
+  s = s * 1.525;
+  /* ghép makeBackIn(s) và makeBackOut(s) như trên */
+},
+makeElasticOut: function (amplitude, period) {
+  var a = amplitude < 1 ? 1 : amplitude, TAU = Math.PI * 2;
+  return function (t) {
+    if (t === 0 || t === 1) return t;
+    var shift = (period / TAU) * Math.asin(1 / a);
+    return a * Math.pow(2, -10 * t) * Math.sin(((t - shift) * TAU) / period) + 1;
+  };
+},
+```
+
+Giá trị mặc định được tạo sẵn: `elasticOut = makeElasticOut(1, 0.3)`, `backOut = makeBackOut(1.7)`. `makeElasticInOut` nhân chu kỳ với 1,5, `makeBackInOut` nhân độ lùi với 1,525. Cả hai là hằng số kinh nghiệm để dạng hai chiều trông cân với dạng một chiều.
+
+`bounceOut` là công thức kinh điển của Robert Penner: bốn parabol `7.5625·t²` dịch theo các mốc `1/2.75`, `2/2.75`, `2.5/2.75`. Mỗi cung thấp hơn cung trước, chạm 1 ở cuối mỗi cung.
+
+## Bên trong: vì sao phản chiếu và ghép luôn đúng
+
+**Phản chiếu.** Nếu `in(0) = 0` và `in(1) = 1` thì `out(0) = 1 − in(1) = 0` và `out(1) = 1 − in(0) = 1`: hai đầu giữ nguyên. Đạo hàm `out'(t) = in'(1 − t)`, tức độ dốc đầu của `out` là độ dốc cuối của `in`. `quadIn` có dốc 0 ở đầu, dốc 2 ở cuối, nên `quadOut` có dốc 2 ở đầu, 0 ở cuối: bắt đầu nhanh, dừng êm. Về hình học, đồ thị `out` là đồ thị `in` quay 180° quanh điểm `(0.5, 0.5)`.
+
+**Ghép.** Ở `t = 0.5`, nửa đầu cho `in(1)/2 = 0.5` và nửa sau cho `0.5 + out(0)/2 = 0.5`: liền mạch. Độ dốc hai bên chỗ nối là `in'(1)` và `out'(0) = in'(1)`: bằng nhau, nên đường cong trơn ở giữa. Với `cubicInOut`, độ dốc ở giữa là 3.
+
+**Vượt quá.** `backIn(t) = t²((s + 1)t − s)` có cực tiểu tại `t = 2s / (3(s + 1))`. Với `s ≈ 1,70158`, cực tiểu là −0,1: lùi đúng 10%. Đó là nguồn gốc con số lạ 1,70158 trong các thư viện. Facebook làm tròn thành 1,7, lùi khoảng 9,98%.
+
+**Đầu mút sai.** `expoOut(t) = 1 − 2^(−10t)` tiến tới 1 nhưng không chạm: `2^(−10) = 1/1024`, nên `expoOut(1) = 0,99902`. Lật lại, `expoIn(0) = 0,00098`. Một hoạt ảnh từ 0 tới 1000 px bằng `expoOut` dừng ở 999 px, trừ khi engine tự ghi giá trị cuối khi xong. `Animation` ([#188](/blogs/facebook-animation-chain-lateness)) gọi `ease(1)` ở khung cuối và ghi thẳng kết quả, nên nếu truyền `Ease.expoOut` vào thì dính sai số này. `makeElasticOut` thì tự kiểm tra `t === 0 || t === 1`.
+
+## Viết lại
+
+::: spoiler `src/lib/easing.ts`: phản chiếu, ghép, các họ có tham số, kẹp hai đầu, kiểm tra hình dạng
+
+```ts
+/**
+ * Viết lại ý tưởng của module `Ease` (facebook.com): mọi đường cong easing dựng từ vài phép biến đổi.
+ * - Hàm "in" là gốc; "out" là phản chiếu qua tâm: out(t) = 1 − in(1 − t);
+ * - "inOut" ghép nửa đầu của in với nửa sau của out;
+ * - họ lũy thừa (quad, cubic, quart...) sinh từ một hàm makePowerIn(n);
+ * - back (vượt quá rồi quay lại), elastic (dao động tắt dần), bounce (nảy) có tham số.
+ * Khác bản gốc: bản gốc làm tròn lũy thừa về 4 chữ số và expoOut(1) = 1 − 2^-10 ≈ 0.999;
+ * bản viết lại kẹp hai đầu để mọi đường cong đi qua đúng (0, 0) và (1, 1).
+ */
+
+export type Ease = (t: number) => number;
+
+/** Bọc một đường cong để t ≤ 0 trả 0 và t ≥ 1 trả 1, đúng tuyệt đối ở hai đầu. */
+export function pinEnds(f: Ease): Ease {
+  return (t) => (t <= 0 ? 0 : t >= 1 ? 1 : f(t));
+}
+
+/** out(t) = 1 − in(1 − t): chậm dần thay vì nhanh dần. */
+export function reflect(easeIn: Ease): Ease {
+  return (t) => 1 - easeIn(1 - t);
+}
+
+/** Nửa đầu chạy `easeIn` nén vào [0, 0.5], nửa sau chạy bản phản chiếu nén vào [0.5, 1]. */
+export function inOutOf(easeIn: Ease): Ease {
+  const out = reflect(easeIn);
+  return (t) => (t < 0.5 ? easeIn(t * 2) / 2 : 0.5 + out(t * 2 - 1) / 2);
+}
+
+export function makePowerIn(n: number): Ease {
+  return pinEnds((t) => Math.pow(t, n));
+}
+export function makePowerOut(n: number): Ease {
+  return pinEnds(reflect(makePowerIn(n)));
+}
+export function makePowerInOut(n: number): Ease {
+  return pinEnds(inOutOf(makePowerIn(n)));
+}
+
+export const linear: Ease = (t) => t;
+export const quadIn = makePowerIn(2);
+export const quadOut = makePowerOut(2);
+export const quadInOut = makePowerInOut(2);
+export const cubicIn = makePowerIn(3);
+export const cubicOut = makePowerOut(3);
+export const cubicInOut = makePowerInOut(3);
+
+export const sineIn: Ease = pinEnds((t) => 1 - Math.cos((t * Math.PI) / 2));
+export const sineOut: Ease = pinEnds((t) => Math.sin((t * Math.PI) / 2));
+export const sineInOut: Ease = pinEnds((t) => -(Math.cos(Math.PI * t) - 1) / 2);
+
+/** 2^(10(t−1)) không bằng 0 ở t = 0 (≈ 0.001), nên phải kẹp đầu. */
+export const expoIn: Ease = pinEnds((t) => Math.pow(2, 10 * (t - 1)));
+export const expoOut: Ease = pinEnds(reflect((t) => Math.pow(2, 10 * (t - 1))));
+export const expoInOut: Ease = pinEnds(inOutOf((t) => Math.pow(2, 10 * (t - 1))));
+
+export const circIn: Ease = pinEnds((t) => 1 - Math.sqrt(1 - t * t));
+export const circOut: Ease = pinEnds(reflect(circIn));
+export const circInOut: Ease = pinEnds(inOutOf(circIn));
+
+/** back: lùi xuống dưới 0 một chút rồi mới đi tới. s càng lớn lùi càng sâu (1.70158 ≈ lùi 10%). */
+export function makeBackIn(s = 1.70158): Ease {
+  return pinEnds((t) => t * t * ((s + 1) * t - s));
+}
+export function makeBackOut(s = 1.70158): Ease {
+  return pinEnds(reflect(makeBackIn(s)));
+}
+/** Bản gốc nhân s với 1.525 cho inOut để độ vượt mỗi nửa trông bằng bản một chiều. */
+export function makeBackInOut(s = 1.70158): Ease {
+  return pinEnds(inOutOf(makeBackIn(s * 1.525)));
+}
+
+/** bounce out kinh điển: bốn cung parabol, hằng 7.5625 và 2.75 (trích Robert Penner). */
+export const bounceOut: Ease = pinEnds((t) => {
+  const k = 7.5625;
+  const d = 2.75;
+  if (t < 1 / d) return k * t * t;
+  if (t < 2 / d) return k * (t -= 1.5 / d) * t + 0.75;
+  if (t < 2.5 / d) return k * (t -= 2.25 / d) * t + 0.9375;
+  return k * (t -= 2.625 / d) * t + 0.984375;
+});
+export const bounceIn: Ease = pinEnds(reflect(bounceOut));
+
+/**
+ * Nảy `bounces` lần, dựng từ |cos|: biên độ giảm theo (1 − t)² và tần số cố định.
+ * Ý giống makeBounceOut(n) của bản gốc, công thức là của tôi.
+ */
+export function makeBounceOut(bounces = 3): Ease {
+  const n = Math.max(1, Math.round(bounces));
+  return pinEnds((t) => 1 - Math.abs(Math.cos(t * Math.PI * (n + 0.5))) * (1 - t) * (1 - t));
+}
+
+/**
+ * Dao động tắt dần quanh 1. amplitude < 1 bị nâng lên 1 (như bản gốc: c = max(1, a)),
+ * period là chu kỳ tính theo tỉ lệ thời lượng.
+ */
+export function makeElasticOut(amplitude = 1, period = 0.3): Ease {
+  const a = Math.max(1, amplitude);
+  const s = (period / (2 * Math.PI)) * Math.asin(1 / a);
+  return pinEnds((t) => a * Math.pow(2, -10 * t) * Math.sin(((t - s) * (2 * Math.PI)) / period) + 1);
+}
+export function makeElasticIn(amplitude = 1, period = 0.3): Ease {
+  return pinEnds(reflect(makeElasticOut(amplitude, period)));
+}
+
+export const backIn = makeBackIn();
+export const backOut = makeBackOut();
+export const backInOut = makeBackInOut();
+export const elasticOut = makeElasticOut();
+export const elasticIn = makeElasticIn();
+
+/** Lấy mẫu đều n + 1 điểm (để vẽ, so sánh hoặc xuất ra keyframes CSS linear()). */
+export function sample(f: Ease, n = 20): number[] {
+  const out: number[] = [];
+  for (let i = 0; i <= n; i++) out.push(f(i / n));
+  return out;
+}
+
+export interface Shape {
+  /** Nhỏ nhất và lớn nhất trên [0, 1]: vượt khỏi [0, 1] nghĩa là có lùi hoặc vượt quá. */
+  min: number;
+  max: number;
+  /** Không bao giờ đi lùi. */
+  monotonic: boolean;
+  /** Số lần đổi chiều (bounce, elastic có nhiều). */
+  turns: number;
+}
+
+export function shapeOf(f: Ease, n = 400): Shape {
+  const ys = sample(f, n);
+  let min = Infinity;
+  let max = -Infinity;
+  let turns = 0;
+  let dir = 0;
+  for (let i = 0; i < ys.length; i++) {
+    min = Math.min(min, ys[i]);
+    max = Math.max(max, ys[i]);
+    if (i === 0) continue;
+    const d = Math.sign(ys[i] - ys[i - 1]);
+    if (d !== 0 && dir !== 0 && d !== dir) turns++;
+    if (d !== 0) dir = d;
+  }
+  return { min, max, monotonic: turns === 0 && ys[ys.length - 1] >= ys[0], turns };
+}
+
+/** Xuất chuỗi `linear(...)` của CSS Easing Level 2 để dùng đường cong ngay trong CSS. */
+export function toCssLinear(f: Ease, n = 20): string {
+  return `linear(${sample(f, n)
+    .map((v) => +v.toFixed(4))
+    .join(', ')})`;
+}
+
+export const catalog: Record<string, Ease> = {
+  linear,
+  quadIn,
+  quadOut,
+  quadInOut,
+  cubicIn,
+  cubicOut,
+  cubicInOut,
+  sineIn,
+  sineOut,
+  sineInOut,
+  expoIn,
+  expoOut,
+  expoInOut,
+  circIn,
+  circOut,
+  circInOut,
+  backIn,
+  backOut,
+  backInOut,
+  elasticIn,
+  elasticOut,
+  bounceIn,
+  bounceOut,
+};
+```
+
+:::
+
+## Đi qua code
+
+- `pinEnds(f)` trả 0 cho `t ≤ 0` và 1 cho `t ≥ 1`. Mọi đường cong xuất ra đều bọc qua nó, nên `expoOut(1) === 1` và `t` hơi lệch khỏi `[0, 1]` (do sai số thời gian) không cho giá trị lạ.
+- `reflect` và `inOutOf` là hai phép biến đổi, viết một lần và dùng cho mọi họ. Bản gốc lặp lại phép ghép ở từng họ.
+- `makePowerIn` không cắt về 4 chữ số. Cắt bằng `| 0` cho kết quả bậc thang nhỏ (bước 0,0001); với hoạt ảnh 1000 px thì là bước 0,1 px, không thấy, nhưng cũng không có lợi gì.
+- `expo` lấy `2^(10(t − 1))` làm dạng "in" gốc, giống hệt `1 − expoOut(1 − t)` của bản gốc.
+- `makeBackIn` mặc định 1,70158 (lùi đúng 10%) thay vì 1,7.
+- `makeBounceOut(n)` là công thức riêng của tôi: `1 − |cos(πt(n + ½))|·(1 − t)²`, nảy `n` lần với biên độ giảm dần. Bản gốc có hàm cùng tên với công thức khác (`(1 − cos(πnt))(1 − t) + t` rồi gấp qua 1).
+- `makeElasticOut` giữ nguyên công thức và cách nâng biên độ dưới 1 lên 1 (biên độ nhỏ hơn 1 làm `asin(1/a)` không xác định).
+- `sample` lấy mẫu đều, `shapeOf` tính min, max và số lần đổi chiều, `toCssLinear` xuất ra hàm `linear()` của CSS Easing Level 2 để dùng cùng đường cong trong CSS.
+
+## Tại sao không làm cách khác?
+
+**Chỉ dùng `cubic-bezier`.** Bốn số mô tả được quad, cubic, sine, back khá sát. Không mô tả được bounce hay elastic (nhiều lần đổi chiều), và mỗi biến thể phải tra bảng bốn số riêng. Hàm JS thì lật và ghép được.
+
+**Viết riêng từng biến thể.** Ba lần nhiều code, ba lần nhiều chỗ sai. Đặc biệt dạng `inOut` viết tay hay sai ở chỗ nối (lệch 0,5 hoặc độ dốc không khớp).
+
+**Bảng tra sẵn (lookup table).** Nhanh hơn một chút, mất tham số liên tục. Với tối đa vài chục hoạt ảnh mỗi khung, gọi `Math.pow` hay `Math.sin` không đáng kể.
+
+## Edge case và cạm bẫy
+
+- **Đầu mút không chạm.** Mọi đường cong dựa trên `2^(−10t)` đều thiếu 1/1024 ở một đầu. Kẹp hai đầu, hoặc để engine tự ghi giá trị đích khi xong.
+- **Vượt khỏi [0, 1] là cố ý.** `back` và `elastic` cho giá trị âm hoặc lớn hơn 1. Thuộc tính không chịu giá trị đó (`opacity`, màu, `scale` âm) cần kẹp ở chỗ ghi, không phải ở hàm easing.
+- **`elastic` với chu kỳ quá lớn.** Chu kỳ lớn hơn khoảng 1 thì không thấy dao động, đường cong trông như `expoOut` lệch. Chu kỳ quá nhỏ (dưới 0,05) cho dao động nhanh hơn tần số khung hình, chuyển động thành nhiễu.
+- **`linear()` của CSS lấy mẫu đều.** Đường cong có góc nhọn (bounce) cần nhiều điểm; 20 điểm làm tròn mất đỉnh nảy. Tăng số mẫu hoặc đặt điểm có vị trí (`linear(0, 0.25 40%, ...)`).
+- **Trình duyệt cũ không có `linear()`.** Cần một `cubic-bezier` dự phòng khai báo trước.
+
+## Dùng trong dự án
+
+```ts
+import { backOut, cubicInOut, makeElasticOut, toCssLinear } from './easing';
+
+// Dùng trong engine JS
+engine.animate(target).to('x', 300).duration(400).ease(backOut).go();
+
+// Đường cong riêng: nảy mạnh hơn, chu kỳ ngắn hơn
+const springy = makeElasticOut(1.2, 0.25);
+
+// Đưa cùng đường cong vào CSS
+el.style.transition = `transform 600ms ${toCssLinear(springy, 40)}`;
+
+// Hoặc Web Animations API
+el.animate([{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }], {
+  duration: 300,
+  easing: toCssLinear(cubicInOut, 16),
+});
+```
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { backIn, backOut, bounceOut, catalog, cubicInOut, elasticOut, inOutOf, makePowerIn, quadOut, reflect, shapeOf, toCssLinear } from './easing';
+
+describe('easing', () => {
+  it('mọi đường cong đi qua đúng (0, 0) và (1, 1)', () => {
+    for (const [name, f] of Object.entries(catalog)) {
+      expect(f(0), name).toBe(0);
+      expect(f(1), name).toBe(1);
+    }
+  });
+
+  it('phản chiếu và ghép', () => {
+    const cube = makePowerIn(3);
+    expect(reflect(cube)(0.25)).toBeCloseTo(1 - 0.75 ** 3, 12);
+    expect(quadOut(0.5)).toBeCloseTo(0.75, 12);
+    expect(inOutOf(cube)(0.5)).toBeCloseTo(0.5, 12);
+    expect(cubicInOut(0.25) + cubicInOut(0.75)).toBeCloseTo(1, 12);
+  });
+
+  it('back lùi khoảng 10% rồi vượt quá ở chiều ngược lại', () => {
+    expect(shapeOf(backIn).min).toBeCloseTo(-0.1, 3);
+    expect(shapeOf(backOut).max).toBeCloseTo(1.1, 3);
+  });
+
+  it('elastic và bounce đổi chiều nhiều lần, inOut lũy thừa thì không', () => {
+    expect(shapeOf(elasticOut).turns).toBeGreaterThanOrEqual(3);
+    expect(shapeOf(bounceOut).turns).toBeGreaterThanOrEqual(3);
+    expect(shapeOf(cubicInOut).monotonic).toBe(true);
+  });
+
+  it('bounceOut khớp công thức Penner ở giữa', () => {
+    expect(bounceOut(0.5)).toBeCloseTo(0.765625, 9);
+  });
+
+  it('xuất ra linear() của CSS', () => {
+    expect(toCssLinear(makePowerIn(2), 4)).toBe('linear(0, 0.0625, 0.25, 0.5625, 1)');
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **CSS `cubic-bezier()` và từ khoá `ease-in`, `ease-out`.** Đủ cho phần lớn trường hợp, chạy trên compositor. Không có bounce, elastic.
+- **CSS `linear()` (Easing Level 2).** Cho viết đường cong bất kỳ bằng danh sách điểm, có trên các trình duyệt chính từ 2023. Cách gọn nhất để đưa bounce hay spring vào CSS: sinh chuỗi từ hàm JS như `toCssLinear`.
+- **easings.net, Penner equations.** Nguồn gốc của hầu hết công thức trong `Ease`, kể cả hằng số 7,5625 và 2,75 của bounce.
+- **Hoạt ảnh lò xo (Framer Motion, React Spring).** Không dùng hàm theo `t` mà giải phương trình lò xo theo thời gian, nên thời lượng do độ cứng và giảm chấn quyết định, và nhận được vận tốc ban đầu. Hợp với hoạt ảnh bị ngắt giữa chừng hơn easing cố định.
+- Trong series: [#27 vòng rAF chung và cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier), [#188 chuỗi hoạt ảnh không bị trôi](/blogs/facebook-animation-chain-lateness), [#115 sinh @keyframes lúc chạy](/blogs/facebook-runtime-keyframes).
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (194 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+*Phần 20*
+
+- [#128 Ảnh thu nhỏ từ video: chọn khung có JPEG dài nhất](/blogs/facebook-video-thumbnails)
+- [#129 Tự phát hiện video kẹt, không tin sự kiện waiting](/blogs/facebook-buffering-detector)
+- [#130 Một suất tải cho cả trang: hàng đợi ưu tiên cho video](/blogs/facebook-download-priority-queue)
+- [#131 Đồng hồ dùng chung: đếm thời gian xem một lần](/blogs/facebook-shared-stopwatch)
+- [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
+- [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
+
+*Phần 21*
+
+- [#134 Phím tắt theo lớp, và bộ lọc "đang gõ thì thôi"](/blogs/facebook-keyboard-shortcut-layers)
+- [#135 Regex hashtag cho mọi hệ chữ](/blogs/facebook-hashtag-unicode-regex)
+- [#136 Sự kiện giữa các tab qua localStorage](/blogs/facebook-cross-tab-events)
+- [#137 Ghép danh sách và thời lượng để dịch được](/blogs/facebook-list-duration-format)
+- [#138 Sao chép có đường lùi, Ctrl+K kiểu Emacs](/blogs/facebook-clipboard-kill-ring)
+- [#139 Bốn cái pool: object, khung hình, canvas, kích thước ảnh](/blogs/facebook-object-canvas-pools)
+
+*Phần 22*
+
+- [#140 Phát hiện chế độ tương phản cao bằng viền hai màu](/blogs/facebook-high-contrast-detect)
+- [#141 Theo dõi kích thước bằng iframe vô hình](/blogs/facebook-element-resize-iframe)
+- [#142 Textarea tự giãn bằng ô gương](/blogs/facebook-textarea-autosize-mirror)
+- [#143 Khung vùng chọn và thanh công cụ nổi](/blogs/facebook-selection-rect-toolbar)
+- [#144 Thanh tiến trình giả và dung lượng tệp](/blogs/facebook-fake-progress-file-size)
+- [#145 Backspace, xoá từ và Ctrl+T theo grapheme](/blogs/facebook-editor-word-commands)
+
+*Phần 23*
+
+- [#146 Popover ở cuối trang, Tab đi như nằm cạnh nút mở](/blogs/facebook-popover-inline-tab-order)
+- [#147 Web Push: đồng bộ mỗi lần tải trang, bấm thông báo về đúng tab](/blogs/facebook-web-push-registration)
+- [#148 Xin license DRM qua EME](/blogs/facebook-eme-drm-license)
+- [#149 Dán HTML vào editor: parse trơ, đổi thẻ thành khối](/blogs/facebook-draft-paste-html)
+- [#150 Một trình phát, nhiều chỗ hiển thị](/blogs/facebook-portable-video-places)
+- [#151 Cache tải trước video dùng một lần](/blogs/facebook-video-prefetch-cache)
+
+*Phần 24*
+
+- [#152 IntersectionObserver dự phòng, tự đo hình giao](/blogs/facebook-intersection-observer-fallback)
+- [#153 Đường dẫn hướng cho video 360 độ](/blogs/facebook-360-video-guide-path)
+- [#154 Nhiều luồng yêu cầu trên một kết nối MQTT](/blogs/facebook-request-streams-mqtt)
+- [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
+- [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
+- [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
+
+*Phần 26*
+
+- [#164 Âm báo chỉ kêu một lần dù mở nhiều tab](/blogs/facebook-sound-tab-dedupe)
+- [#165 Timer theo trang, huỷ hết khi chuyển trang mềm](/blogs/facebook-soft-nav-page-timers)
+- [#166 Đo thao tác theo kịch bản và trigger](/blogs/facebook-perf-scenario-triggers)
+- [#167 Tự đo tỉ lệ mất log](/blogs/facebook-funnel-loss-audit)
+- [#168 Tải bảng theo từng ô, gom thành hình chữ nhật](/blogs/facebook-field-granular-loader)
+- [#169 Hàng đợi tải ảnh có thu nhỏ và thử lại](/blogs/facebook-photo-upload-queue)
+
+*Phần 27*
+
+- [#170 Một bộ lắng nghe cho cả trang, hành vi viết trong HTML](/blogs/facebook-primer-event-delegation)
+- [#171 Đo độ trễ một cú click tới khung hình kế tiếp](/blogs/facebook-event-latency-profiler)
+- [#172 Dựng URL từ mẫu có khai báo kiểu](/blogs/facebook-typed-route-builder)
+- [#173 Gắn token chống CSRF đúng miền](/blogs/facebook-csrf-token-attach)
+- [#174 Gom ngữ cảnh log theo cây DOM](/blogs/facebook-dom-log-context)
+- [#175 Định dạng ngày theo khoảng thời gian](/blogs/facebook-period-date-format)
+
+*Phần 28*
+
+- [#176 Sổ ghi thanh cố định và cuộn tới phần tử](/blogs/facebook-viewport-bounds-scroll)
+- [#177 Ghép Resource Timing với request của ứng dụng](/blogs/facebook-resource-timing-match)
+- [#178 Cài đặt hai bản: hiển thị và đã xác nhận](/blogs/facebook-confirmed-shadow-settings)
+- [#179 TimeSlice, ngữ cảnh cho callback bất đồng bộ](/blogs/facebook-timeslice-async-context)
+- [#180 Cắt danh sách cho thanh bên vừa màn hình](/blogs/facebook-fit-lists-to-height)
+- [#181 Số liệu một phiên tìm kiếm](/blogs/facebook-search-session-metrics)
+
+*Phần 29*
+
+- [#182 Đọc marker JPEG và đoán ảnh 360](/blogs/facebook-jpeg-markers-photosphere)
+- [#183 Store có lịch sử, quay lui và phát lại](/blogs/facebook-store-revert-replay)
+- [#184 Ghi chú đo lường có kiểu và đối tượng rỗng](/blogs/facebook-typed-annotations-null-object)
+- [#185 Trạng thái giao diện ghi vào URL và đọc ngược](/blogs/facebook-view-state-url-roundtrip)
+- [#186 Khoảng năm, tháng, ngày giữa hai ngày](/blogs/facebook-calendar-period-diff)
+- [#187 Chấm xanh online tự tắt đúng lúc](/blogs/facebook-presence-expiry-timers)
+
+*Phần 30*
+
+- [#188 Chuỗi hoạt ảnh không bị trôi](/blogs/facebook-animation-chain-lateness)
+- **#189 Đại số của hàm easing** (bài này)
+- [#190 Đổi :) thành emoji đúng lúc](/blogs/facebook-emoticon-boundary-replace)
+- [#191 Thanh tua video kéo được](/blogs/facebook-video-scrubber-drag)
+- [#192 Khoảng ngày có preset và so sánh](/blogs/facebook-date-range-presets-compare)
+- [#193 Chạy hàm khi đủ nhiều sự kiện](/blogs/facebook-callback-dependency-arbiter)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+
+
+
+

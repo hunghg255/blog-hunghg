@@ -432,7 +432,7 @@ describe('viewStateUrl', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (188 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (194 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -683,6 +683,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - **#185 Trạng thái giao diện ghi vào URL và đọc ngược** (bài này)
 - [#186 Khoảng năm, tháng, ngày giữa hai ngày](/blogs/facebook-calendar-period-diff)
 - [#187 Chấm xanh online tự tắt đúng lúc](/blogs/facebook-presence-expiry-timers)
+
+*Phần 30*
+
+- [#188 Chuỗi hoạt ảnh không bị trôi](/blogs/facebook-animation-chain-lateness)
+- [#189 Đại số của hàm easing](/blogs/facebook-easing-function-algebra)
+- [#190 Đổi :) thành emoji đúng lúc](/blogs/facebook-emoticon-boundary-replace)
+- [#191 Thanh tua video kéo được](/blogs/facebook-video-scrubber-drag)
+- [#192 Khoảng ngày có preset và so sánh](/blogs/facebook-date-range-presets-compare)
+- [#193 Chạy hàm khi đủ nhiều sự kiện](/blogs/facebook-callback-dependency-arbiter)
 
 :::
 

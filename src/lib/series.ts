@@ -20,7 +20,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'facebook',
     title: 'Học từ mã nguồn Facebook',
     description:
-      'Đọc bundle JavaScript của facebook.com, rút ra 187 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
+      'Đọc bundle JavaScript của facebook.com, rút ra 193 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
     image: 'https://blog.hunghg.me/blogs/fb-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -53,6 +53,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 27: một bộ lắng nghe cho cả trang, đo độ trễ sự kiện, dựng URL có kiểu, gắn token chống CSRF, ngữ cảnh log theo DOM, định dạng ngày theo khoảng', from: 170, to: 175 },
       { title: 'Phần 28: sổ ghi thanh cố định khi cuộn, ghép Resource Timing với request, cài đặt hai bản có xác nhận, ngữ cảnh cho callback bất đồng bộ, cắt danh sách cho vừa thanh bên, số liệu phiên tìm kiếm', from: 176, to: 181 },
       { title: 'Phần 29: đọc marker JPEG để đoán ảnh 360, store có lịch sử quay lui và phát lại, ghi chú đo lường có kiểu với đối tượng rỗng, trạng thái giao diện ghi vào URL và đọc ngược, khoảng năm tháng ngày giữa hai ngày, chấm xanh online tự tắt đúng lúc', from: 182, to: 187 },
+      { title: 'Phần 30: chuỗi hoạt ảnh bù độ trễ để không bị trôi, đại số của hàm easing, đổi mặt cười thành emoji đúng ranh giới và đúng lúc, thanh tua video giữ vị trí khi kéo, khoảng ngày có preset và kỳ so sánh, chạy hàm khi đủ nhiều sự kiện', from: 188, to: 193 },
     ],
   },
   'system-design': {
