@@ -1,6 +1,6 @@
 ---
 title: 'Học từ mã nguồn Facebook: cách đọc code minify (mở đầu series)'
-description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 121 kỹ thuật frontend.'
+description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 127 kỹ thuật frontend.'
 date: '2026-10-27T11:10'
 series: facebook
 seriesOrder: 0
@@ -22,14 +22,14 @@ Series này đi qua những module mình thấy **hay nhất và dễ mang sang 
 > **Tóm tắt**
 > - Bundle JS của facebook.com đọc được, và chứa rất nhiều kỹ thuật frontend đáng học.
 > - Đọc được nó chỉ cần nắm vài quy ước: `__d` (define), `b("X")` (require), 6 tham số factory, gatekeeper `gkx`, `cr:` và `JSResource`.
-> - Series viết lại 121 kỹ thuật bằng React 19 + TypeScript, chia 18 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji.
+> - Series viết lại 127 kỹ thuật bằng React 19 + TypeScript, chia 19 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji, rồi chỉ báo đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên và đoán markdown.
 > - Nhiều bài chỉ ra lỗi thật trong code gốc (tên sự kiện gõ sai, regex lọt khoá, bộ rút hàng đợi bỏ đói trình duyệt), đã kiểm chứng bằng cách chạy lại.
 > - Các đoạn "Kiểm thử" trong bài là **bản phác** để bạn tham khảo, không nằm trong repo ví dụ.
 
 > [!WARNING]
 > Mã nguồn của facebook.com thuộc bản quyền của Meta và không có license cho phép tái sử dụng. Đừng copy nguyên văn vào dự án. Toàn bộ code trong series này được **viết lại từ đầu** dựa trên ý tưởng đọc được. Những đoạn code gốc trích trong bài chỉ dài vài dòng để phân tích. Những phần Meta đã open-source (React, [StyleX](https://stylexjs.com), [Lexical](https://lexical.dev), [fbt](https://facebook.github.io/fbt/)) thì nên dùng bản chính thức.
 
-Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 121 bài sau sẽ dễ đọc hơn nhiều.
+Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 127 bài sau sẽ dễ đọc hơn nhiều.
 
 ## Hệ module của facebook.com
 
@@ -191,7 +191,7 @@ Mẹo đọc nhanh cho mọi module:
 - **Đọc theo cụm.** Một tính năng thường gồm 5–15 module có tên giống nhau (`CometToaster*`, `Error*`). Đọc cả cụm dễ hiểu hơn đọc lẻ từng file.
 - **Kiểm chứng bằng cách viết lại và chạy thử.** Đó là cách mình làm cho cả series này.
 
-## 121 kỹ thuật trong series
+## 127 kỹ thuật trong series
 
 Series chia làm mười sáu phần. **Phần 1** (#1–#8) tập trung vào hạ tầng chạy ngầm: observer, logging, lỗi, mạng, focus. **Phần 2** (#9–#20) đi sang những thứ người dùng nhìn thấy: mẹo CSS không cần JS, thanh cuộn, modal, popover, tab, khung chat, bố cục ảnh. Cuối phần 2 là các kỹ thuật giữ cho một SPA chạy lâu vẫn nhanh và ổn định. **Phần 3** (#21–#37) là đợt đọc lại toàn bộ bundle, từng thư mục và từng file: Smart Compose, MQTT ngay trong trình duyệt, đo thời gian dùng, engine animation, bootloader, xử lý ảnh trong worker, kéo-thả và các module hạ tầng nhỏ. Ba phần tiếp theo đi sâu thêm một lượt nữa: **Phần 4** (#38–#42) là Messenger và realtime (đồng bộ tin nhắn theo seqID, ID sinh ở client, đo thời gian gửi tin, bộ điều phối request); **Phần 5** (#43–#50) là các module sản phẩm như composer, thanh toán, quảng cáo, Pages; **Phần 6** (#51–#57) là hạ tầng sâu: phát hiện script lạ, localStorage đầy quota, cache tuyến, lưới phím 2D, tách emoji, gom đọc/ghi DOM, hàng đợi lệnh video.
 
@@ -204,6 +204,8 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 **Phần 17** (#110–#115) là lượt đọc thứ sáu, bắt đầu từ sticker, mảng mà series chưa đụng tới: sticker động bằng sprite sheet và cách phát hiện WebP động, nút Like giữ lâu để to dần (Hot Like), bảng chọn sticker nhớ tab và danh sách gần đây. Sau đó là chuỗi luật quyết định video nào được tự phát trong feed, cách chuẩn hoá sự kiện cuộn chuột qua ba đời trình duyệt, và module sinh `@keyframes` lúc chạy.
 
 **Phần 18** (#116–#121) là lượt đọc thứ bảy, nhặt những mảnh nhỏ dùng ở khắp nơi: chuỗi chiến lược mở gợi ý mention khi gõ @ và khi chỉ gõ một tên viết hoa, nhãn "5 phút trước" dùng chung một bộ hẹn giờ và giờ của server, một LRU hết hạn bằng một bit. Sau đó là cách Messenger định dạng `*đậm*` `_nghiêng_` bằng regex có biên và tách khối code thành bong bóng, cái khoá giữa các tab bằng `localStorage` mà Banzai dùng, và phép đổi màu da, giới tính emoji trên mảng code point.
+
+**Phần 19** (#122–#127) là lượt đọc thứ tám: chỉ báo "đang nhập..." của chat với bộ hẹn giờ lười và một giây chờ trước khi báo, hàng đợi log sống trong RAM rồi xuống `localStorage` khi tab ẩn (kèm bốn lỗi nhỏ của bản gốc), cách rút gọn số "1,2K" mà không ra "1000K". Sau đó là bộ chặn bão log của Ads Power Editor, phép sắp xếp tự nhiên cho tên chiến dịch, và vài regex rẻ đoán người dùng có đang viết markdown không.
 
 | # | Kỹ thuật | Mang về được gì |
 | --- | --- | --- |
@@ -328,6 +330,12 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 | 119 | [Định dạng tin nhắn Messenger](/blogs/facebook-messenger-formatting) | Regex có biên, cây range, bong bóng code lệch vì emoji |
 | 120 | [Khoá giữa các tab bằng localStorage](/blogs/facebook-storage-mutex) | Ghi, setTimeout(0), đọc lại; khi nào cả hai tab cùng thắng |
 | 121 | [Màu da và giới tính emoji](/blogs/facebook-emoji-skin-tone) | Chỉ nhìn phần tử cuối, thứ tự bấm quyết định kết quả |
+| 122 | ["Đang nhập..." trong chat](/blogs/facebook-typing-indicator) | Bộ hẹn giờ lười thay cho reset mỗi phím, chờ một giây mới báo |
+| 123 | [Hàng đợi lưu khi tab ẩn](/blogs/facebook-persisted-queue) | RAM khi chạy, localStorage khi ẩn, khoá giữa tab khi khôi phục |
+| 124 | [Rút gọn số "1,2K"](/blogs/facebook-compact-number) | Làm tròn bằng số nguyên, kiểm tra tràn sang bậc kế tiếp |
+| 125 | [Chặn bão log](/blogs/facebook-log-suppressor) | Tốc độ trung bình theo khoá, một dòng cảnh báo, vòng quét thả khoá |
+| 126 | [Sắp xếp tự nhiên](/blogs/facebook-natural-sort) | Cắt đoạn số và chữ, so dãy số không qua Number, Intl.Collator numeric |
+| 127 | [Đoán markdown](/blogs/facebook-markdown-detect) | Chuỗi regex rẻ dừng sớm, luật nào khớp nhầm với văn bản thường |
 
 Tất cả demo được gom trong một project Vite nhỏ: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns). Bạn có thể clone về chạy `npm install && npm run dev`, hoặc [mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) để sửa code ngay trên trình duyệt.
 
@@ -350,7 +358,7 @@ Bắt đầu với bài đầu tiên: [Shared IntersectionObserver](/blogs/faceb
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (122 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (128 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -502,6 +510,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
 - [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
 - [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
 
 :::
 

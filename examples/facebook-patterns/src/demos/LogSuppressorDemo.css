@@ -1,0 +1,4 @@
+.ls-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.ls-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ls-table th, .ls-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+.ls-throttled td { background: color-mix(in oklab, var(--warn) 16%, transparent); }

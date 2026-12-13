@@ -1,0 +1,398 @@
+---
+title: 'Học từ Facebook #127: Đoán văn bản có phải markdown bằng vài regex rẻ'
+description: 'Facebook không bắt người dùng bật chế độ markdown: textProbablyWritingMarkdown đọc 1000 ký tự đầu, thử bảy regex theo thứ tự, khớp cái nào là dừng. Kết quả quyết định bình luận có được gửi với formatting_style MARKDOWN không, và composer có hỏi "bật markdown nhé?" trước khi đăng. Bài này đi qua các luật, chỉ ra luật nào khớp nhầm với tiếng Việt thường ngày, và viết lại một bộ chặt hơn.'
+date: '2026-12-13T21:50'
+series: facebook
+seriesOrder: 127
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-markdown-detect.png
+tags: ['facebook', 'markdown', 'regex', 'composer', 'heuristics']
+---
+
+Một ô nhập văn bản có hỗ trợ markdown phải chọn một trong hai cách khó chịu. Luôn hiển thị markdown thì người viết "Hàm `__init__` chạy trước" (không có backtick) sẽ thấy chữ *init* in đậm và mất hai dấu gạch dưới. Bắt bật một công tắc thì gần như không ai bật.
+
+Facebook chọn cách thứ ba: đoán. Một hàm nhỏ, `textProbablyWritingMarkdown`, nhìn văn bản và trả lời "có vẻ là markdown không". Nếu có, bình luận được gửi kèm `formatting_style: "MARKDOWN"` để server hiển thị có định dạng; còn composer đăng bài thì dừng lại hỏi người dùng một lần trước khi đăng.
+
+> [!TIP]
+> **Tóm tắt**
+> - **Chỉ đọc 1000 ký tự đầu.** Văn bản dài không làm regex chậm đi.
+> - **Bảy regex rẻ, thử theo thứ tự, khớp cái đầu tiên là dừng**: danh sách, dòng bắt đầu bằng `>` `+` `-`, dấu backtick, công thức `$…$`, chữ đậm, tiêu đề hoặc đường kẻ, liên kết.
+> - **Dùng ở hai chỗ**: bình luận (tự gắn `MARKDOWN` khi người dùng chưa chọn kiểu) và composer (hiện hộp hỏi một lần, rồi không hỏi lại).
+> - **Vài luật quá rộng** với văn bản thường: "-5 độ" ở đầu dòng, số điện thoại "+84" xuống dòng, "$5,$10", "`__init__`", emoji mặt ">.<" đều bị coi là markdown.
+> - **Bản viết lại** đòi dấu hiệu rõ hơn: có khoảng trắng sau ký hiệu, cặp đóng mở đầy đủ, liên kết có URL thật, và nhận cả danh sách đánh số.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/markdown-detect" title="Demo markdown-detect" loading="lazy" style="height: 760px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/markdown-detect" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/markdownDetect.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/markdownDetect.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+Module nằm trong `25.js`. Phần công khai, viết lại theo dạng bảng cho dễ đọc (bản gốc là một chuỗi `if` nối tiếp):
+
+```js
+const MAX = 1000;
+
+function textProbablyWritingMarkdown(text) {
+  if (text.length > MAX) text = text.slice(0, MAX);
+
+  const bullets = text.match(/^[*+-] /gm);
+  if (bullets && bullets.length > 1) return true;                    // ≥ 2 dòng danh sách
+
+  if (/^[\t ]*[>+-]/m.test(text)) return true;                       // dòng mở đầu bằng > + -
+  if (/`/.test(text)) return true;                                   // backtick bất kỳ
+  if (/\$([^ \t\n$]([^$]*[^ \t\n$])?)\$/.test(text)) return true;    // $công thức$
+  if (/__([\s\S]+?)__(?!_)|\*\*([\s\S]+?)\*\*(?!\*)/.test(text)) return true; // đậm
+  if (/(^\s{0,3}#{2,6}[^#])|(^\s*[-=]{5,}\s*$)/m.test(text)) return true;      // ## tiêu đề, -----
+  if (/\]\(|\]\[/.test(text)) return true;                           // ](  hoặc  ][
+
+  if (!CurrentUser.isEmployee()) return false;
+  // ... với tài khoản nhân viên: thêm vài chục regex nhận mã nội bộ (diff, task, paste, ...)
+  return false;
+}
+```
+
+Phần cuối cho thấy markdown ở Facebook có một chức năng nữa trong nội bộ: các mã tham chiếu như mã diff hay mã task được tự biến thành liên kết khi hiển thị, nên văn bản chứa chúng cũng nên được gửi dưới dạng markdown. Danh sách đó viết tay và có dấu vết chép dán (một regex ghép `BK` với `nt` thay vì `bk`); ở đây chỉ bàn phần áp dụng cho mọi người.
+
+Chỗ dùng thứ nhất, khi dựng dữ liệu bình luận:
+
+```js
+formatting_style: state.formattingStyle == null && textProbablyWritingMarkdown(text)
+  ? 'MARKDOWN'
+  : state.formattingStyle,
+```
+
+Người dùng đã chọn kiểu định dạng thì tôn trọng; chưa chọn thì đoán.
+
+Chỗ dùng thứ hai, trong luồng đăng bài của composer. Rút gọn:
+
+```js
+let shouldIntercept = config.attemptMarkdownIntercept && !richTextBlocks && !alreadyMarkdown;
+shouldIntercept = shouldIntercept && !MarkdownStore.interceptAttempted(composerId);
+
+if (shouldIntercept && textProbablyWritingMarkdown(getMessageText(composerId))) {
+  setTimeout(() => ComposerActions.postFinally(composerId, null), 0);
+  MarkdownActions.showIntercept(composerId);   // "Có vẻ bạn đang viết markdown, bật định dạng nhé?"
+  return;                                      // không đăng lần này
+}
+```
+
+Hai điều đáng chú ý. Hộp hỏi chỉ hiện **một lần** cho mỗi composer (`interceptAttempted`): người dùng bấm "Không" rồi bấm Đăng lần nữa thì bài được đăng ngay, không bị hỏi lại. Và kiểm tra bị bỏ qua khi bài đã có khối rich text hoặc đã ở chế độ markdown: đoán chỉ dành cho văn bản thuần.
+
+## Bên trong: vì sao là chuỗi regex, không phải parser
+
+Một parser markdown thật (như `marked`, `micromark`) cho câu trả lời chính xác: văn bản này sinh ra những nút gì. Nhưng nó nặng hơn nhiều, và câu hỏi ở đây không cần độ chính xác đó. Câu hỏi là "người này có **định** viết markdown không", và chuỗi regex trả lời rẻ:
+
+- **Dừng sớm.** Luật đầu tiên khớp là đủ, không cần chạy hết.
+- **Giới hạn đầu vào.** 1000 ký tự đầu. Nếu người dùng định viết markdown, dấu hiệu thường xuất hiện sớm. Giới hạn này cũng chặn trường hợp regex lười `[\s\S]+?` của luật chữ đậm phải quét rất xa trên một văn bản dài có `**` mở mà không có cặp đóng.
+- **Thứ tự theo độ phổ biến.** Danh sách và dòng gạch đầu dòng lên trước, vì đó là thứ người ta hay viết nhất trong bình luận.
+
+Hàm này chạy khi bấm gửi, không chạy theo từng phím gõ, nên chi phí thậm chí còn ít quan trọng hơn. Nhưng nó chạy trên **mọi** bình luận không chọn kiểu định dạng, tức gần như mọi bình luận.
+
+## Bên trong: luật nào khớp nhầm
+
+Chạy bộ luật công khai trên vài câu tiếng Việt bình thường (demo có sẵn danh sách này):
+
+| Câu | Luật gốc khớp | Có phải markdown? |
+| --- | --- | --- |
+| `-5 độ ở Sa Pa sáng nay` | dòng mở đầu bằng `-` | Không |
+| `Gọi mình qua số` ⏎ `+84 912 345 678 nhé` | dòng mở đầu bằng `+` | Không |
+| `>.< buồn ghê` | dòng mở đầu bằng `>` | Không |
+| `Giá: $5,$10,$20` | công thức `$5,$` | Không |
+| `Hàm __init__ chạy trước` | đậm `__init__` | Không (nhưng hiển thị markdown sẽ phá nó) |
+| `Kết quả:` ⏎ `=====` ⏎ `Đậu rồi!` | đường kẻ | Không |
+| `Đọc [1][2]` | `][` | Không |
+| `Mai mình đi:` ⏎ `1. Chợ` ⏎ `2. Siêu thị` | (không khớp) | Có |
+
+Thủ phạm chính là luật thứ hai, `^[\t ]*[>+-]`: **một** dòng bất kỳ bắt đầu bằng `>`, `+` hoặc `-`, không cần khoảng trắng phía sau. Nó rộng tới mức làm luật thứ nhất (cần ≥ 2 dòng `- ` có khoảng trắng) gần như thừa: mọi văn bản khớp luật một với `+` hoặc `-` đều đã khớp luật hai. Chỉ danh sách dấu `*` là luật một bắt được mà luật hai không.
+
+Ngược lại, danh sách đánh số ("1. … 2. …"), một trong những cấu trúc markdown hay gặp nhất, không có luật nào bắt.
+
+Đoán nhầm theo hướng "có" thì sao? Với bình luận, server hiển thị nó như markdown. Câu "-5 độ" vẫn hiển thị đúng, vì một dấu `-` không có khoảng trắng phía sau không tạo danh sách trong CommonMark. Nhưng `__init__` thành chữ đậm, và `$5,$` có thể thành công thức nếu trình hiển thị hỗ trợ toán. Với composer, người dùng bị hỏi một câu không liên quan, một lần.
+
+## Viết lại
+
+::: spoiler `src/lib/markdownDetect.ts`: LEGACY_RULES, STRICT_RULES, detectMarkdown
+
+```ts title=src/lib/markdownDetect.ts
+export interface Rule {
+  name: string;
+  re: RegExp;
+  min?: number; // số lần khớp tối thiểu
+}
+
+export const STRICT_RULES: Rule[] = [
+  { name: 'danh sách (≥ 2 dòng)', re: /^[\t ]*(?:[*+-]|\d{1,3}[.)])[\t ]+\S/gm, min: 2 },
+  { name: 'trích dẫn "> "', re: /^[\t ]*>[\t ]+\S/m },
+  { name: 'code `x` hoặc ```', re: /`[^`\n]+`|^```/m },
+  { name: 'đậm **x**', re: /\*\*\S(?:[^*\n]*\S)?\*\*/ },
+  { name: 'tiêu đề ## ', re: /^\s{0,3}#{2,6}[\t ]+\S/m },
+  { name: 'liên kết [chữ](url)', re: /\[[^\]\n]+\]\((?:https?:\/\/|\/)[^)\s]+\)/ },
+];
+
+export const MAX_SCAN = 1000;
+
+export function detectMarkdown(text: string, rules: Rule[] = LEGACY_RULES): Detection {
+  const s = text.length > MAX_SCAN ? text.slice(0, MAX_SCAN) : text;
+  for (const r of rules) {
+    if ((r.min ?? 1) > 1) {
+      const all = s.match(r.re.global ? r.re : new RegExp(r.re.source, r.re.flags + 'g'));
+      if (all && all.length >= (r.min ?? 1))
+        return { probable: true, rule: r.name, match: all.slice(0, 2).join(' | '), scanned: s.length };
+    } else {
+      const m = s.match(r.re.global ? new RegExp(r.re.source, r.re.flags.replace('g', '')) : r.re);
+      if (m) return { probable: true, rule: r.name, match: m[0], scanned: s.length };
+    }
+  }
+  return { probable: false, scanned: s.length };
+}
+```
+
+:::
+
+## Đi qua code
+
+1. **Luật là dữ liệu.** Mỗi luật có tên, regex và số lần khớp tối thiểu. `detectMarkdown` trả về luật nào khớp và đoạn khớp, nên demo (và log phân tích của bạn) biết **vì sao** một văn bản bị coi là markdown. Muốn tinh chỉnh thì đo trên dữ liệu thật rồi sửa bảng.
+2. **Danh sách cần khoảng trắng và nội dung**: `- trứng` khớp, `-5` không. Nhận cả `1.` và `1)`. Vẫn cần ít nhất hai dòng, vì một dòng gạch đầu dòng đơn lẻ thường chỉ là cách viết.
+3. **Trích dẫn cần `> ` có khoảng trắng.** `>.<` và `>_<` không khớp.
+4. **Code cần cặp backtick trên cùng dòng** hoặc rào ` ``` ` ở đầu dòng. Một dấu backtick lạc (ví dụ dùng thay dấu nháy đơn) không đủ.
+5. **Đậm chỉ dùng `**`**, nội dung không bắt đầu hay kết thúc bằng khoảng trắng, không qua dòng. Bỏ `__x__` vì nó trùng với tên biến Python và các định danh kiểu `__proto__`.
+6. **Liên kết cần URL thật**: `[chữ](https://…)` hoặc đường dẫn bắt đầu bằng `/`. `[1][2]` không còn khớp.
+7. **Bỏ công thức `$…$` và đường kẻ `=====`.** Cả hai hiếm gặp với ý định markdown trong bình luận, và hay gặp với ý nghĩa khác (giá tiền, phân cách trang trí).
+
+## Tại sao không làm cách khác?
+
+**Parse thật rồi đếm nút.** Chạy `micromark` hoặc `marked`, xem có nút nào khác đoạn văn thuần. Chính xác về cú pháp nhưng vẫn không trả lời câu hỏi ý định: `__init__` là cú pháp đậm hợp lệ. Và tải một parser chỉ để đoán là đắt cho một ô bình luận.
+
+**Luôn bật markdown.** Cách của GitHub, Discord, Slack (với cú pháp riêng). Hợp khi người dùng là lập trình viên hoặc đã quen cú pháp. Facebook phục vụ hàng tỷ người không biết markdown là gì; với họ, ký tự lạ biến mất hoặc chữ tự in đậm là lỗi.
+
+**Định dạng WYSIWYG** (nút B, I trên thanh công cụ). Composer của Facebook có rich text, và kiểm tra bị bỏ qua khi bài đã có khối rich text. Đoán markdown là đường tắt cho người quen gõ ký hiệu.
+
+**Học máy.** Một bộ phân loại nhỏ có thể chính xác hơn, nhưng regex dễ đọc, dễ giải thích ("vì có dòng bắt đầu bằng `- `"), và chạy được ở cả client lẫn server mà không cần tải mô hình.
+
+## Edge case và cạm bẫy
+
+- **Cắt ở 1000 ký tự** có thể cắt đôi một cặp `**…**` hoặc một liên kết. Chấp nhận được: dấu hiệu khác thường đã xuất hiện trước đó.
+- **Regex chạy trên toàn chuỗi**, nên `^` cần cờ `m` để khớp đầu mỗi dòng. Quên `m` và luật danh sách chỉ xét dòng đầu tiên.
+- **Hỏi một lần là đủ.** Composer chỉ hiện hộp hỏi một lần cho mỗi lần soạn. Một lần hỏi nhầm là phiền; hỏi lại sau khi người dùng đã từ chối là bực.
+- **Tôn trọng lựa chọn tường minh.** Bình luận chỉ được đoán khi `formattingStyle` chưa có giá trị. Người dùng đã chọn "văn bản thuần" thì không đoán đè lên.
+- **Đoán nhầm theo hướng nào rẻ hơn?** Trong bình luận, hiển thị markdown cho văn bản thuần thường vô hại (CommonMark bỏ qua hầu hết ký hiệu đứng lẻ) nhưng thỉnh thoảng phá chữ (`__init__`). Hiển thị thuần cho văn bản markdown thì để lộ ký hiệu `**`. Bộ chặt hơn chọn lệch về phía "không".
+
+## Dùng trong dự án
+
+```ts
+import { detectMarkdown, STRICT_RULES } from './markdownDetect';
+
+function buildComment(text: string, chosenStyle?: 'PLAIN' | 'MARKDOWN') {
+  const d = chosenStyle ? null : detectMarkdown(text, STRICT_RULES);
+  analytics.track('comment_format_guess', { rule: d?.rule ?? null });  // đo trước khi tin
+  return { text, format: chosenStyle ?? (d?.probable ? 'MARKDOWN' : 'PLAIN') };
+}
+```
+
+Bắt đầu bằng việc chỉ ghi log luật nào khớp, chưa đổi cách hiển thị. Sau vài ngày, xem các văn bản bị đoán "có" và sửa luật hay khớp nhầm nhất.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { detectMarkdown, LEGACY_RULES, STRICT_RULES } from './markdownDetect';
+
+const plain = ['-5 độ ở Sa Pa sáng nay', 'Gọi mình qua số\n+84 912 345 678 nhé', '>.< buồn ghê', 'Giá: $5,$10,$20', 'Hàm __init__ chạy trước', 'Đọc [1][2]'];
+const md = ['Mua:\n- trứng\n- sữa', 'Mai mình đi:\n1. Chợ\n2. Siêu thị', 'Hôm nay **vui** quá', 'Dùng `npm i` để cài', 'Xem [tài liệu](https://example.com)'];
+
+describe('markdown detect', () => {
+  it('bộ gốc khớp nhầm văn bản thường', () => {
+    for (const t of plain) expect(detectMarkdown(t, LEGACY_RULES).probable).toBe(true);
+  });
+  it('bộ chặt không khớp nhầm', () => {
+    for (const t of plain) expect(detectMarkdown(t, STRICT_RULES).probable).toBe(false);
+  });
+  it('bộ chặt vẫn nhận markdown thật, kể cả danh sách đánh số', () => {
+    for (const t of md) expect(detectMarkdown(t, STRICT_RULES).probable).toBe(true);
+    expect(detectMarkdown(md[1], LEGACY_RULES).probable).toBe(false);
+  });
+  it('chỉ xét 1000 ký tự đầu', () => {
+    expect(detectMarkdown('a'.repeat(1200) + '**x**', STRICT_RULES).probable).toBe(false);
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **CommonMark** định nghĩa chính xác khi nào `- `, `> `, `**` tạo cấu trúc. Bộ luật chặt bám theo đó hơn (khoảng trắng sau ký hiệu danh sách và trích dẫn, cặp đóng mở không bắt đầu bằng khoảng trắng).
+- **GitHub, GitLab** luôn hiển thị markdown trong bình luận, có tab Preview để xem trước. Phù hợp với người dùng kỹ thuật.
+- **Slack, WhatsApp, Messenger** dùng cú pháp riêng tối giản (`*đậm*`, `_nghiêng_`, `~gạch~`) và luôn áp dụng; không cần đoán vì cú pháp ít va chạm với văn bản thường.
+- **Notion** (và Google Docs khi bật tự nhận markdown) chuyển ký hiệu thành định dạng ngay khi gõ (gõ `## ` thành tiêu đề, `- ` thành danh sách), và cho phép hoàn tác bằng Ctrl+Z nếu người dùng không muốn. Một cách khác để giải quyết cùng bài toán ý định.
+- **`marked`, `micromark`, `markdown-it`**: parser đầy đủ, dùng khi cần hiển thị, không cần khi chỉ đoán.
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (128 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- **#127 Đoán văn bản có phải markdown bằng regex rẻ** (bài này)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)

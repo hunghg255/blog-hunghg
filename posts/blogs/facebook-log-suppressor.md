@@ -1,0 +1,454 @@
+---
+title: 'Học từ Facebook #125: Chặn bão log, một dòng cảnh báo thay cho một nghìn dòng'
+description: 'Logger của Ads Power Editor bọc mọi sự kiện qua createLogSuppressor: đếm tốc độ trung bình theo từng khoá, quá ngưỡng thì tạm ngừng ghi và chỉ để lại một dòng "log_throttled", một vòng quét định kỳ thả khoá khi bão tan. Bài này đi qua 60 dòng đó, vì sao nó cho qua cả giây đầu của cơn bão, và viết lại có đếm số dòng đã bỏ.'
+date: '2026-12-13T21:30'
+series: facebook
+seriesOrder: 125
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-log-suppressor.png
+tags: ['facebook', 'logging', 'rate-limit', 'observability', 'performance']
+---
+
+Một lỗi nhỏ trong `useEffect` thiếu dependency, một listener `scroll` ghi log mỗi khung hình, một vòng lặp thử lại không có điểm dừng: chỉ cần một trong số đó là một sự kiện log có thể bắn hàng trăm lần mỗi giây. Hàng đợi log (như hàng đợi gom lô ở [#7 Banzai](/blogs/facebook-batch-logger)) phình ra, băng thông của người dùng bị tiêu cho dữ liệu vô nghĩa, và bảng thống kê phía server bị một sự kiện duy nhất lấn át.
+
+Ads Power Editor (công cụ quản lý quảng cáo hàng loạt của Facebook) có một lớp bảo vệ cho chuyện này, tên là `createLogSuppressor`. Nó dài khoảng 60 dòng, không phụ thuộc gì ngoài `Date.now` và `setInterval`, và đáng mang về cho bất kỳ logger phía client nào.
+
+> [!TIP]
+> **Tóm tắt**
+> - **Theo dõi theo khoá** (`category-event-action_type`): số lần, lần đầu, lần cuối, đang bị chặn hay không.
+> - **Tốc độ** = số lần / (lần cuối - lần đầu), tính bằng giây.
+> - **Chặn khi** đã quan sát đủ lâu (`> MIN_THROTTLE_PERIOD` giây) **và** tốc độ `> MAX_EVENTS_PER_SECOND`.
+> - **Lúc bắt đầu chặn** trả về `begin-throttle` kèm tốc độ: logger ghi đúng một sự kiện `log_throttled` và một cảnh báo trong console. Sau đó im lặng.
+> - **Vòng quét** mỗi `THROTTLE_RESET_PERIOD` giây xoá khoá đã im lặng quá lâu hoặc có tốc độ dưới ngưỡng: khoá được thả, đếm lại từ đầu.
+> - **Ngưỡng do server cấu hình**; đặt tốc độ tối đa bằng 0 là tắt hẳn.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/log-suppressor" title="Demo log-suppressor" loading="lazy" style="height: 760px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/log-suppressor" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/logSuppressor.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/logSuppressor.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+Module nằm trong `99.js`, và người dùng duy nhất của nó trong codebase là `PEAppLogger`, logger của Power Editor. Viết lại với tên dễ đọc:
+
+```js
+function createLogSuppressor(config) {
+  const stats = {};
+  let intervalId;
+
+  return {
+    throttler(key) {
+      const now = Date.now();
+      stats[key] ??= { count: 0, first: now, last: now, isThrottled: false };
+      const s = stats[key];
+      s.count++;
+      s.last = now;
+
+      if (!s.isThrottled) {
+        const span = (s.last - s.first) / 1000;
+        const rate = s.count / (span || 1);
+        if (span > config.MIN_THROTTLE_PERIOD && rate > config.MAX_EVENTS_PER_SECOND) {
+          s.isThrottled = true;
+          return { type: 'begin-throttle', avgCallsPerSecond: Math.round(rate) };
+        }
+      }
+      return s.isThrottled ? { type: 'throttled' } : { type: 'not-throttled' };
+    },
+
+    unthrottler: {
+      init() {
+        intervalId = setInterval(() => {
+          const now = Date.now();
+          for (const [key, s] of Object.entries(stats)) {
+            const idle = (now - s.last) / 1000;
+            const rate = s.count / ((s.last - s.first) / 1000);
+            if (idle > config.MIN_THROTTLE_PERIOD || rate < config.MAX_EVENTS_PER_SECOND) delete stats[key];
+          }
+        }, config.THROTTLE_RESET_PERIOD * 1000);
+      },
+      destroy() { clearInterval(intervalId); },
+    },
+  };
+}
+```
+
+Phía logger, trong constructor:
+
+```js
+const config = getByPath(PowerEditorConfig, ['config', 'LOG_THROTTLING']);
+if (config && config.MAX_EVENTS_PER_SECOND !== 0) {
+  const { throttler, unthrottler } = createLogSuppressor(config);
+  this.throttler = throttler;
+  unthrottler.init();
+}
+```
+
+Và trước mỗi lần ghi:
+
+```js
+shouldDrop(category, event, data) {
+  if (event === 'log_throttled') return false;        // dòng cảnh báo không bao giờ bị chặn
+  if (!this.throttler) return false;
+  let key = (category || '') + '-' + event;
+  if (data && data.action_type) key += '-' + data.action_type;
+
+  const verdict = this.throttler(key);
+  if (verdict.type === 'begin-throttle') {
+    FBLogger('ads').warn('Woah, %s is being logged too frequently (%s calls per second)! Temporarily throttling it.', event, verdict.avgCallsPerSecond);
+    this.logForAnalytics('errors', 'log_throttled', { ...data, original_event_name: category + '.' + event });
+    return true;
+  }
+  return verdict.type === 'throttled';
+}
+```
+
+Câu cảnh báo trong console là nguyên văn. Nó có hai người đọc: lập trình viên đang mở DevTools thấy ngay sự kiện nào đang bắn dày, và server nhận một sự kiện `log_throttled` để biết bao nhiêu phiên gặp chuyện này, với sự kiện gốc nào.
+
+## Bên trong: tốc độ trung bình và "quan sát đủ lâu"
+
+Hai điều kiện cùng phải đúng mới chặn.
+
+**Quan sát đủ lâu.** Nếu chỉ xét tốc độ, ba cú bấm trong 10 ms là 300 lần/giây. Bấm đúp, gõ phím nhanh, hay một vòng render tạo vài sự kiện liền nhau đều sẽ bị chặn nhầm. Điều kiện `span > MIN_THROTTLE_PERIOD` đòi sự kiện phải kéo dài một khoảng (ví dụ 1 giây) trước khi bị xét.
+
+Cái giá: toàn bộ khoảng quan sát đầu tiên được cho qua. Một cơn bão 100 lần/giây với ngưỡng quan sát 1 giây sẽ ghi khoảng 100 dòng trước khi bị chặn. Demo cho thấy rõ: bấm "Bão", số "dòng thật sự ghi" tăng lên khoảng 100 rồi đứng lại. Và mọi lời gọi trong cùng một mili giây (`span = 0`) đều qua, vì `span > MIN` không bao giờ đúng. Đó là đánh đổi có chủ ý: thà ghi thừa một giây còn hơn bỏ nhầm sự kiện thật.
+
+**Tốc độ trung bình kể từ lần đầu.** Không có cửa sổ trượt, không có mảng thời điểm, chỉ ba con số. Rẻ, nhưng nghe có vẻ dễ "pha loãng": một sự kiện đều đặn 2 lần/giây trong một giờ rồi đột nhiên bùng 100 lần/giây thì trung bình tăng rất chậm.
+
+Vòng quét chính là thứ giải quyết chuyện đó, dù không nói rõ ra. Ở mỗi vòng, khoá nào có tốc độ **dưới** ngưỡng đều bị xoá. Sự kiện đều đặn 2 lần/giây bị xoá ở mỗi vòng quét, nên lịch sử của nó không bao giờ dài quá một chu kỳ quét. Cơn bùng nổ tiếp theo bắt đầu đếm từ một khoá mới.
+
+## Bên trong: thả khoá khi bão tan
+
+Khoá đang bị chặn vẫn được đếm (`count++`, `last = now`). Vòng quét thả nó khi một trong hai điều kiện đúng:
+
+- **Im lặng quá `MIN_THROTTLE_PERIOD` giây.** Bão đã tan.
+- **Tốc độ trung bình dưới ngưỡng.** Hiếm gặp với khoá đang bị chặn (vì tốc độ của nó vốn cao), nhưng xảy ra nếu bão kéo dài ít mà lần đầu đã lâu.
+
+Thả nghĩa là xoá hẳn: lần gọi kế tiếp tạo khoá mới, phải qua lại khoảng quan sát. Nếu bão quay lại, nó lại được ghi khoảng một giây rồi lại bị chặn, kèm một dòng `log_throttled` mới. Vậy mỗi đợt bão để lại đúng một dấu vết.
+
+Điều bản gốc không làm: khi thả, nó không báo đã bỏ bao nhiêu dòng. Bạn biết bão bắt đầu lúc nào, với tốc độ bao nhiêu, nhưng không biết nó kéo dài bao lâu. Bản viết lại thêm số đó.
+
+## Viết lại
+
+::: spoiler `src/lib/logSuppressor.ts`: createLogSuppressor, withSuppression
+
+```ts title=src/lib/logSuppressor.ts
+export function createLogSuppressor(cfg: SuppressorConfig) {
+  const now = cfg.now ?? Date.now;
+  const entries = new Map<string, Entry>();
+
+  function check(key: string): Verdict {
+    const t = now();
+    let e = entries.get(key);
+    if (!e) {
+      e = { count: 0, first: t, last: t, throttled: false, dropped: 0 };
+      entries.set(key, e);
+    }
+    e.count++;
+    e.last = t;
+    if (e.throttled) {
+      e.dropped++;
+      return { type: 'drop' };
+    }
+    const span = (e.last - e.first) / 1000;
+    const rate = e.count / (span || 1);
+    if (span > cfg.minPeriodSec && rate > cfg.maxPerSecond) {
+      e.throttled = true;
+      return { type: 'begin', avgPerSecond: Math.round(rate) };
+    }
+    return { type: 'pass' };
+  }
+
+  function sweep(): Released[] {
+    const t = now();
+    const released: Released[] = [];
+    for (const [key, e] of entries) {
+      const idle = (t - e.last) / 1000;
+      const span = (e.last - e.first) / 1000;
+      const rate = span > 0 ? e.count / span : Infinity;
+      if (idle > cfg.minPeriodSec || rate < cfg.maxPerSecond) {
+        entries.delete(key);
+        if (e.throttled) released.push({ key, dropped: e.dropped });
+      }
+    }
+    return released;
+  }
+
+  return { check, sweep, isThrottled: (k: string) => entries.get(k)?.throttled ?? false, snapshot };
+}
+
+export function withSuppression(write: (rec: LogRecord) => void, cfg: SuppressorConfig) {
+  const s = createLogSuppressor(cfg);
+  function log(rec: LogRecord) {
+    const v = s.check(rec.key);
+    if (v.type === 'pass') write(rec);
+    else if (v.type === 'begin') write({ key: 'log_throttled', data: { original: rec.key, avgPerSecond: v.avgPerSecond } });
+  }
+  function sweep() {
+    for (const r of s.sweep()) write({ key: 'log_unthrottled', data: { original: r.key, dropped: r.dropped } });
+  }
+  return { log, sweep, start, stop, suppressor: s };
+}
+```
+
+:::
+
+## Đi qua code
+
+1. **`Map` thay cho object thường.** Khoá log có thể là bất kỳ chuỗi nào, kể cả `__proto__` hay `constructor`; object thường với khoá như vậy cho kết quả bất ngờ.
+2. **`check` tách khỏi việc ghi.** Hàm chỉ trả lời "cho qua, bắt đầu chặn, hay bỏ". Ghi gì, ghi ở đâu là việc của `withSuppression` hoặc logger của bạn.
+3. **`dropped`** đếm số lần bị bỏ kể từ lúc bắt đầu chặn. `sweep` trả về danh sách khoá vừa được thả kèm số này.
+4. **`sweep` gọi được bằng tay.** Test và demo gọi trực tiếp với đồng hồ giả; ứng dụng thật dùng `start()` để chạy định kỳ.
+5. **Hai khoá đặc biệt** `log_throttled` và `log_unthrottled` đi thẳng vào `write`, không qua `check`, nên không bao giờ tự chặn chính mình. Bản gốc làm tương tự bằng một dòng `if` ở đầu.
+6. **`rate = Infinity` khi `span = 0`** trong `sweep`: khoá mới chỉ có một lần gọi chưa đủ dữ liệu để coi là "tốc độ thấp", chỉ được thả nhờ điều kiện im lặng.
+
+## Tại sao không làm cách khác?
+
+**Token bucket.** Chuẩn mực cho giới hạn tốc độ: mỗi khoá một xô, mỗi giây đổ thêm N token, mỗi lần ghi lấy một token. Chính xác hơn và chặn ngay từ giây đầu. Nhưng nó cắt đều mọi thứ vượt mức, không có khái niệm "đợt bão" để báo một lần, và mỗi khoá cần thời điểm nạp lại. `createLogSuppressor` không giới hạn tốc độ; nó **phát hiện** bất thường rồi tắt hẳn, khác mục đích.
+
+**Lấy mẫu (sampling).** Ghi 1 trên N lần cho mọi sự kiện. Giảm khối lượng đều đặn, nhưng sự kiện hiếm cũng bị lấy mẫu theo, và bão vẫn chiếm phần lớn dữ liệu còn lại. Hai kỹ thuật bổ sung cho nhau: lấy mẫu cho khối lượng bình thường, chặn bão cho trường hợp bất thường. [#66 PRNG có seed](/blogs/facebook-seeded-prng-sampling) lấy mẫu trace 1/32 theo cách tái lập được.
+
+**Gộp (dedupe) theo nội dung.** Sentry và nhiều công cụ báo lỗi gộp các lỗi giống nhau thành một kèm bộ đếm. Hợp cho lỗi (cùng stack trace), ít hợp cho sự kiện phân tích, vì mỗi sự kiện mang dữ liệu khác nhau.
+
+**Cửa sổ trượt chính xác.** Giữ mảng thời điểm của N lần gần nhất. Tốn bộ nhớ theo tốc độ, đúng loại chi phí mà công cụ này muốn tránh khi bão nổi lên.
+
+## Edge case và cạm bẫy
+
+- **Khoá quá chi tiết thì vô dụng.** Nếu khoá chứa ID của từng đối tượng (`click-ad-123`, `click-ad-124`), một vòng lặp qua một nghìn quảng cáo tạo một nghìn khoá, mỗi khoá một lần, không cái nào bị chặn. Bản gốc ghép `category`, `event` và `action_type`, không ghép dữ liệu.
+- **Khoá quá thô thì chặn nhầm.** Nếu mọi sự kiện cùng một khoá, một cơn bão `scroll` sẽ chặn luôn `purchase`. Chặn theo loại sự kiện là mức vừa.
+- **Sự kiện quan trọng.** Lỗi thanh toán, sự kiện mua hàng không nên đi qua bộ chặn này. Đặt ngoại lệ theo tên, như bản gốc đặt cho `log_throttled`.
+- **`setInterval` chạy suốt đời trang.** Bản gốc chỉ tạo một lần cho logger dùng chung, không sao. Nếu tạo bộ chặn theo component, nhớ `stop()`, hoặc thay `setInterval` bằng việc quét lười mỗi lần `check` (quét nếu đã quá một chu kỳ).
+- **Tab nền.** `setInterval` ở tab ẩn bị trình duyệt dời tới ít nhất 1 giây, có khi lâu hơn. Vòng quét thưa đi, khoá được thả muộn hơn. Không sai, chỉ chậm.
+- **Đồng hồ nhảy.** `Date.now()` lùi (đổi giờ tay) làm `span` âm: không bao giờ chặn cho tới khi khoá được thả. `performance.now()` không bị ảnh hưởng.
+
+## Dùng trong dự án
+
+```ts
+import { withSuppression } from './logSuppressor';
+
+const logger = withSuppression(
+  (rec) => analytics.track(rec.key, rec.data),
+  { maxPerSecond: 20, minPeriodSec: 2, resetPeriodSec: 10 },
+);
+logger.start();
+
+export function track(event: string, data?: Record<string, unknown>) {
+  if (CRITICAL_EVENTS.has(event)) return analytics.track(event, data); // không qua bộ chặn
+  logger.log({ key: event, data });
+}
+```
+
+Trong lúc phát triển, có thể đặt ngưỡng thấp hơn và `console.warn` mỗi khi gặp `log_throttled`: đó thường là dấu hiệu của một effect chạy lại quá nhiều lần.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { createLogSuppressor, withSuppression } from './logSuppressor';
+
+describe('log suppressor', () => {
+  it('bão 100 lần/giây: ghi khoảng một giây, rồi một dòng cảnh báo', () => {
+    let now = 0;
+    const out: string[] = [];
+    const w = withSuppression((r) => out.push(r.key), { maxPerSecond: 10, minPeriodSec: 1, resetPeriodSec: 5, now: () => now });
+    for (let i = 0; i < 300; i++) {
+      w.log({ key: 'scroll' });
+      now += 10;
+    }
+    expect(out.filter((k) => k === 'scroll').length).toBe(101);
+    expect(out.filter((k) => k === 'log_throttled').length).toBe(1);
+  });
+
+  it('thả sau khi im lặng, kèm số dòng đã bỏ', () => {
+    let now = 0;
+    const s = createLogSuppressor({ maxPerSecond: 10, minPeriodSec: 1, resetPeriodSec: 5, now: () => now });
+    for (let i = 0; i < 300; i++, now += 10) s.check('scroll');
+    now += 1500;
+    expect(s.sweep()).toEqual([{ key: 'scroll', dropped: 198 }]);
+    expect(s.isThrottled('scroll')).toBe(false);
+  });
+
+  it('sự kiện thưa không bao giờ bị chặn', () => {
+    let now = 0;
+    const s = createLogSuppressor({ maxPerSecond: 10, minPeriodSec: 1, resetPeriodSec: 5, now: () => now });
+    for (let i = 0; i < 100; i++, now += 500) expect(s.check('click').type).toBe('pass');
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **Sentry** có `beforeSend` để tự lọc, giới hạn số sự kiện mỗi phút ở phía server theo dự án, và gộp lỗi giống nhau. Phía client SDK có cơ chế lùi lại khi server trả về 429 hoặc header giới hạn tốc độ.
+- **`p-throttle`, `bottleneck`** (npm): giới hạn tốc độ gọi hàm theo kiểu token bucket hoặc hàng đợi. Hợp cho gọi API, không có khái niệm "phát hiện bão rồi báo một lần".
+- **Linux `printk_ratelimit`** và thông điệp kiểu "N callbacks suppressed" của kernel: cùng ý tưởng, chặn và sau đó báo số dòng đã bỏ. Bản viết lại mượn phần "báo số đã bỏ" từ đây.
+- **Logging phía server** (Log4j `BurstFilter`, `logback` với `DuplicateMessageFilter`) có bộ lọc tương tự; thứ duy nhất khác là client chạy trên máy người dùng, nên mỗi dòng log còn tốn băng thông của họ.
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (128 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- **#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng** (bài này)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
