@@ -1,0 +1,615 @@
+---
+title: 'Học từ Facebook #131: Đồng hồ bấm giờ dùng chung, đếm thời gian xem một lần dù nội dung hiện ở hai nơi'
+description: 'Cùng một bài viết có thể hiện trên bảng tin và trong một khung mở ra phía trên. Nếu mỗi bản tự bấm giờ và tự ghi log, thời gian xem bị đếm hai lần. Facebook dùng một đồng hồ dùng chung theo mã nội dung, đếm tham chiếu: nhiều bản cùng start, chỉ dừng khi bản cuối cùng pause, và chỉ bản rời đi sau cùng mới ghi log. Bài này đi qua getSharedStopwatch, ba điều kiện để được đếm, và vì sao thứ tự cập nhật lại quan trọng.'
+date: '2026-12-13T22:30'
+series: facebook
+seriesOrder: 131
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-shared-stopwatch.png
+tags: ['facebook', 'analytics', 'logging', 'viewability', 'react']
+---
+
+Bài [#2](/blogs/facebook-use-viewport-duration) nói về cách Facebook đo một nội dung thật sự nằm trong màn hình bao lâu. Bài này giải một vấn đề nảy sinh ngay sau đó: **cùng một nội dung xuất hiện ở hai chỗ cùng lúc**.
+
+Bạn đọc một bài trên bảng tin, bấm vào để mở khung bình luận hay trình xem ảnh. Khung mới hiện cùng bài viết đó, che lên bảng tin. Có hai component, hai bản hiển thị, cùng một mã nội dung. Nếu mỗi bản tự bấm giờ:
+
+- Bản trên bảng tin đếm từ lúc bạn cuộn tới tới lúc khung mở, rồi ghi log.
+- Bản trong khung đếm từ lúc khung mở tới lúc đóng, rồi ghi log.
+
+Hai dòng log cho một lần đọc. Tệ hơn, nếu cả hai cùng thấy được trong một khoảnh khắc, khoảnh khắc đó bị đếm hai lần. Facebook xử lý bằng một **đồng hồ dùng chung theo mã nội dung**: mọi bản hiển thị của cùng nội dung cùng bấm một đồng hồ, và chỉ bản rời đi sau cùng được ghi log.
+
+> [!TIP]
+> **Tóm tắt**
+> - **Một đồng hồ cho mỗi mã nội dung**, giữ trong một object ở cấp module, kèm số người dùng (`totalClients`) và tập người đang đếm (`runningClientMap`).
+> - **Đếm hợp, không đếm cộng.** `start` của bất kỳ ai làm đồng hồ chạy; đồng hồ chỉ dừng khi **người cuối cùng** pause. Hai bản cùng thấy được trong 3 giây vẫn chỉ là 3 giây.
+> - **Chỉ người cuối ghi log.** Trước khi trả đồng hồ, component hỏi `isSharedWithOtherClients()`; nếu còn người khác giữ thì im lặng, để người đó ghi.
+> - **Ba điều kiện để đếm**: thấy được (theo IntersectionObserver), nằm trong lớp giao diện đang active, và người dùng còn hoạt động.
+> - **Thứ tự quan trọng**: bản mới phải xin đồng hồ **trước** khi bản cũ nhả, không thì đồng hồ bị xoá giữa chừng và log bị tách làm hai.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/shared-stopwatch" title="Demo shared-stopwatch" loading="lazy" style="height: 760px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/shared-stopwatch" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/sharedStopwatch.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/sharedStopwatch.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+Ba module trong `183.js`:
+
+- `UFIStopWatch`: đồng hồ bấm giờ tối giản với hai trạng thái `COUNTING` và `PAUSED`.
+- `getSharedStopwatch(key)`: trả về một "client" của đồng hồ dùng chung cho `key`, tạo đồng hồ nếu chưa có.
+- `UFI2VPVDLoggedComponent.react`: component bọc một phần giao diện bình luận và phản hồi (UFI là viết tắt nội bộ của khu vực like, bình luận, chia sẻ; VPVD là viewport view duration). Nó quyết định khi nào start, pause và ghi log.
+
+Đồng hồ gốc chỉ có ba trường: trạng thái, thời gian đã tích, và mốc bắt đầu đoạn đang đếm.
+
+```js
+class Stopwatch {
+  state = 'PAUSED'; total = 0; segmentStart = 0;
+  start() { if (this.state === 'COUNTING') return this; this.state = 'COUNTING'; this.segmentStart = Date.now(); return this; }
+  pause() { if (this.state === 'PAUSED') return this; this.state = 'PAUSED'; this.total += Date.now() - this.segmentStart; return this; }
+  milliseconds() { return this.total + (this.state === 'COUNTING' ? Date.now() - this.segmentStart : 0); }
+  getStartTime() { return this.segmentStart; }
+}
+```
+
+`start` khi đang chạy và `pause` khi đang dừng đều không làm gì. Tính chất này (idempotent) là thứ cho phép nhiều người cùng gọi `start` mà đồng hồ không bị đặt lại.
+
+## Bên trong: đồng hồ dùng chung, đếm tham chiếu
+
+Viết lại `getSharedStopwatch` với tên biến dễ đọc:
+
+```js
+const registry = {};
+
+function getSharedStopwatch(key) {
+  const clientId = uuid();
+  registry[key] ??= { stopwatch: new Stopwatch(), runningClientMap: {}, totalClients: 0 };
+  registry[key].totalClients += 1;
+  let disposed = false;
+  const assertAlive = () => invariant(!disposed, 'dùng đồng hồ sau khi dispose');
+
+  const client = {
+    start() {
+      assertAlive();
+      registry[key].runningClientMap[clientId] = true;
+      registry[key].stopwatch.start();
+    },
+    pause() {
+      assertAlive();
+      delete registry[key].runningClientMap[clientId];
+      if (Object.keys(registry[key].runningClientMap).length === 0) registry[key].stopwatch.pause();
+    },
+    dispose() {
+      if (disposed) return;
+      client.pause();
+      registry[key].totalClients -= 1;
+      if (registry[key].totalClients === 0) delete registry[key];
+      disposed = true;
+    },
+    getMilliseconds: () => (assertAlive(), registry[key].stopwatch.milliseconds()),
+    getStartTime: () => (assertAlive(), registry[key].stopwatch.getStartTime()),
+    isSharedWithOtherClients: () => (assertAlive(), registry[key].totalClients > 1),
+  };
+  return client;
+}
+```
+
+Có hai bộ đếm khác nhau, và phân biệt chúng là chìa khoá:
+
+- **`totalClients`**: bao nhiêu bản hiển thị đang **giữ** đồng hồ. Về 0 thì đồng hồ bị xoá.
+- **`runningClientMap`**: bao nhiêu bản đang **đếm**. Rỗng thì đồng hồ dừng.
+
+Một bản có thể giữ mà không đếm (ví dụ bị che). Đồng hồ vẫn tồn tại, giữ tổng thời gian đã tích, chờ ai đó start lại.
+
+Kết quả của luật "ai start cũng chạy, người cuối pause mới dừng" là đồng hồ đo **phần hợp** của các khoảng thời gian: nếu bảng tin thấy bài viết từ giây 0 tới 5 và khung bên thấy từ giây 3 tới 8, đồng hồ chạy liên tục từ 0 tới 8 và cho ra 8 giây, không phải 5 + 5 = 10.
+
+## Bên trong: khi nào được đếm
+
+`UFI2VPVDLoggedComponent` giữ ba trạng thái và tính lại mỗi khi một trong ba đổi:
+
+| Điều kiện | Nguồn |
+| --- | --- |
+| Thấy được (`VISIBLE` / `HIDDEN`) | `observeIntersection` trên phần tử của component, với hàm kiểm tra riêng cho chỉ số VPVD |
+| Nằm trong lớp active | `UFI2ActiveLayerMonitor.getLastActiveLayer()` có chứa phần tử không (`containsNode`) |
+| Người dùng còn hoạt động | `UFI2UserActivityMonitor`: `INACTIVE` khi không có tương tác trong một khoảng thời gian cấu hình, khi cửa sổ mất focus (`blur`), hoặc khi tab bị ẩn |
+
+Đủ cả ba thì xin đồng hồ (nếu chưa có) và `start`. Thiếu một thì:
+
+```js
+if (state === 'HIDDEN' || inActiveLayer === false || activity === 'INACTIVE') {
+  const watch = this.watch;
+  if (watch) {
+    if (!watch.isSharedWithOtherClients()) {
+      this.props.onLogDuration(watch.getStartTime(), watch.getMilliseconds(), ...);
+    }
+    watch.dispose();
+    this.watch = null;
+  }
+}
+```
+
+Component **không** pause rồi start lại khi điều kiện chập chờn: nó trả hẳn đồng hồ và ghi log. Lần thấy được kế tiếp xin một đồng hồ mới (nếu không còn ai giữ đồng hồ cũ). Mỗi "lần xem" liên tục vì vậy là một dòng log.
+
+Ngoài ba điều kiện, component đăng ký `Banzai.SHUTDOWN` (hàng đợi log của Facebook, xem bài [#7](/blogs/facebook-batch-logger)): khi trang sắp đóng, nó đặt trạng thái về `HIDDEN` để ghi log ngay, trước khi Banzai gửi lô cuối. Unmount cũng làm tương tự.
+
+## Bên trong: thứ tự cập nhật
+
+Quay lại tình huống mở khung bình luận. Hai việc xảy ra gần như cùng lúc:
+
+1. Khung mới mount, component trong khung thấy được và ở lớp active: xin đồng hồ, `start`.
+2. Lớp active đổi sang khung mới, component trên bảng tin không còn ở lớp active: hỏi `isSharedWithOtherClients()`, rồi `dispose`.
+
+Nếu 1 chạy trước 2: lúc bảng tin hỏi, đồng hồ có 2 người giữ, nên bảng tin im lặng và nhả. Đồng hồ vẫn chạy (khung đang đếm), không bị dừng giây nào. Khi khung đóng, nó là người cuối, ghi **một** dòng log với tổng thời gian từ lúc bảng tin bắt đầu thấy bài viết.
+
+Nếu 2 chạy trước 1: bảng tin là người duy nhất, ghi log phần của nó, `dispose`, và `totalClients` về 0 làm đồng hồ bị **xoá**. Khung mount sau tạo đồng hồ mới từ 0. Hai dòng log.
+
+Facebook không ép thứ tự này trong `getSharedStopwatch`. Nó phụ thuộc vào việc component mới được mount và chạy hiệu ứng trước khi sự kiện đổi lớp tới các component cũ. Demo có công tắc "khung bên che bảng tin" để thấy cả hai kết quả.
+
+## Bên trong: `getStartTime` trả về mốc nào?
+
+`getStartTime` trả mốc bắt đầu của **đoạn đếm gần nhất**, không phải lần `start` đầu tiên. Với cách component dùng, chuyện này không sai: nó luôn ghi log trước khi pause, và đồng hồ dùng chung chỉ pause khi không còn ai đếm, mà lúc đó người cuối đã ghi log rồi. Nên trong thực tế đồng hồ chưa từng dừng giữa lần start đầu và lần ghi log, và mốc đoạn gần nhất cũng là mốc đầu tiên.
+
+Nhưng nếu ai đó dùng đồng hồ này với pause và start thật (dừng khi tab ẩn, chạy lại khi tab hiện, rồi mới ghi log), mốc gửi lên sẽ là lần chạy lại cuối cùng, trong khi tổng thời gian là của cả buổi. Bản viết lại giữ `startTime()` như bản gốc và thêm `firstStartTime()` cho rõ.
+
+## Viết lại
+
+::: spoiler `src/lib/sharedStopwatch.ts`: Stopwatch, createStopwatchRegistry, createViewDurationTracker
+
+```ts
+/**
+ * Đồng hồ bấm giờ dùng chung theo khoá, đếm tham chiếu. Nhiều bản hiển thị
+ * của cùng một nội dung (cùng bình luận ở bảng tin và trong hộp thoại) góp
+ * chung một đồng hồ: thời gian là phần hợp của các khoảng hiển thị, và chỉ
+ * bản rời đi cuối cùng mới ghi log.
+ *
+ * Viết lại từ ý tưởng của getSharedStopwatch + UFIStopWatch +
+ * UFI2VPVDLoggedComponent trong code Facebook.
+ */
+
+export type Clock = () => number;
+
+export class Stopwatch {
+  private counting = false;
+  private accumulated = 0;
+  private segmentStart = 0;
+  private firstStart: number | null = null;
+  private now: Clock;
+
+  constructor(now: Clock = Date.now) {
+    this.now = now;
+  }
+
+  start(): this {
+    if (this.counting) return this;
+    this.counting = true;
+    this.segmentStart = this.now();
+    if (this.firstStart == null) this.firstStart = this.segmentStart;
+    return this;
+  }
+
+  pause(): this {
+    if (!this.counting) return this;
+    this.counting = false;
+    this.accumulated += this.now() - this.segmentStart;
+    return this;
+  }
+
+  get running(): boolean {
+    return this.counting;
+  }
+
+  milliseconds(): number {
+    return this.accumulated + (this.counting ? this.now() - this.segmentStart : 0);
+  }
+
+  /** Mốc bắt đầu đoạn đang/đã đếm gần nhất (giống getStartTime của bản gốc). */
+  lastSegmentStart(): number {
+    return this.segmentStart;
+  }
+
+  /** Mốc lần start() đầu tiên; bản gốc không có, dễ nhầm với cái trên. */
+  firstStartTime(): number | null {
+    return this.firstStart;
+  }
+}
+
+export interface SharedStopwatchClient {
+  readonly id: number;
+  start(): void;
+  pause(): void;
+  dispose(): void;
+  milliseconds(): number;
+  startTime(): number;
+  firstStartTime(): number | null;
+  isRunning(): boolean;
+  isShared(): boolean;
+}
+
+interface Entry {
+  watch: Stopwatch;
+  running: Set<number>;
+  clients: number;
+}
+
+export function createStopwatchRegistry(now: Clock = Date.now) {
+  const entries = new Map<string, Entry>();
+  let nextId = 1;
+
+  function acquire(key: string): SharedStopwatchClient {
+    let entry = entries.get(key);
+    if (!entry) {
+      entry = { watch: new Stopwatch(now), running: new Set(), clients: 0 };
+      entries.set(key, entry);
+    }
+    entry.clients++;
+    const id = nextId++;
+    let disposed = false;
+    const e = entry;
+    const alive = () => {
+      if (disposed) throw new Error('đồng hồ đã dispose');
+    };
+    const client: SharedStopwatchClient = {
+      id,
+      start() {
+        alive();
+        e.running.add(id);
+        e.watch.start();
+      },
+      pause() {
+        alive();
+        e.running.delete(id);
+        // chỉ dừng khi không còn ai đang đếm
+        if (e.running.size === 0) e.watch.pause();
+      },
+      dispose() {
+        if (disposed) return;
+        client.pause();
+        e.clients--;
+        if (e.clients === 0) entries.delete(key);
+        disposed = true;
+      },
+      milliseconds: () => (alive(), e.watch.milliseconds()),
+      startTime: () => (alive(), e.watch.lastSegmentStart()),
+      firstStartTime: () => (alive(), e.watch.firstStartTime()),
+      isRunning: () => (alive(), e.watch.running),
+      isShared: () => (alive(), e.clients > 1),
+    };
+    return client;
+  }
+
+  return {
+    acquire,
+    snapshot() {
+      return [...entries].map(([key, e]) => ({ key, clients: e.clients, running: e.running.size, ms: e.watch.milliseconds() }));
+    },
+  };
+}
+
+export interface ViewConditions {
+  visible: boolean;
+  /** nằm trong lớp (layer) đang active, ví dụ không bị hộp thoại che */
+  inActiveLayer: boolean;
+  /** người dùng còn hoạt động (chuột, phím, tab đang hiện) */
+  userActive: boolean;
+}
+
+/**
+ * Theo dõi thời gian xem một nội dung, như UFI2VPVDLoggedComponent: đủ điều
+ * kiện thì xin đồng hồ và start; mất một điều kiện thì ghi log (nếu là bản
+ * cuối cùng) rồi trả đồng hồ.
+ */
+export function createViewDurationTracker(registry: ReturnType<typeof createStopwatchRegistry>, key: string, onLog: (startTime: number, ms: number) => void) {
+  let watch: SharedStopwatchClient | null = null;
+  let cond: ViewConditions = { visible: false, inActiveLayer: true, userActive: true };
+  function evaluate() {
+    const ok = cond.visible && cond.inActiveLayer && cond.userActive;
+    if (!ok) {
+      if (!watch) return;
+      if (!watch.isShared()) onLog(watch.startTime(), watch.milliseconds());
+      watch.dispose();
+      watch = null;
+    } else {
+      if (!watch) watch = registry.acquire(key);
+      watch.start();
+    }
+  }
+  return {
+    update(patch: Partial<ViewConditions>) {
+      cond = { ...cond, ...patch };
+      evaluate();
+    },
+    /** gọi khi unmount hoặc khi trang sắp đóng */
+    flush() {
+      cond = { ...cond, visible: false };
+      evaluate();
+    },
+    get counting() {
+      return watch != null;
+    },
+  };
+}
+```
+
+:::
+
+## Đi qua code
+
+- **`Stopwatch`** nhận hàm `now` để test dùng đồng hồ giả. Ngoài `lastSegmentStart` (tương đương `getStartTime`) có thêm `firstStartTime`.
+- **`createStopwatchRegistry`** thay object ở cấp module bằng một registry tạo được nhiều lần, để mỗi test và mỗi demo có kho đồng hồ riêng. Client dùng số tự tăng thay `uuid`, và `Set` thay object làm tập người đang đếm.
+- **`dispose`** gọi `pause` trước, rồi giảm số người giữ, xoá đồng hồ khi về 0. Gọi bất kỳ hàm nào khác sau khi dispose sẽ ném lỗi, giống `invariant` của bản gốc. Gọi `dispose` lần hai thì không làm gì.
+- **`createViewDurationTracker`** là phần logic của component, tách khỏi React: `update` nhận một phần của ba điều kiện, `flush` dùng khi unmount hoặc trang sắp đóng.
+
+## Tại sao không làm cách khác?
+
+**Mỗi bản tự ghi log, server khử trùng.** Server có thể gộp các dòng log cùng nội dung, cùng người dùng, thời gian gối nhau. Làm được, nhưng tốn hơn và phải gửi hai lần dữ liệu. Phía client biết chắc hai bản đang cùng hiện; khử trùng ở đó gần như miễn phí.
+
+**Một bộ theo dõi trung tâm cho cả trang.** Một singleton có thể giữ danh sách "nội dung nào đang thấy được" và tự ghi log. Facebook chọn để mỗi component tự quyết điều kiện của nó (mỗi bề mặt có lớp, có điều kiện riêng), và chỉ chia sẻ đúng một thứ: đồng hồ.
+
+**Đếm cộng rồi chia.** Cộng thời gian của các bản rồi chia cho số bản là sai khi các khoảng không trùng nhau hoàn toàn. Phép hợp là đại lượng duy nhất trả lời đúng câu "người dùng đã thấy nội dung này bao lâu".
+
+## Edge case và cạm bẫy
+
+- **Thứ tự cập nhật** như đã nói: bản mới phải xin đồng hồ trước khi bản cũ nhả. Trong React, đổi lớp thường đi qua một store bên ngoài; nếu store báo cho component cũ trong cùng lượt render mà component mới chưa chạy effect, log bị tách. Cách chắc ăn là để bản mới xin đồng hồ ngay trong render đầu (hoặc `useLayoutEffect`), trước mọi effect thường.
+- **Hai bản ở hai lớp khác nhau cùng "thấy được".** Bản bị che bởi khung không ở lớp active nên không đếm. Nhưng nếu khung không được đăng ký là một lớp (popover tự làm chẳng hạn), cả hai bản đều đếm. Với đồng hồ dùng chung thì vẫn chỉ đếm phần hợp; với đồng hồ riêng thì đếm đôi.
+- **Đồng hồ hệ thống nhảy.** `Date.now()` đổi khi người dùng chỉnh giờ hay máy đồng bộ NTP. Một đoạn đếm có thể ra số âm hoặc rất lớn. `performance.now()` đơn điệu tăng nên an toàn hơn cho khoảng thời gian; vẫn dùng `Date.now()` cho mốc bắt đầu gửi lên server.
+- **Tab ẩn.** IntersectionObserver không báo khi tab bị ẩn: phần tử vẫn "giao" với viewport. Đó là lý do bộ theo dõi hoạt động của Facebook nghe cả `blur` của cửa sổ và sự kiện tab ẩn, chứ không chỉ chuột và phím. Bản tự làm nhớ nghe `visibilitychange`.
+- **Trang đóng.** Ghi log trong `pagehide` hay `visibilitychange` rồi gửi bằng `sendBeacon`; `beforeunload` và `unload` không chạy ổn định trên di động.
+- **Rò rỉ.** Component quên `dispose` khi unmount giữ `totalClients` lớn hơn 0 mãi mãi: đồng hồ không bao giờ bị xoá và mọi bản sau đó đều nghĩ "còn người khác giữ", nên không ai ghi log nữa. Đây là lỗi nguy hiểm nhất của thiết kế đếm tham chiếu.
+
+## Dùng trong dự án
+
+```tsx
+const registry = createStopwatchRegistry(() => performance.timeOrigin + performance.now());
+
+function useViewDuration(ref: React.RefObject<HTMLElement>, contentId: string, layerActive: boolean) {
+  const tracker = useMemo(
+    () => createViewDurationTracker(registry, contentId, (start, ms) => logEvent('content_view', { contentId, start, ms })),
+    [contentId],
+  );
+
+  useLayoutEffect(() => {
+    const io = new IntersectionObserver(([e]) => tracker.update({ visible: e.intersectionRatio >= 0.5 }), { threshold: [0, 0.5] });
+    io.observe(ref.current!);
+    const onVis = () => tracker.update({ userActive: !document.hidden });
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+      tracker.flush();
+    };
+  }, [tracker]);
+
+  useLayoutEffect(() => tracker.update({ inActiveLayer: layerActive }), [tracker, layerActive]);
+}
+```
+
+Dùng `useLayoutEffect` để bản hiển thị mới xin đồng hồ sớm nhất có thể, trước khi các component cũ nhận tin đổi lớp qua effect thường.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { createStopwatchRegistry, createViewDurationTracker } from './sharedStopwatch';
+
+describe('shared stopwatch', () => {
+  it('đếm phần hợp, không đếm cộng', () => {
+    let t = 0;
+    const reg = createStopwatchRegistry(() => t);
+    const a = reg.acquire('post:1');
+    const b = reg.acquire('post:1');
+    a.start();            // 0
+    t = 3; b.start();
+    t = 5; a.pause();
+    t = 8; b.pause();
+    expect(b.milliseconds()).toBe(8);
+  });
+
+  it('chỉ người cuối ghi log, một dòng cho cả hai bản', () => {
+    let t = 0;
+    const reg = createStopwatchRegistry(() => t);
+    const logs: [string, number, number][] = [];
+    const feed = createViewDurationTracker(reg, 'post:1', (s, ms) => logs.push(['feed', s, ms]));
+    const dialog = createViewDurationTracker(reg, 'post:1', (s, ms) => logs.push(['dialog', s, ms]));
+    feed.update({ visible: true });
+    t = 2000;
+    dialog.update({ visible: true });          // khung xin đồng hồ trước
+    feed.update({ inActiveLayer: false });     // rồi bảng tin mới nhả
+    t = 5000;
+    dialog.flush();
+    expect(logs).toEqual([['dialog', 0, 5000]]);
+  });
+
+  it('dùng sau khi dispose thì ném lỗi', () => {
+    const c = createStopwatchRegistry().acquire('x');
+    c.dispose();
+    expect(() => c.milliseconds()).toThrow();
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **IntersectionObserver v2** (`trackVisibility`, `isVisible`) báo phần tử có thật sự hiện ra không, tính cả bị phần tử khác che hay bị làm mờ. Nó thay được một phần điều kiện "lớp active", nhưng chỉ Chromium hỗ trợ.
+- **Page Visibility API** (`document.visibilityState`) cho điều kiện tab ẩn. **Idle Detection API** báo người dùng không hoạt động ở cấp hệ điều hành, cần xin quyền và chỉ có trên Chromium.
+- **Chuẩn đo hiển thị quảng cáo của MRC/IAB**: ít nhất 50% diện tích trong 1 giây liên tục với quảng cáo hình. Các thư viện đo hiển thị quảng cáo (như Open Measurement SDK) đều đo theo từng bản hiển thị; gộp nhiều bản của cùng nội dung là phần mỗi sản phẩm tự làm.
+- **Đếm tham chiếu** là mẫu quen thuộc: `std::shared_ptr`, `Rc` trong Rust, hay `useSyncExternalStore` với store tự huỷ khi hết người đăng ký. Ở đây thứ được đếm là "ai đang xem".
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (134 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+*Phần 20*
+
+- [#128 Ảnh thu nhỏ từ video: chọn khung có JPEG dài nhất](/blogs/facebook-video-thumbnails)
+- [#129 Tự phát hiện video kẹt, không tin sự kiện waiting](/blogs/facebook-buffering-detector)
+- [#130 Một suất tải cho cả trang: hàng đợi ưu tiên cho video](/blogs/facebook-download-priority-queue)
+- **#131 Đồng hồ dùng chung: đếm thời gian xem một lần** (bài này)
+- [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
+- [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+

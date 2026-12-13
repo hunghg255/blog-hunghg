@@ -20,7 +20,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'facebook',
     title: 'Học từ mã nguồn Facebook',
     description:
-      'Đọc bundle JavaScript của facebook.com, rút ra 127 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
+      'Đọc bundle JavaScript của facebook.com, rút ra 133 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
     image: 'https://blog.hunghg.me/blogs/fb-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -43,6 +43,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 17: sticker, Hot Like, tự phát video, cuộn chuột và keyframes', from: 110, to: 115 },
       { title: 'Phần 18: mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa tab và emoji', from: 116, to: 121 },
       { title: 'Phần 19: đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên, đoán markdown', from: 122, to: 127 },
+      { title: 'Phần 20: ảnh thu nhỏ video, phát hiện buffer, hàng đợi tải video, đồng hồ dùng chung, chỉ mục typeahead, gộp lời gọi và thử lại', from: 128, to: 133 },
     ],
   },
   'system-design': {

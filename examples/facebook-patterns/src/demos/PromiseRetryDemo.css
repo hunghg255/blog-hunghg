@@ -1,0 +1,4 @@
+.pr-box { padding: 14px; margin-bottom: 12px; }
+.pr-box h2 { margin: 0 0 6px; font-size: 16px; }
+.pr-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.pr-input { flex: 1; min-width: 200px; font: inherit; padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
