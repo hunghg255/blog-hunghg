@@ -1,0 +1,394 @@
+[
+  {
+    "file": "fb-sound-tab-dedupe.png",
+    "eyebrow": "FACEBOOK #164",
+    "title": "One sound across tabs",
+    "accent": "#1877f2",
+    "fileName": "soundTabDedupe.ts",
+    "codeLines": [
+      [
+        [
+          "key",
+          "#7dd3fc"
+        ],
+        [
+          " = path + ",
+          "#b9b9c6"
+        ],
+        [
+          "floor",
+          "#fcd34d"
+        ],
+        [
+          "(now/1000)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if",
+          "#ff8a3d"
+        ],
+        [
+          " (keys.",
+          "#b9b9c6"
+        ],
+        [
+          "includes",
+          "#fcd34d"
+        ],
+        [
+          "(key)) skip",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "keys",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "slice",
+          "#fcd34d"
+        ],
+        [
+          "(-5)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "tabs",
+    "results": [
+      [
+        "3 tabs, 1 beep",
+        "#34d399"
+      ],
+      [
+        "no storage: still plays",
+        "#34d399"
+      ],
+      [
+        "read-then-write race",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-soft-nav-page-timers.png",
+    "eyebrow": "FACEBOOK #165",
+    "title": "Page-scoped timers",
+    "accent": "#1877f2",
+    "fileName": "softNavigation.ts",
+    "codeLines": [
+      [
+        [
+          "TimerStorage",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "set",
+          "#fcd34d"
+        ],
+        [
+          "(TIMEOUT, id)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "clearAll",
+          "#fcd34d"
+        ],
+        [
+          "(INTERVAL, clearInterval)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "loads",
+          "#7dd3fc"
+        ],
+        [
+          " >= max ? ",
+          "#b9b9c6"
+        ],
+        [
+          "'hard'",
+          "#fcd34d"
+        ],
+        [
+          " : 'soft'",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "navigation",
+    "results": [
+      [
+        "old intervals cancelled",
+        "#34d399"
+      ],
+      [
+        "acrossTransitions survive",
+        "#34d399"
+      ],
+      [
+        "clearTimeout keeps id in book",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-perf-scenario-triggers.png",
+    "eyebrow": "FACEBOOK #166",
+    "title": "Scenario triggers",
+    "accent": "#1877f2",
+    "fileName": "perfScenario.ts",
+    "codeLines": [
+      [
+        [
+          "start",
+          "#fcd34d"
+        ],
+        [
+          "('open_tab', action)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "trigger",
+          "#fcd34d"
+        ],
+        [
+          "('SELECT_TAB', action)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "sampled",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "random",
+          "#fcd34d"
+        ],
+        [
+          "() < rate",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "scenario",
+    "results": [
+      [
+        "success / abandon / fail",
+        "#34d399"
+      ],
+      [
+        "timeout counted",
+        "#34d399"
+      ],
+      [
+        "own start ≠ abandon",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-funnel-loss-audit.png",
+    "eyebrow": "FACEBOOK #167",
+    "title": "Funnel loss audit",
+    "accent": "#1877f2",
+    "fileName": "funnelAudit.ts",
+    "codeLines": [
+      [
+        [
+          "loss",
+          "#7dd3fc"
+        ],
+        [
+          " = prev + start",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "  − end − cancel − ",
+          "#b9b9c6"
+        ],
+        [
+          "ongoing",
+          "#7dd3fc"
+        ]
+      ],
+      [
+        [
+          "seq",
+          "#7dd3fc"
+        ],
+        [
+          " = [",
+          "#b9b9c6"
+        ],
+        [
+          "session",
+          "#fcd34d"
+        ],
+        [
+          ", counter++]",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "report",
+    "results": [
+      [
+        "reload drops show as loss",
+        "#34d399"
+      ],
+      [
+        "gaps found by sequence",
+        "#34d399"
+      ],
+      [
+        "two tabs skew the formula",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-field-granular-loader.png",
+    "eyebrow": "FACEBOOK #168",
+    "title": "Cell-level table loading",
+    "accent": "#1877f2",
+    "fileName": "fieldLoader.ts",
+    "codeLines": [
+      [
+        [
+          "getField",
+          "#fcd34d"
+        ],
+        [
+          "(row, col)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "load",
+          "#fcd34d"
+        ],
+        [
+          "(keys × fields)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "chunk",
+          "#7dd3fc"
+        ],
+        [
+          " = cols × ",
+          "#b9b9c6"
+        ],
+        [
+          "chunkSize",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "table",
+    "results": [
+      [
+        "only visible cells fetched",
+        "#34d399"
+      ],
+      [
+        "memo rows skip render",
+        "#34d399"
+      ],
+      [
+        "rectangles over-fetch",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-photo-upload-queue.png",
+    "eyebrow": "FACEBOOK #169",
+    "title": "Photo upload queue",
+    "accent": "#1877f2",
+    "fileName": "photoUploadQueue.ts",
+    "codeLines": [
+      [
+        [
+          "running",
+          "#7dd3fc"
+        ],
+        [
+          ".size < ",
+          "#b9b9c6"
+        ],
+        [
+          "maxParallel",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "waiting",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "unshift",
+          "#fcd34d"
+        ],
+        [
+          "(retry)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "'canceled-but-uploaded'",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "uploads",
+    "results": [
+      [
+        "JPEG resized in slot",
+        "#34d399"
+      ],
+      [
+        "retry jumps the line",
+        "#34d399"
+      ],
+      [
+        "abort ≠ not uploaded",
+        "#f2466b"
+      ]
+    ]
+  }
+]
