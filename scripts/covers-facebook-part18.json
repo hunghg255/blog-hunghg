@@ -1,0 +1,358 @@
+[
+  {
+    "file": "fb-primer-event-delegation.png",
+    "eyebrow": "FACEBOOK #170",
+    "title": "One listener, HTML behaviors",
+    "accent": "#1877f2",
+    "fileName": "primer.ts",
+    "codeLines": [
+      [
+        [
+          "rel",
+          "#7dd3fc"
+        ],
+        [
+          "=",
+          "#b9b9c6"
+        ],
+        [
+          "\"dialog\"",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "ajaxify",
+          "#7dd3fc"
+        ],
+        [
+          "=",
+          "#b9b9c6"
+        ],
+        [
+          "\"/ajax/share\"",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "replay",
+          "#ff8a3d"
+        ],
+        [
+          "(queued clicks)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "clicks",
+    "results": [
+      [
+        "handler loads on demand",
+        "#34d399"
+      ],
+      [
+        "Ctrl-click left to browser",
+        "#34d399"
+      ],
+      [
+        "clicks before hydrate kept",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-event-latency-profiler.png",
+    "eyebrow": "FACEBOOK #171",
+    "title": "Event latency profiler",
+    "accent": "#1877f2",
+    "fileName": "eventProfiler.ts",
+    "codeLines": [
+      [
+        [
+          "mainThreadWait",
+          "#7dd3fc"
+        ],
+        [
+          " + ",
+          "#b9b9c6"
+        ],
+        [
+          "handlers",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "raf",
+          "#ff8a3d"
+        ],
+        [
+          "(() => ",
+          "#b9b9c6"
+        ],
+        [
+          "raf",
+          "#ff8a3d"
+        ],
+        [
+          "(done))",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "keep",
+          "#7dd3fc"
+        ],
+        [
+          " 1 / ",
+          "#b9b9c6"
+        ],
+        [
+          "weight",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "click report",
+    "results": [
+      [
+        "wait before handler",
+        "#34d399"
+      ],
+      [
+        "runtime summed per event",
+        "#34d399"
+      ],
+      [
+        "time to next frame",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-typed-route-builder.png",
+    "eyebrow": "FACEBOOK #172",
+    "title": "Typed route builder",
+    "accent": "#1877f2",
+    "fileName": "routeBuilder.ts",
+    "codeLines": [
+      [
+        [
+          "'/groups/{id}/{?tab}/'",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "id",
+          "#7dd3fc"
+        ],
+        [
+          ": ",
+          "#b9b9c6"
+        ],
+        [
+          "{ type: 'int', required }",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          ".set",
+          "#ff8a3d"
+        ],
+        [
+          "('page', 3)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "URL",
+    "results": [
+      [
+        "/groups/42/posts/?page=3",
+        "#34d399"
+      ],
+      [
+        "wrong type throws",
+        "#34d399"
+      ],
+      [
+        "'abc' as int",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-csrf-token-attach.png",
+    "eyebrow": "FACEBOOK #173",
+    "title": "Attach CSRF token safely",
+    "accent": "#1877f2",
+    "fileName": "tokenRequest.ts",
+    "codeLines": [
+      [
+        [
+          "shouldAttachToken",
+          "#7dd3fc"
+        ],
+        [
+          "(url)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "host",
+          "#7dd3fc"
+        ],
+        [
+          " === d || endsWith(",
+          "#b9b9c6"
+        ],
+        [
+          "'.' + d",
+          "#fcd34d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "hasTraversal",
+          "#ff8a3d"
+        ],
+        [
+          "(raw)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "request",
+    "results": [
+      [
+        "own domain gets token",
+        "#34d399"
+      ],
+      [
+        "CDN gets none",
+        "#34d399"
+      ],
+      [
+        "example.com.evil.test",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-dom-log-context.png",
+    "eyebrow": "FACEBOOK #174",
+    "title": "Log context from the DOM",
+    "accent": "#1877f2",
+    "fileName": "dataContext.ts",
+    "codeLines": [
+      [
+        [
+          "data-ft",
+          "#fcd34d"
+        ],
+        [
+          " nearest wins",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "tn",
+          "#7dd3fc"
+        ],
+        [
+          " joins near → far",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "data-ownerid",
+          "#fcd34d"
+        ],
+        [
+          " → owner",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "log context",
+    "results": [
+      [
+        "menu in portal keeps story",
+        "#34d399"
+      ],
+      [
+        "loops guarded",
+        "#34d399"
+      ],
+      [
+        "no owner: chain stops",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-period-date-format.png",
+    "eyebrow": "FACEBOOK #175",
+    "title": "Format date by period",
+    "accent": "#1877f2",
+    "fileName": "periodFormat.ts",
+    "codeLines": [
+      [
+        [
+          "today",
+          "#7dd3fc"
+        ],
+        [
+          ": 'g:i A'",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "thisWeek",
+          "#7dd3fc"
+        ],
+        [
+          ": 'l'",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "thisYear",
+          "#7dd3fc"
+        ],
+        [
+          ": 'M j'",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "formatDate",
+    "results": [
+      [
+        "2:05 PM",
+        "#34d399"
+      ],
+      [
+        "Monday",
+        "#34d399"
+      ],
+      [
+        "ms passed as seconds",
+        "#f2466b"
+      ]
+    ]
+  }
+]

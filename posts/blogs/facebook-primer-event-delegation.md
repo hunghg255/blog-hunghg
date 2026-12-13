@@ -1,0 +1,764 @@
+---
+title: 'Học từ Facebook #170: Một bộ lắng nghe cho cả trang, hành vi viết trong thuộc tính HTML'
+description: 'HTML server trả về đã có link, nút, tooltip, nhưng JavaScript cho từng thứ chưa tải. Primer của Facebook gắn đúng một bộ lắng nghe click, submit, mouseover, focus lên document, đọc rel và data-onclick để biết phải tải module nào, chỉ hiện tooltip nếu chuột vẫn còn đó, và xếp hàng click trong vùng React chưa hydrate để phát lại sau. Bài này đọc nó. Rồi viết lại.'
+date: '2026-12-14T05:00'
+series: facebook
+seriesOrder: 170
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-primer-event-delegation.png
+tags: ['facebook', 'events', 'delegation', 'lazy-loading', 'hydration']
+---
+
+Trang chủ Facebook trả về HTML có hàng trăm link và nút: mở ảnh dạng hộp đèn, mở hộp thoại chia sẻ, gửi request không chuyển trang, menu bật tắt, tooltip. Nếu mỗi thứ cần JavaScript riêng được tải và gắn sự kiện trước khi người dùng bấm được, trang sẽ phải tải rất nhiều code chỉ để chờ những cú bấm có thể không bao giờ xảy ra.
+
+Cách của Facebook là module `Primer`: gắn **một** bộ lắng nghe cho mỗi loại sự kiện lên `document`, và để HTML tự khai báo hành vi bằng thuộc tính. Link có `rel="dialog"` nghĩa là "tải module hộp thoại rồi mở URL này trong đó". Phần tử có `data-onclick='[["Module","method",...]]'` nghĩa là "tải Module rồi gọi method". Code chỉ tải khi có người bấm lần đầu.
+
+> [!TIP]
+> **Tóm tắt**
+> - `Primer` nghe `click` và `submit` (pha nổi bọt), `mouseover`/`mouseout` qua `documentElement.onmouseover`, `focus` và `keypress` ở pha bắt. Một bộ lắng nghe cho cả trang.
+> - Click trên link: so `rel` với `/async(?:-post)?|dialog(?:-post)?|theater|toggle/` rồi tải `AsyncDialog`, `AsyncRequest`, trình xem ảnh hoặc `Toggler`. Không khớp thì giao cho bộ chuyển trang.
+> - Link có cả `ajaxify` lẫn `href`: click chuột giữa hoặc giữ Ctrl, Alt, Shift, Meta thì không chạy đường ajax, để trình duyệt mở `href` như link thường.
+> - `PrimerInlineHandlers` đọc JSON trong `data-on<sự kiện>`, thay `{__elem}` và `{__event}` bằng phần tử và sự kiện thật, đánh dấu phần tử bằng lớp `bootloading` trong lúc chờ module.
+> - Tooltip và hovercard chỉ được xử lý nếu khi module tải xong, chuột vẫn ở đúng phần tử cũ.
+> - `ReactServerPrimer`: click vào vùng HTML server render mà React chưa hydrate được xếp hàng, xin hydrate vùng đó trước, hydrate xong thì phát lại bằng một sự kiện sao chép.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/primer" title="Demo primer" loading="lazy" style="height: 860px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/primer" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/primer.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/primer.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+Cả khung demo chỉ có một bộ lắng nghe click và một bộ mouseover. Bấm "Mở hộp thoại": lần đầu log báo đang tải module, lần sau mở ngay. Giữ Ctrl rồi bấm "Chia sẻ": demo không chạy đường ajax mà để trình duyệt tự xử lý (demo chặn lại để không mở tab thật). Bấm "Thích" khi chọn thời gian tải 1500 ms: nút mờ đi vì lớp `bootloading` cho tới khi module về. Rê chuột vào chip tooltip rồi rời đi trước khi module tải xong: tooltip không hiện. Cuối cùng, bấm vài nút trong vùng "server render" trước khi bấm "Hydrate": các click được giữ lại và phát lại theo đúng thứ tự sau khi hydrate.
+
+## Facebook làm thế nào?
+
+### Gắn lắng nghe
+
+Khi module chạy, nó lấy `document.documentElement` (không có thì dừng bằng `invariant`) và gắn:
+
+- `click` và `submit` trên `document`, mức ưu tiên `_BUBBLE` của hệ thống `Event` nội bộ;
+- `onmouseover` và `onmouseout` trực tiếp trên `documentElement`;
+- `focus` và `keypress` bằng `addEventListener(..., true)`, tức pha bắt, vì `focus` không nổi bọt (trình duyệt cũ dùng `onfocusin`).
+
+Handler nào cũng được bọc bằng `TimeSlice.guard` để công cụ đo hiệu năng biết đoạn code này thuộc về "Primer". Cuối module có một dòng `PhotoSnowliftLoader.preload()`, nạp trước trình xem ảnh.
+
+### Click trên link
+
+Handler click bỏ qua `button >= 2` (chuột phải), tìm thẻ `<a>` tổ tiên gần nhất của đích. Có link thì gọi hàm xử lý link, không thì chạy `data-onclick`. Rút gọn hàm xử lý link (đổi tên biến):
+
+```js
+// (rút gọn, đổi tên)
+const ajaxify = link.getAttribute('ajaxify'), href = link.href;
+const url = override || ajaxify || href;
+if (ajaxify && href && !/#$/.test(href)) {
+  if (ev.which === 2 || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+}
+const inline = PrimerInlineHandlers.run(target, ev, 'data-onclick');
+const kind = (relOverride || link.rel).match(/async(?:-post)?|dialog(?:-post)?|theater|toggle/)?.[0];
+```
+
+Sau đó là một `switch`:
+
+- `dialog`, `dialog-post`: `Bootloader.loadModules(["AsyncDialog"], ...)` rồi `bootstrap(url, link, kind)`;
+- `async`, `async-post`: `AsyncRequest` được khai báo bằng `requireDeferred` ở đầu module, gọi `loadImmediately` rồi `bootstrap(url, link, kind === "async-post")`;
+- `theater`: mở trình xem ảnh qua `PhotoSnowliftLoader`, hoặc chuyển trang nếu đang ở chế độ khác;
+- `toggle`: **bật lớp `openToggler` trên phần tử cha ngay lập tức**, rồi mới tải `Toggler`. Menu mở ra trước khi code của menu về; khi module về, nó kiểm `link.parentNode` còn tồn tại không rồi mới `bootstrap`;
+- còn lại: `ifRequired("PageTransitionsRegistrar", r => r.__onClick(ev))`. `ifRequired` chỉ gọi nếu module đó đã được tải, không tự tải.
+
+Bốn nhánh đặc biệt trả `false` (với hệ thống `Event` của Facebook, trả `false` nghĩa là chặn hành vi mặc định). Nhánh cuối trả kết quả của `data-onclick`. Trước `switch` còn có `firstClickTimestamp.setIfFirstClick` (ghi mốc click đầu tiên của trang), `clickRefAction` (theo tên, ghi ngữ cảnh click cho log) và `trackReferrer`.
+
+Điều kiện `!/#$/.test(href)` đáng chú ý: link kiểu `href="#"` không có đích thật, nên giữ Ctrl cũng chẳng mở được tab nào; khi đó vẫn chạy đường ajax.
+
+### Submit
+
+Form có `rel="async"` được gửi bằng `FormSubmit.send`; `rel="dialog"` thì `FormSubmit.buildRequest` rồi `AsyncDialog.send`. Biến `k` lưu đích của click gần nhất được truyền theo, để biết nút submit nào đã được bấm. Form khác giao cho `PageTransitionsRegistrar.__onSubmit` nếu module đó đã tải.
+
+### Hover
+
+Handler mouseover lưu nút dưới chuột vào biến `n`, chạy `data-onmouseover`, rồi tìm tổ tiên có `data-hover`. Với `data-hover="tooltip"`, nó tải `Tooltip` và trong callback kiểm:
+
+```js
+// (rút gọn)
+const at = hovered;
+Bootloader.loadModules(['Tooltip'], (T) => { if (hovered === at) T.process(el, hovered); });
+```
+
+Handler mouseout gán `n = relatedTarget`, tức nút chuột vừa đi tới. Nếu module về muộn và chuột đã sang chỗ khác, so sánh thất bại và tooltip không hiện. `data-hovercard` (thẻ thông tin khi rê vào tên người) dùng cùng cách với module `Hovercard`.
+
+### `PrimerInlineHandlers`
+
+`run(target, ev, attr)` tìm tổ tiên gần nhất có thuộc tính, chạy, rồi **tiếp tục đi lên** tìm tổ tiên kế tiếp cũng có thuộc tính đó, cho tới gốc. Mỗi phần tử:
+
+- tìm tổ tiên có lớp `stat_elem` (không có thì dùng chính nó), gán id nếu chưa có, cộng số lời gọi đang chờ vào bộ đếm theo id; bộ đếm từ 0 lên thì thêm lớp `bootloading`, về 0 thì bỏ;
+- `JSON.parse` thuộc tính. Mỗi phần tử trong mảng là `[module, method, ...args]` hoặc `{k, mod, meth, a}`;
+- đi đệ quy qua tham số, đối tượng nào có `__elem` thì thay bằng phần tử, có `__event` thì thay bằng sự kiện;
+- `Bootloader.loadModules([module], m => m[method](...args))`;
+- nếu có khoá `k`: lời gọi đang chờ cùng khoá bị huỷ (`remove()` trên handle của Bootloader) trước khi đăng ký lời gọi mới.
+
+### `ReactServerPrimer`
+
+Click không được link hay `data-onclick` xử lý thì tới `ReactServerPrimer.handleEvent("data-sr-onclick", ev, target)`. Nếu đích nằm trong phần tử có `data-sr-onclick`, nó tìm điểm gắn: đi lùi qua anh em phía trước, hết anh em thì lên cha, tới khi gặp phần tử có `data-sr-before`. Rồi:
+
+```js
+// (rút gọn)
+queue.push(() => target.dispatchEvent(new ev.constructor(ev.type, ev)));
+if (firstForMount) requireWeak('ReactServerRenderer', (r) => r.dequeueHydrate(mount));
+```
+
+`notifyReactHydrateMount(mount)` chạy hết hàng đợi của điểm gắn đó rồi xoá. Truyền chính sự kiện cũ làm tham số khởi tạo là mẹo nhỏ: `MouseEvent` nhận các trường như `clientX`, `button`, `ctrlKey` từ đối tượng init, và một sự kiện thật có đủ các trường đó.
+
+## Bên trong: vì sao gắn lên `document` mà không gắn từng phần tử
+
+Uỷ quyền sự kiện (event delegation) dựa trên việc phần lớn sự kiện nổi bọt từ đích lên gốc. Một bộ lắng nghe ở gốc thấy mọi click, rồi dùng `event.target` và đi lên tổ tiên để biết click thuộc về phần tử nào. Với trang do server render và cập nhật bằng cách chèn HTML (Facebook thời đó chèn nhiều đoạn HTML qua ajax), điều này có hai lợi ích:
+
+- phần tử mới chèn vào tự có hành vi, không cần ai gắn lắng nghe cho nó;
+- code của hành vi tách khỏi lắng nghe. Lắng nghe rất nhỏ và tải sớm, còn module hộp thoại, tooltip, trình xem ảnh tải khi cần.
+
+Cái giá là hành vi bị "ẩn" trong chuỗi thuộc tính: TypeScript không kiểm được `data-onclick='[["Lik","toggle"]]'` gõ sai tên module. Và mọi click đi qua cùng một hàm, nên hàm đó phải rất rẻ.
+
+## Viết lại
+
+::: spoiler `src/lib/primer.ts`: định tuyến click theo rel, chạy data-on*, cổng hover, hàng đợi phát lại
+
+```ts
+/**
+ * Một bộ lắng nghe sự kiện cho cả trang, đọc hành vi từ thuộc tính HTML:
+ * - link có `rel` thuộc một trong bốn kiểu (async, dialog, theater, toggle) được định tuyến
+ *   tới module tương ứng, module chỉ tải khi có người bấm lần đầu;
+ * - thuộc tính `data-onclick` (và `data-onmouseover`, `data-onfocus`…) chứa JSON
+ *   [module, phương thức, ...tham số], tải module rồi gọi; `{__elem:1}` và `{__event:1}` trong
+ *   tham số được thay bằng phần tử và sự kiện thật;
+ * - tooltip, hovercard chỉ xử lý nếu chuột vẫn còn ở chỗ cũ khi module tải xong;
+ * - vùng HTML do server render mà React chưa hydrate thì sự kiện được xếp hàng, hydrate xong phát lại.
+ * Ý tưởng từ Primer, PrimerInlineHandlers và ReactServerPrimer của Facebook.
+ * Đây là bản viết lại, không phải mã của Meta.
+ */
+
+/** Phần tối thiểu của một nút DOM mà các hàm ở đây cần. `Element` thật thoả mãn. */
+export interface PNode {
+  parentNode: PNode | null;
+  previousSibling?: PNode | null;
+  nodeName?: string;
+  getAttribute?(name: string): string | null;
+}
+
+export type Loader = (moduleName: string) => Promise<Record<string, unknown>>;
+
+/** Đi lên tổ tiên, kể cả chính nút, tìm nút đầu tiên thoả điều kiện. */
+export function closest(node: PNode | null, pred: (n: PNode) => boolean): PNode | null {
+  for (let n = node; n; n = n.parentNode) if (pred(n)) return n;
+  return null;
+}
+
+export const attr = (n: PNode | null, name: string) => n?.getAttribute?.(name) ?? null;
+export const byAttribute = (n: PNode | null, name: string) => closest(n, (x) => !!attr(x, name));
+export const byTag = (n: PNode | null, tag: string) => closest(n, (x) => x.nodeName?.toUpperCase() === tag);
+
+// ---------- Định tuyến click trên link ----------
+
+export const ROUTED_REL = /async(?:-post)?|dialog(?:-post)?|theater|toggle/;
+
+export type ClickRoute =
+  | { kind: 'ignore'; reason: 'right-button' | 'modified-ajaxify' }
+  | { kind: 'dialog' | 'async' | 'theater' | 'toggle'; url: string | null; post: boolean }
+  | { kind: 'default'; url: string | null };
+
+export interface ClickInfo {
+  button?: number;
+  which?: number;
+  altKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  shiftKey?: boolean;
+}
+
+/**
+ * Quyết định một click trên link đi đâu. Hàm thuần, không chạm DOM ngoài việc đọc thuộc tính.
+ * - Nút phải (button >= 2) bị bỏ qua từ đầu.
+ * - Link có cả `ajaxify` lẫn `href` thật: click giữa hoặc giữ phím bổ trợ thì để trình duyệt mở
+ *   tab mới theo `href`, không chạy đường ajax.
+ * - URL dùng cho ajax ưu tiên `ajaxify`, sau đó `href`.
+ */
+export function routeLinkClick(link: PNode, ev: ClickInfo, relOverride?: string): ClickRoute {
+  if ((ev.button ?? 0) >= 2) return { kind: 'ignore', reason: 'right-button' };
+  const ajaxify = attr(link, 'ajaxify');
+  const href = attr(link, 'href');
+  const url = ajaxify || href;
+  if (ajaxify && href && !/#$/.test(href)) {
+    const middle = ev.which === 2 || ev.button === 1;
+    const modified = !!(ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey);
+    if (middle || modified) return { kind: 'ignore', reason: 'modified-ajaxify' };
+  }
+  const rel = relOverride ?? attr(link, 'rel') ?? '';
+  const m = rel.match(ROUTED_REL)?.[0];
+  if (!m) return { kind: 'default', url };
+  const kind = m.replace('-post', '') as 'dialog' | 'async' | 'theater' | 'toggle';
+  return { kind, url, post: m.endsWith('-post') };
+}
+
+// ---------- data-on* : JSON khai báo lời gọi ----------
+
+export interface HandlerSpec {
+  moduleName: string;
+  methodName: string;
+  args: unknown[];
+  /** Khoá logic: lời gọi mới cùng khoá huỷ lời gọi cũ chưa tải xong. */
+  logicalKey?: string;
+}
+
+/** Chấp nhận hai dạng: mảng `[mod, meth, ...args]` hoặc đối tượng `{k, mod, meth, a}`. */
+export function parseHandlers(json: string): HandlerSpec[] {
+  const list = JSON.parse(json) as unknown;
+  if (!Array.isArray(list)) throw new Error('data-on* phải là một mảng các lời gọi');
+  return list.map((item) => {
+    if (Array.isArray(item)) {
+      const [moduleName, methodName, ...args] = item as [string, string, ...unknown[]];
+      return { moduleName, methodName, args };
+    }
+    const o = item as { k?: string; mod: string; meth: string; a?: unknown[] };
+    return { moduleName: o.mod, methodName: o.meth, args: o.a ?? [], logicalKey: o.k };
+  });
+}
+
+/** Thay `{__elem: …}` bằng phần tử và `{__event: …}` bằng sự kiện, đệ quy, trả về bản sao. */
+export function substitute(value: unknown, elem: unknown, event: unknown): unknown {
+  if (Array.isArray(value)) return value.map((v) => substitute(v, elem, event));
+  if (value && typeof value === 'object') {
+    const o = value as Record<string, unknown>;
+    if (o.__elem) return elem;
+    if (o.__event) return event;
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(o)) out[k] = substitute(o[k], elem, event);
+    return out;
+  }
+  return value;
+}
+
+export interface InlineRunnerOptions {
+  load: Loader;
+  /** Báo số lời gọi đang chờ tải trên một phần tử, để thêm hoặc bỏ lớp "đang tải". */
+  onBusy?: (el: PNode, pending: number) => void;
+  /** Phần tử nhận trạng thái bận; mặc định là chính phần tử mang thuộc tính. */
+  busyTarget?: (el: PNode) => PNode;
+  onError?: (err: unknown, spec: HandlerSpec) => void;
+}
+
+export interface InlineRunner {
+  /** Chạy mọi `data-on<type>` từ nút đích lên tổ tiên. Trả về true nếu có ít nhất một lời gọi. */
+  run(target: PNode, event: unknown, type: string): boolean;
+  /** Promise của mọi lời gọi đang chờ, để test hoặc demo đợi. */
+  idle(): Promise<void>;
+  pending(el: PNode): number;
+}
+
+export function createInlineRunner(opts: InlineRunnerOptions): InlineRunner {
+  const busy = new Map<PNode, number>();
+  const cancelByKey = new Map<string, () => void>();
+  const inflight = new Set<Promise<void>>();
+
+  const bump = (el: PNode, d: number) => {
+    const n = (busy.get(el) ?? 0) + d;
+    if (n <= 0) busy.delete(el);
+    else busy.set(el, n);
+    opts.onBusy?.(el, Math.max(n, 0));
+  };
+
+  const runOne = (el: PNode, event: unknown, spec: HandlerSpec) => {
+    const target = opts.busyTarget?.(el) ?? el;
+    let cancelled = false;
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      bump(target, -1);
+    };
+    if (spec.logicalKey != null) {
+      cancelByKey.get(spec.logicalKey)?.();
+      cancelByKey.set(spec.logicalKey, () => {
+        cancelled = true;
+        done();
+      });
+    }
+    const args = substitute(spec.args, el, event) as unknown[];
+    const p = opts
+      .load(spec.moduleName)
+      .then((mod) => {
+        if (cancelled) return;
+        done();
+        if (spec.logicalKey != null) cancelByKey.delete(spec.logicalKey);
+        const fn = mod[spec.methodName];
+        if (typeof fn !== 'function') throw new Error(`${spec.moduleName}.${spec.methodName} không phải hàm`);
+        fn.apply(mod, args);
+      })
+      .catch((err) => {
+        done();
+        opts.onError?.(err, spec);
+      })
+      .finally(() => inflight.delete(p));
+    inflight.add(p);
+  };
+
+  return {
+    run(target, event, type) {
+      const name = `data-on${type}`;
+      let el = byAttribute(target, name);
+      if (!el) return false;
+      while (el) {
+        const specs = parseHandlers(attr(el, name)!);
+        const t = opts.busyTarget?.(el) ?? el;
+        bump(t, specs.length);
+        for (const spec of specs) runOne(el, event, spec);
+        el = byAttribute(el.parentNode, name);
+      }
+      return true;
+    },
+    async idle() {
+      while (inflight.size) await Promise.allSettled([...inflight]);
+    },
+    pending: (el) => busy.get(el) ?? 0,
+  };
+}
+
+// ---------- Hover: chỉ xử lý nếu chuột vẫn còn đó ----------
+
+export interface HoverGate {
+  /** Gọi trong mouseover với nút đang dưới chuột. */
+  over(node: PNode | null): void;
+  /** Gọi trong mouseout với `relatedTarget` (nút chuột vừa đi tới). */
+  out(related: PNode | null): void;
+  current(): PNode | null;
+  /** Tải module rồi chạy `then`, nhưng chỉ khi nút dưới chuột chưa đổi. */
+  whenStill<T>(load: () => Promise<T>, then: (mod: T) => void): Promise<boolean>;
+}
+
+export function createHoverGate(): HoverGate {
+  let cur: PNode | null = null;
+  return {
+    over: (n) => void (cur = n),
+    out: (n) => void (cur = n),
+    current: () => cur,
+    async whenStill(load, then) {
+      const at = cur;
+      const mod = await load();
+      if (cur !== at) return false;
+      then(mod);
+      return true;
+    },
+  };
+}
+
+// ---------- Phát lại sự kiện cho vùng chưa hydrate ----------
+
+export interface ReplayQueue {
+  /** Tìm điểm gắn (`data-sr-before`) gần nhất ở phía trước hoặc phía trên. */
+  findMount(node: PNode | null): PNode | null;
+  /** Xếp một lần phát lại; lần đầu cho một điểm gắn sẽ gọi `requestHydrate`. Trả về false nếu không có điểm gắn. */
+  queue(node: PNode, replay: () => void): boolean;
+  /** React báo đã hydrate xong điểm gắn: phát lại theo đúng thứ tự rồi xoá hàng. */
+  hydrated(mount: PNode): number;
+  size(mount: PNode): number;
+}
+
+export function createReplayQueue(requestHydrate: (mount: PNode) => void, mountAttr = 'data-sr-before'): ReplayQueue {
+  const q = new Map<PNode, Array<() => void>>();
+  const findMount = (node: PNode | null) => {
+    let n = node;
+    while (n) {
+      if (attr(n, mountAttr)) return n;
+      n = n.previousSibling ?? n.parentNode;
+    }
+    return null;
+  };
+  return {
+    findMount,
+    queue(node, replay) {
+      const mount = findMount(node);
+      if (!mount) return false;
+      let list = q.get(mount);
+      const first = !list;
+      if (!list) q.set(mount, (list = []));
+      list.push(replay);
+      if (first) requestHydrate(mount);
+      return true;
+    },
+    hydrated(mount) {
+      const list = q.get(mount) ?? [];
+      q.delete(mount);
+      for (const fn of list) fn();
+      return list.length;
+    },
+    size: (mount) => q.get(mount)?.length ?? 0,
+  };
+}
+
+/** Tạo bản sao một sự kiện DOM để phát lại, giống cách `new event.constructor(type, event)`. */
+export function cloneEvent(ev: Event): Event {
+  const Ctor = ev.constructor as new (type: string, init: Event) => Event;
+  return new Ctor(ev.type, ev);
+}
+```
+
+:::
+
+## Đi qua code
+
+- **`routeLinkClick`** là hàm thuần: nhận nút link và vài trường của sự kiện, trả về một trong ba loại kết quả (`ignore`, một trong bốn kiểu rel, `default`). Tách khỏi DOM để test được trong Node. Tôi thêm `ev.button === 1` cho chuột giữa, vì `which` đã lỗi thời; bản gốc chỉ kiểm `which === 2`.
+- **`parseHandlers`** nhận cả hai dạng JSON như bản gốc. Dạng đối tượng có thêm `logicalKey`.
+- **`substitute`** trả về bản sao. Bản gốc ghi đè thẳng vào mảng tham số vừa `JSON.parse`, cũng an toàn vì mảng đó được parse mới mỗi lần; tôi chọn bản sao cho dễ đoán.
+- **`createInlineRunner`**: bộ đếm bận theo phần tử (`Map<PNode, number>`), gọi `onBusy` mỗi lần đổi. Khoá logic được lưu trong `cancelByKey`; lời gọi bị huỷ vẫn chờ module về nhưng không gọi method. `idle()` để test và demo đợi hết lời gọi đang bay.
+- **`createHoverGate`** gói đúng mẹo "lưu nút, tải xong so lại". `out()` nhận `relatedTarget`, không phải `null`, vì chuột rời một phần tử là để vào phần tử khác.
+- **`createReplayQueue`** tách việc tìm điểm gắn (`findMount`) khỏi việc xếp hàng. `requestHydrate` chỉ được gọi cho lần đầu của mỗi điểm gắn, giống bản gốc.
+
+## Tại sao không làm cách khác?
+
+- **Gắn `onclick` cho từng phần tử khi trang tải.** Phải chạy một vòng `querySelectorAll` và gắn hàng trăm lắng nghe trước khi trang tương tác được, và phải làm lại mỗi lần chèn HTML mới.
+- **Tải sẵn mọi module.** Trình xem ảnh, hộp thoại, tooltip đều to. Phần lớn người dùng mở trang và cuộn, không bấm hết các thứ đó.
+- **Để React lo hết.** Với ứng dụng React thuần thì đúng, React cũng uỷ quyền sự kiện lên gốc. Nhưng vùng HTML do server render chưa hydrate vẫn cần ai đó bắt click trong lúc chờ, đó là việc của `ReactServerPrimer`. React 18 có cơ chế tương tự cho Suspense: hydrate ưu tiên vùng người dùng vừa tương tác và phát lại sự kiện rời rạc (discrete event) như click.
+
+## Edge case và cạm bẫy
+
+- **Module về sau khi phần tử đã bị xoá.** Nhánh `toggle` của bản gốc kiểm `link.parentNode == null` trước khi `bootstrap`. Code dùng `whenStill` hay runner nên kiểm tương tự nếu phần tử có thể biến mất.
+- **Huỷ theo khoá logic và bộ đếm bận.** Trong bản gốc, khi huỷ lời gọi cũ, hàm huỷ giảm bộ đếm trên chính phần tử mang thuộc tính, trong khi lúc cộng thì cộng trên tổ tiên `stat_elem` (nếu có). Theo code đọc được, hai phần tử này có thể khác nhau; khi đó bộ đếm của `stat_elem` không về 0 và lớp `bootloading` có thể ở lại. Bản viết lại dùng cùng một `busyTarget` cho cả hai việc.
+- **`return false` trong uỷ quyền.** `addEventListener` chuẩn bỏ qua giá trị trả về; muốn chặn mặc định phải gọi `preventDefault()`. Hệ thống `Event` nội bộ của Facebook diễn giải `false` thay bạn. Viết lại bằng API chuẩn thì đừng chép thói quen `return false`.
+- **Sự kiện phát lại là sự kiện tổng hợp.** `isTrusted` là `false`. API cần cử chỉ thật của người dùng (mở popup, toàn màn hình, phát âm thanh) có thể từ chối. Với click mở popup, hãy để hành động đó cho lần bấm sau hydrate.
+- **`focus` không nổi bọt.** Phải nghe ở pha bắt, hoặc dùng `focusin`.
+- **Thứ tự hai lớp uỷ quyền.** Click trên một link nằm trong phần tử có `data-onclick`: bản gốc chạy `data-onclick` trước, rồi mới xét `rel`. Viết lại nên giữ một thứ tự cố định và ghi rõ.
+
+## Dùng trong dự án
+
+```ts
+import { byTag, createInlineRunner, routeLinkClick, type PNode } from './primer';
+
+const runner = createInlineRunner({
+  load: (name) => import(`./actions/${name}.ts`),
+  onBusy: (el, n) => (el as unknown as Element).classList.toggle('is-loading', n > 0),
+});
+
+document.addEventListener('click', (ev) => {
+  const target = ev.target as unknown as PNode;
+  const link = byTag(target, 'A');
+  if (!link) {
+    if (runner.run(target, ev, 'click')) ev.preventDefault();
+    return;
+  }
+  const route = routeLinkClick(link, ev);
+  if (route.kind === 'ignore' || route.kind === 'default') return; // để trình duyệt hoặc router xử lý
+  ev.preventDefault();
+  runner.run(target, ev, 'click');
+  if (route.kind === 'dialog') void import('./dialog').then((m) => m.open(route.url!));
+});
+```
+
+HTML chỉ cần khai báo:
+
+```html
+<a href="/photo/1" rel="dialog">Xem ảnh</a>
+<button data-onclick='[["like","toggle",{"__elem":1}]]'>Thích</button>
+```
+
+Nếu dùng `import()` với đường dẫn động, bundler cần biết thư mục để tách chunk; đặt tất cả module hành động trong một thư mục riêng.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { createInlineRunner, createReplayQueue, routeLinkClick, type PNode } from './primer';
+
+const node = (attrs: Record<string, string>, parent: PNode | null = null): PNode => ({
+  parentNode: parent,
+  nodeName: 'A',
+  previousSibling: null,
+  getAttribute: (n) => attrs[n] ?? null,
+});
+
+test('giữ Ctrl trên link ajaxify thì để trình duyệt mở', () => {
+  const a = node({ href: '/p/1', ajaxify: '/ajax/p/1', rel: 'dialog' });
+  expect(routeLinkClick(a, {})).toEqual({ kind: 'dialog', url: '/ajax/p/1', post: false });
+  expect(routeLinkClick(a, { ctrlKey: true }).kind).toBe('ignore');
+});
+
+test('khoá logic: lời gọi mới huỷ lời gọi cũ chưa tải xong', async () => {
+  const calls: string[] = [];
+  const release: Record<string, () => void> = {};
+  const runner = createInlineRunner({
+    load: (m) => new Promise((res) => (release[m] = () => res({ go: () => calls.push(m) }))),
+  });
+  const a = node({ 'data-onclick': '[{"k":"menu","mod":"A","meth":"go"}]' });
+  const b = node({ 'data-onclick': '[{"k":"menu","mod":"B","meth":"go"}]' });
+  runner.run(a, {}, 'click');
+  runner.run(b, {}, 'click');
+  expect(runner.pending(a)).toBe(0);
+  release.A();
+  release.B();
+  await runner.idle();
+  expect(calls).toEqual(['B']);
+});
+
+test('phát lại theo đúng thứ tự, chỉ xin hydrate một lần', () => {
+  let asked = 0;
+  const q = createReplayQueue(() => asked++);
+  const root = node({});
+  const mount = node({ 'data-sr-before': '1' }, root);
+  const btn = node({}, root);
+  btn.previousSibling = mount;
+  const seen: number[] = [];
+  q.queue(btn, () => seen.push(1));
+  q.queue(btn, () => seen.push(2));
+  expect(asked).toBe(1);
+  expect(q.hydrated(mount)).toBe(2);
+  expect(seen).toEqual([1, 2]);
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **React** gắn lắng nghe ở phần tử gốc của ứng dụng (từ React 17, trước đó là `document`) và tự uỷ quyền. Với SSR và Suspense, React 18 ưu tiên hydrate vùng người dùng vừa tương tác và phát lại các sự kiện rời rạc.
+- **Qwik** đi xa hơn: HTML mang thuộc tính `on:click` trỏ tới chunk code, một bộ nạp rất nhỏ (qwikloader) uỷ quyền mọi sự kiện ở gốc và chỉ tải code của handler khi sự kiện xảy ra. Ý tưởng gần với `data-onclick` của Primer.
+- **htmx** và **Hotwire/Turbo** cũng khai báo hành vi trong thuộc tính HTML (`hx-get`, `data-turbo-frame`) và dùng uỷ quyền ở gốc.
+- **jsaction** của Google (thư viện mã nguồn mở, cũng dùng trong Angular cho event replay) khai báo `jsaction="click:handler"` trên phần tử, uỷ quyền ở gốc, và xếp hàng sự kiện cho tới khi handler được tải.
+- Trong series: [#3](/blogs/facebook-preload-on-hover) (tải trước khi rê chuột), [#28](/blogs/facebook-bootloader-bitmap-consistency) (Bootloader và bitmap module), [#12](/blogs/facebook-popover-tooltip) (popover và tooltip), [#20](/blogs/facebook-spa-router-resilient-loading) (router SPA tải module bền bỉ).
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (176 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+*Phần 20*
+
+- [#128 Ảnh thu nhỏ từ video: chọn khung có JPEG dài nhất](/blogs/facebook-video-thumbnails)
+- [#129 Tự phát hiện video kẹt, không tin sự kiện waiting](/blogs/facebook-buffering-detector)
+- [#130 Một suất tải cho cả trang: hàng đợi ưu tiên cho video](/blogs/facebook-download-priority-queue)
+- [#131 Đồng hồ dùng chung: đếm thời gian xem một lần](/blogs/facebook-shared-stopwatch)
+- [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
+- [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
+
+*Phần 21*
+
+- [#134 Phím tắt theo lớp, và bộ lọc "đang gõ thì thôi"](/blogs/facebook-keyboard-shortcut-layers)
+- [#135 Regex hashtag cho mọi hệ chữ](/blogs/facebook-hashtag-unicode-regex)
+- [#136 Sự kiện giữa các tab qua localStorage](/blogs/facebook-cross-tab-events)
+- [#137 Ghép danh sách và thời lượng để dịch được](/blogs/facebook-list-duration-format)
+- [#138 Sao chép có đường lùi, Ctrl+K kiểu Emacs](/blogs/facebook-clipboard-kill-ring)
+- [#139 Bốn cái pool: object, khung hình, canvas, kích thước ảnh](/blogs/facebook-object-canvas-pools)
+
+*Phần 22*
+
+- [#140 Phát hiện chế độ tương phản cao bằng viền hai màu](/blogs/facebook-high-contrast-detect)
+- [#141 Theo dõi kích thước bằng iframe vô hình](/blogs/facebook-element-resize-iframe)
+- [#142 Textarea tự giãn bằng ô gương](/blogs/facebook-textarea-autosize-mirror)
+- [#143 Khung vùng chọn và thanh công cụ nổi](/blogs/facebook-selection-rect-toolbar)
+- [#144 Thanh tiến trình giả và dung lượng tệp](/blogs/facebook-fake-progress-file-size)
+- [#145 Backspace, xoá từ và Ctrl+T theo grapheme](/blogs/facebook-editor-word-commands)
+
+*Phần 23*
+
+- [#146 Popover ở cuối trang, Tab đi như nằm cạnh nút mở](/blogs/facebook-popover-inline-tab-order)
+- [#147 Web Push: đồng bộ mỗi lần tải trang, bấm thông báo về đúng tab](/blogs/facebook-web-push-registration)
+- [#148 Xin license DRM qua EME](/blogs/facebook-eme-drm-license)
+- [#149 Dán HTML vào editor: parse trơ, đổi thẻ thành khối](/blogs/facebook-draft-paste-html)
+- [#150 Một trình phát, nhiều chỗ hiển thị](/blogs/facebook-portable-video-places)
+- [#151 Cache tải trước video dùng một lần](/blogs/facebook-video-prefetch-cache)
+
+*Phần 24*
+
+- [#152 IntersectionObserver dự phòng, tự đo hình giao](/blogs/facebook-intersection-observer-fallback)
+- [#153 Đường dẫn hướng cho video 360 độ](/blogs/facebook-360-video-guide-path)
+- [#154 Nhiều luồng yêu cầu trên một kết nối MQTT](/blogs/facebook-request-streams-mqtt)
+- [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
+- [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
+- [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
+
+*Phần 26*
+
+- [#164 Âm báo chỉ kêu một lần dù mở nhiều tab](/blogs/facebook-sound-tab-dedupe)
+- [#165 Timer theo trang, huỷ hết khi chuyển trang mềm](/blogs/facebook-soft-nav-page-timers)
+- [#166 Đo thao tác theo kịch bản và trigger](/blogs/facebook-perf-scenario-triggers)
+- [#167 Tự đo tỉ lệ mất log](/blogs/facebook-funnel-loss-audit)
+- [#168 Tải bảng theo từng ô, gom thành hình chữ nhật](/blogs/facebook-field-granular-loader)
+- [#169 Hàng đợi tải ảnh có thu nhỏ và thử lại](/blogs/facebook-photo-upload-queue)
+
+*Phần 27*
+
+- **#170 Một bộ lắng nghe cho cả trang, hành vi viết trong HTML** (bài này)
+- [#171 Đo độ trễ một cú click tới khung hình kế tiếp](/blogs/facebook-event-latency-profiler)
+- [#172 Dựng URL từ mẫu có khai báo kiểu](/blogs/facebook-typed-route-builder)
+- [#173 Gắn token chống CSRF đúng miền](/blogs/facebook-csrf-token-attach)
+- [#174 Gom ngữ cảnh log theo cây DOM](/blogs/facebook-dom-log-context)
+- [#175 Định dạng ngày theo khoảng thời gian](/blogs/facebook-period-date-format)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+
+
+
+
