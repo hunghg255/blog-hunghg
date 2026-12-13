@@ -442,7 +442,7 @@ test('xoá lỗi chỉ đánh dấu dòng đó', async () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (230 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (236 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -756,6 +756,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#227 Kiểm tra phần tử hiện ra khi cuộn](/blogs/facebook-on-visible-scroll-check)
 - [#228 Một lần dán đi đường nào](/blogs/facebook-draft-paste-decision)
 - [#229 Bộ đếm thời gian tự thân](/blogs/facebook-profiling-self-time-counters)
+
+*Phần 37*
+
+- [#230 Menu chọn thoát khỏi khung cuộn](/blogs/facebook-selector-escape-scroll-layer)
+- [#231 Đường đi điều hướng và điểm bấm](/blogs/facebook-script-path-navigation-log)
+- [#232 Chia chiều rộng cột bảng theo flexGrow](/blogs/facebook-fixed-table-flex-columns)
+- [#233 Popup tự đổi kích thước theo nội dung](/blogs/facebook-popup-window-auto-size)
+- [#234 Dirty bit cho từng hàng danh sách](/blogs/facebook-list-row-dirty-bits)
+- [#235 Thử lại trang API và chia đôi limit](/blogs/facebook-graph-api-shrinking-page-retry)
 
 :::
 

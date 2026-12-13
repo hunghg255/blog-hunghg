@@ -1,0 +1,254 @@
+[
+  {
+    "file": "fb-selector-escape-scroll-layer.png",
+    "eyebrow": "FACEBOOK #230",
+    "title": "A dropdown that escapes its scroll container",
+    "accent": "#1877f2",
+    "fileName": "selectorMenu.ts",
+    "codeLines": [
+      [
+        [
+          "liftOutOfScroller",
+          "#7dd3fc"
+        ],
+        [
+          "(el)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "select.options[i + 1]",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "menu",
+    "results": [
+      [
+        "lifted out of scroller",
+        "#ff8a3d"
+      ],
+      [
+        "hidden select synced",
+        "#34d399"
+      ],
+      [
+        "submit once on close",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-script-path-navigation-log.png",
+    "eyebrow": "FACEBOOK #231",
+    "title": "Navigation path, overlays and click points",
+    "accent": "#1877f2",
+    "fileName": "navigationPath.ts",
+    "codeLines": [
+      [
+        [
+          "openOverlay",
+          "#7dd3fc"
+        ],
+        [
+          "(view)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "sessionStorage",
+          "#a7f3d0"
+        ],
+        [
+          ".nav_path",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "path",
+    "results": [
+      [
+        "stale entry still used",
+        "#ff8a3d"
+      ],
+      [
+        "overlay stack",
+        "#34d399"
+      ],
+      [
+        "source → dest logged",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-fixed-table-flex-columns.png",
+    "eyebrow": "FACEBOOK #232",
+    "title": "Table columns that grow by flexGrow",
+    "accent": "#1877f2",
+    "fileName": "flexColumns.ts",
+    "codeLines": [
+      [
+        [
+          "floor",
+          "#7dd3fc"
+        ],
+        [
+          "(w / poolW * pool)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "[33, 33, 34]",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "widths",
+    "results": [
+      [
+        "sum exact to the pixel",
+        "#34d399"
+      ],
+      [
+        "group extra lost",
+        "#ff8a3d"
+      ],
+      [
+        "no shrink, scroll instead",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-popup-window-auto-size.png",
+    "eyebrow": "FACEBOOK #233",
+    "title": "Popups that resize to fit their content",
+    "accent": "#1877f2",
+    "fileName": "popupAutoSize.ts",
+    "codeLines": [
+      [
+        [
+          "resizeBy",
+          "#7dd3fc"
+        ],
+        [
+          "(dw, dh)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "moveBy",
+          "#7dd3fc"
+        ],
+        [
+          "(-dw / 2, 0)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "popup",
+    "results": [
+      [
+        "centered, top at /2.5",
+        "#34d399"
+      ],
+      [
+        "width never shrinks",
+        "#ff8a3d"
+      ],
+      [
+        "stop() clears interval",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-list-row-dirty-bits.png",
+    "eyebrow": "FACEBOOK #234",
+    "title": "Per-row dirty bits for immutable lists",
+    "accent": "#1877f2",
+    "fileName": "rowDirtyBits.ts",
+    "codeLines": [
+      [
+        [
+          "cloneWithRows",
+          "#7dd3fc"
+        ],
+        [
+          "(rows)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "rowShouldUpdate",
+          "#a7f3d0"
+        ],
+        [
+          "(s, r)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "rows",
+    "results": [
+      [
+        "[true, false, false]",
+        "#34d399"
+      ],
+      [
+        "position keys go stale",
+        "#ff8a3d"
+      ],
+      [
+        "id keys stay right",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-graph-api-shrinking-page-retry.png",
+    "eyebrow": "FACEBOOK #235",
+    "title": "Retry a page with half the limit",
+    "accent": "#1877f2",
+    "fileName": "shrinkingPageRetry.ts",
+    "codeLines": [
+      [
+        [
+          "limit",
+          "#7dd3fc"
+        ],
+        [
+          " = max(1, floor(limit / 2))",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "100 → 50 → 25 → 12",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "page",
+    "results": [
+      [
+        "retries = total calls",
+        "#ff8a3d"
+      ],
+      [
+        "limit halves on error",
+        "#34d399"
+      ],
+      [
+        "caller params untouched",
+        "#34d399"
+      ]
+    ]
+  }
+]
