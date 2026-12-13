@@ -1,0 +1,606 @@
+[
+  {
+    "file": "fb-sticker-sprite.png",
+    "eyebrow": "FACEBOOK #110",
+    "title": "Animated stickers: sprite sheets",
+    "accent": "#1877f2",
+    "fileName": "stickerSprite.ts",
+    "codeLines": [
+      [
+        [
+          "pos",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "frameStyle",
+          "#fcd34d"
+        ],
+        [
+          "(i, cols, ",
+          "#b9b9c6"
+        ],
+        [
+          "size",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "pad",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "scaledPadding",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "scale",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "webp",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "await ",
+          "#b9b9c6"
+        ],
+        [
+          "isAnimatedWebPSupported",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "sprite",
+    "results": [
+      [
+        "bleed-free frames",
+        "#34d399"
+      ],
+      [
+        "animated WebP probe",
+        "#34d399"
+      ],
+      [
+        "stop after 5s",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-hot-like.png",
+    "eyebrow": "FACEBOOK #111",
+    "title": "Hot Like: hold to grow",
+    "accent": "#1877f2",
+    "fileName": "hotLike.ts",
+    "codeLines": [
+      [
+        [
+          "size",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "sizeForHold",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "ms",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "angle",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "shakeAngle",
+          "#fcd34d"
+        ],
+        [
+          "(t, ",
+          "#b9b9c6"
+        ],
+        [
+          "amp",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "ctrl",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "finish",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "'release'",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "hold",
+    "results": [
+      [
+        "three sizes",
+        "#34d399"
+      ],
+      [
+        "one exit path",
+        "#34d399"
+      ],
+      [
+        "late-release race",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-sticker-picker.png",
+    "eyebrow": "FACEBOOK #112",
+    "title": "Sticker picker: tabs and recents",
+    "accent": "#1877f2",
+    "fileName": "stickerPicker.ts",
+    "codeLines": [
+      [
+        [
+          "tab",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "pickInitialTab",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "packs",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "recent",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "pushRecent",
+          "#fcd34d"
+        ],
+        [
+          "(list, ",
+          "#b9b9c6"
+        ],
+        [
+          "id",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "pager",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "createPager",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "items",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "picker",
+    "results": [
+      [
+        "last tab remembered",
+        "#34d399"
+      ],
+      [
+        "recents deduped",
+        "#34d399"
+      ],
+      [
+        "errors per cell",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-autoplay.png",
+    "eyebrow": "FACEBOOK #113",
+    "title": "Which video autoplays?",
+    "accent": "#1877f2",
+    "fileName": "autoplayRules.ts",
+    "codeLines": [
+      [
+        [
+          "verdict",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "engine",
+          "#fcd34d"
+        ],
+        [
+          ".decide(",
+          "#b9b9c6"
+        ],
+        [
+          "state",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "sorted",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "sortCandidates",
+          "#fcd34d"
+        ],
+        [
+          "(v, ",
+          "#b9b9c6"
+        ],
+        [
+          "h",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "best",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "pickBest",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "sorted",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "autoplay",
+    "results": [
+      [
+        "rule chain",
+        "#34d399"
+      ],
+      [
+        "tie zones",
+        "#34d399"
+      ],
+      [
+        "non-transitive sort",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-wheel.png",
+    "eyebrow": "FACEBOOK #114",
+    "title": "Normalizing the mouse wheel",
+    "accent": "#1877f2",
+    "fileName": "wheelNormalize.ts",
+    "codeLines": [
+      [
+        [
+          "n",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "normalizeWheel",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "ev",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "spin",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "Math.sign",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "deltaY",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "batch",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "createWheelBatcher",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "opts",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "wheel",
+    "results": [
+      [
+        "three event eras",
+        "#34d399"
+      ],
+      [
+        "rAF batching",
+        "#34d399"
+      ],
+      [
+        "sign bug < 1",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-runtime-keyframes.png",
+    "eyebrow": "FACEBOOK #115",
+    "title": "Runtime @keyframes",
+    "accent": "#1877f2",
+    "fileName": "runtimeKeyframes.ts",
+    "codeLines": [
+      [
+        [
+          "sheet",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "insertRule",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "rule",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "key",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "memoKey",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "rule",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "el",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "offsetWidth",
+          "#fcd34d"
+        ],
+        [
+          "; ",
+          "#b9b9c6"
+        ],
+        [
+          "// restart",
+          "#ff8a3d"
+        ]
+      ]
+    ],
+    "resultName": "keyframes",
+    "results": [
+      [
+        "shared rules",
+        "#34d399"
+      ],
+      [
+        "reflow restart",
+        "#34d399"
+      ],
+      [
+        "shared selector",
+        "#f2466b"
+      ]
+    ]
+  }
+]

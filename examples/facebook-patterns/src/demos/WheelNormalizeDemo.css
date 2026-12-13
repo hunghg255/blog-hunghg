@@ -1,0 +1,10 @@
+.wn-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.wn-demo input[type='number'] { width: 70px; }
+.wn-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wn-table th, .wn-table td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; text-align: left; }
+.wn-raw { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; white-space: normal; word-break: break-word; }
+.wn-diff { color: var(--err); font-weight: 600; }
+.wn-pad { height: 180px; display: grid; place-items: center; border: 2px dashed var(--border); border-radius: var(--radius); color: var(--muted); background: var(--surface); user-select: none; }
+.wn-live { display: grid; gap: 6px; margin: 12px 0; font-size: 13px; }
+.wn-scroller { height: 260px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.wn-item { padding: 10px 14px; border-bottom: 1px solid var(--border); }

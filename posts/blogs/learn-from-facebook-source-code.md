@@ -1,6 +1,6 @@
 ---
 title: 'Học từ mã nguồn Facebook: cách đọc code minify (mở đầu series)'
-description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 109 kỹ thuật frontend.'
+description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 115 kỹ thuật frontend.'
 date: '2026-10-27T11:10'
 series: facebook
 seriesOrder: 0
@@ -22,14 +22,14 @@ Series này đi qua những module mình thấy **hay nhất và dễ mang sang 
 > **Tóm tắt**
 > - Bundle JS của facebook.com đọc được, và chứa rất nhiều kỹ thuật frontend đáng học.
 > - Đọc được nó chỉ cần nắm vài quy ước: `__d` (define), `b("X")` (require), 6 tham số factory, gatekeeper `gkx`, `cr:` và `JSResource`.
-> - Series viết lại 109 kỹ thuật bằng React 19 + TypeScript, chia 16 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh và lịch chạy lúc rảnh.
+> - Series viết lại 115 kỹ thuật bằng React 19 + TypeScript, chia 17 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, và cuối cùng là sticker, Hot Like, tự phát video, cuộn chuột, keyframes.
 > - Nhiều bài chỉ ra lỗi thật trong code gốc (tên sự kiện gõ sai, regex lọt khoá, bộ rút hàng đợi bỏ đói trình duyệt), đã kiểm chứng bằng cách chạy lại.
 > - Các đoạn "Kiểm thử" trong bài là **bản phác** để bạn tham khảo, không nằm trong repo ví dụ.
 
 > [!WARNING]
 > Mã nguồn của facebook.com thuộc bản quyền của Meta và không có license cho phép tái sử dụng. Đừng copy nguyên văn vào dự án. Toàn bộ code trong series này được **viết lại từ đầu** dựa trên ý tưởng đọc được. Những đoạn code gốc trích trong bài chỉ dài vài dòng để phân tích. Những phần Meta đã open-source (React, [StyleX](https://stylexjs.com), [Lexical](https://lexical.dev), [fbt](https://facebook.github.io/fbt/)) thì nên dùng bản chính thức.
 
-Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 109 bài sau sẽ dễ đọc hơn nhiều.
+Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 115 bài sau sẽ dễ đọc hơn nhiều.
 
 ## Hệ module của facebook.com
 
@@ -191,7 +191,7 @@ Mẹo đọc nhanh cho mọi module:
 - **Đọc theo cụm.** Một tính năng thường gồm 5–15 module có tên giống nhau (`CometToaster*`, `Error*`). Đọc cả cụm dễ hiểu hơn đọc lẻ từng file.
 - **Kiểm chứng bằng cách viết lại và chạy thử.** Đó là cách mình làm cho cả series này.
 
-## 109 kỹ thuật trong series
+## 115 kỹ thuật trong series
 
 Series chia làm mười sáu phần. **Phần 1** (#1–#8) tập trung vào hạ tầng chạy ngầm: observer, logging, lỗi, mạng, focus. **Phần 2** (#9–#20) đi sang những thứ người dùng nhìn thấy: mẹo CSS không cần JS, thanh cuộn, modal, popover, tab, khung chat, bố cục ảnh. Cuối phần 2 là các kỹ thuật giữ cho một SPA chạy lâu vẫn nhanh và ổn định. **Phần 3** (#21–#37) là đợt đọc lại toàn bộ bundle, từng thư mục và từng file: Smart Compose, MQTT ngay trong trình duyệt, đo thời gian dùng, engine animation, bootloader, xử lý ảnh trong worker, kéo-thả và các module hạ tầng nhỏ. Ba phần tiếp theo đi sâu thêm một lượt nữa: **Phần 4** (#38–#42) là Messenger và realtime (đồng bộ tin nhắn theo seqID, ID sinh ở client, đo thời gian gửi tin, bộ điều phối request); **Phần 5** (#43–#50) là các module sản phẩm như composer, thanh toán, quảng cáo, Pages; **Phần 6** (#51–#57) là hạ tầng sâu: phát hiện script lạ, localStorage đầy quota, cache tuyến, lưới phím 2D, tách emoji, gom đọc/ghi DOM, hàng đợi lệnh video.
 
@@ -200,6 +200,8 @@ Bốn phần sau cùng là lượt đọc thứ ba, dựa trên chỉ mục toà
 Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 module còn lại. **Phần 11** (#83–#86) là kết nối và realtime: các tab chia nhau subdomain bằng lease, MQTT QoS1 gửi lại khi kết nối lại, cache Promise và lịch retry. **Phần 12** (#87–#91) mở bên trong Relay: giữ tham chiếu nhánh không đổi, store optimistic, chỉ mục subscription, phân trang connection và profiler kiểu middleware. **Phần 13** (#92–#95) là trình phát video: đọc EBML/WebM, stream Range tạm dừng được, bảng khoảng thời gian gắn nhãn, SourceBuffer và đồng bộ video với animation. **Phần 14** (#96–#100) là Messenger và văn bản: gom tin nhắn thành cụm, chính sách mở tab chat, phím tắt Markdown, offset code point và typeahead không nhảy. **Phần 15** (#101–#105) là canvas, bản đồ, dò tính năng trình duyệt và các bug kinh điển về locale và dispose.
 
 **Phần 16** (#106–#109) là lượt đọc thứ năm, nhặt những module nhỏ mà các lượt trước bỏ qua: hướng chữ cho từng đoạn khi tiếng Ả Rập lẫn với tiếng Việt, nén log bằng Snappy viết bằng JS và `CompressionStream`, điều phối để nhiều video trên một trang chỉ có một tiếng, và bản `requestIdleCallback` tự viết cho trình duyệt không có.
+
+**Phần 17** (#110–#115) là lượt đọc thứ sáu, bắt đầu từ sticker, mảng mà series chưa đụng tới: sticker động bằng sprite sheet và cách phát hiện WebP động, nút Like giữ lâu để to dần (Hot Like), bảng chọn sticker nhớ tab và danh sách gần đây. Sau đó là chuỗi luật quyết định video nào được tự phát trong feed, cách chuẩn hoá sự kiện cuộn chuột qua ba đời trình duyệt, và module sinh `@keyframes` lúc chạy.
 
 | # | Kỹ thuật | Mang về được gì |
 | --- | --- | --- |
@@ -312,6 +314,12 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 | 107 | [Nén log trước khi gửi](/blogs/facebook-snappy-log-compression) | Snappy bằng JS, `CompressionStream`, trace thời gian delta |
 | 108 | [Nhiều video, một tiếng](/blogs/facebook-audio-manager-one-sound) | Tắt tiếng có lý do, chỉ trả lại tiếng mình đã tắt |
 | 109 | [requestIdleCallback tự viết](/blogs/facebook-request-idle-callback-polyfill) | Chạy sau khi vẽ, ngân sách theo tần số màn hình |
+| 110 | [Sticker động](/blogs/facebook-sticker-sprite-animation) | Sprite sheet, chống lem viền khi phóng to, phát hiện WebP động |
+| 111 | [Hot Like](/blogs/facebook-hot-like-hold) | Giữ để to dần qua ba nấc, rung theo thời gian giữ, một lối ra duy nhất |
+| 112 | [Bảng chọn sticker](/blogs/facebook-sticker-picker) | Nhớ tab cuối, danh sách gần đây, bắt lỗi trong từng ô |
+| 113 | [Video nào được tự phát](/blogs/facebook-video-autoplay-rules) | Chuỗi luật ALLOW/PAUSE/IGNORE, phép so sánh có vùng hoà |
+| 114 | [Chuẩn hoá cuộn chuột](/blogs/facebook-normalize-wheel) | wheel, mousewheel, DOMMouseScroll, lỗi dấu, gom theo khung hình |
+| 115 | [@keyframes sinh lúc chạy](/blogs/facebook-runtime-keyframes) | insertRule, ghi nhớ theo thân luật, chạy lại bằng reflow |
 
 Tất cả demo được gom trong một project Vite nhỏ: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns). Bạn có thể clone về chạy `npm install && npm run dev`, hoặc [mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) để sửa code ngay trên trình duyệt.
 
@@ -334,7 +342,7 @@ Bắt đầu với bài đầu tiên: [Shared IntersectionObserver](/blogs/faceb
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (110 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (116 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -468,6 +476,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
 - [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
 - [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
 
 :::
 

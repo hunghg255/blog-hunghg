@@ -1,0 +1,474 @@
+---
+title: 'Học từ Facebook #112: bảng chọn sticker, nhớ tab bằng biến module và danh sách "gần đây" không nhảy'
+description: 'Bảng chọn sticker ở ô bình luận Facebook: tab mở lần trước nhớ trong một biến cấp module, tab mặc định đi theo chuỗi ưu tiên, danh sách gần đây là MRU nhưng không xếp lại khi bấm ngay trong tab đó, mỗi tab có ranh giới lỗi và Suspense riêng, mỗi ô sticker bọc một ErrorBoundary, tải thêm 10 sticker khi cuộn chạm đáy.'
+date: '2026-12-13T10:20'
+series: facebook
+seriesOrder: 112
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-sticker-picker.png
+tags: ['facebook', 'sticker', 'react', 'state', 'ux']
+---
+
+Bài [#110](/blogs/facebook-sticker-sprite-animation) nói về cách một sticker chạy. Bài này nói về chỗ người dùng **chọn** sticker: cái bảng bật lên khi bấm biểu tượng sticker ở ô bình luận. Trông như một lưới ảnh có vài tab, nhưng code của `CometStickerPickerCard` có những quyết định nhỏ mà bảng chọn nào cũng nên có: mở lại thì vào đúng tab cũ, danh sách "dùng gần đây" không xáo trộn dưới con trỏ, một sticker hỏng không làm sập cả bảng.
+
+Bài đọc bốn file trong thư mục `Stickers/` và store `StickersStateStore`, rồi viết lại thành một bảng chọn dùng emoji làm sticker, có công tắc để so sánh từng quyết định.
+
+> [!TIP]
+> **Tóm tắt**
+> - **Nhớ tab bằng biến cấp module** (`var m = { type: 'SEARCH' }` cùng một hàm gán). Không Redux, không context, không `localStorage`: đóng bảng rồi mở lại trong cùng trang vẫn vào đúng tab, tải lại trang thì quên. Dùng chung cho mọi bảng chọn trên trang.
+> - **Tab mặc định đi theo chuỗi ưu tiên** `['LAST_SELECTED_TAB', 'CUSTOM_PACK', 'SEARCH']`: lấy mục đầu tiên còn tồn tại.
+> - **"Dùng gần đây" là MRU**: chọn thì đưa lên đầu, bỏ bản trùng, cắt theo `max_mru_stickers`. Nhưng tab "gần đây" nhận `onSelect` **thô**, không qua hàm ghi nhận: bấm trong tab này thì danh sách không đổi thứ tự, ô không nhảy. Cái giá: sticker hay dùng từ tab này không được làm mới, dần bị đẩy ra khỏi danh sách.
+> - **Lỗi được khoanh vùng ba tầng**: `ErrorGuard` quanh việc ghi "gần đây" (lỗi ở đó không chặn việc gửi sticker), `CometErrorBoundary` quanh nội dung tab, và một `ErrorBoundary` cho **từng ô** sticker.
+> - **Tải thêm khi cuộn chạm đáy**: `loadNext(10)`, bỏ qua nếu đang tải.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/sticker-picker" title="Demo sticker-picker" loading="lazy" style="height: 760px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/sticker-picker" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/stickerPicker.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/stickerPicker.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+### `CometStickerPickerCard.react`
+
+Ngay đầu module, ngoài mọi component:
+
+```js
+const TAB_PRIORITIES = ['LAST_SELECTED_TAB', 'CUSTOM_PACK', 'SEARCH'];
+let lastSelectedTab = { type: 'SEARCH' };
+const setLastSelectedTab = (tab) => { lastSelectedTab = tab; };
+```
+
+Component chính đọc kho sticker bằng một query Relay đã tải trước (`usePreloadedQuery`), rồi giao cho hook `useCometStickerPickerStickerTabs` danh sách tab, tab đang chọn, cùng hai giá trị trên. Hook này không có trong bundle tôi đọc, nên cách nó dùng chuỗi ưu tiên trong bài là **suy luận từ tham số**.
+
+Phần thân là một layout hai vùng: header là thanh tab, content là nội dung tab bọc trong `CometPlaceholder` (Suspense, hiện vòng xoay khi đang tải) và `CometErrorBoundary` (hiện "Lỗi khi tải nhãn dán").
+
+Nội dung tab là một `switch` theo loại tab: `SEARCH`, `CUSTOM_PACK`, `STICKER_PACK`, `AVATAR_PACK`, `RECENTLY_USED`. Mỗi tab là một **entry point** riêng: code và query của tab chỉ được tải khi tab được mở. Bài [#12](/blogs/facebook-popover-tooltip) có một ví dụ khác của entry point: hovercard bắt đầu tải dữ liệu ngay khi chuột vừa rê vào.
+
+Chỗ đáng chú ý nhất là hàm chọn:
+
+```js
+const addLocalRecentSticker = useAddLocalRecentSticker();
+const onSelectAndRemember = useCallback((sticker) => {
+  ErrorGuard.applyWithGuard(() => addLocalRecentSticker(sticker.stickerID), null, []);
+  onSelect?.(sticker);
+}, [addLocalRecentSticker, onSelect]);
+
+switch (tab.type) {
+  case 'SEARCH':        return <SearchTab onSelect={onSelectAndRemember} … />;
+  case 'STICKER_PACK':  return <PackTab   onSelect={onSelectAndRemember} … />;
+  // …
+  case 'RECENTLY_USED': return <RecentTab onSelect={onSelect} … />; // onSelect thô
+}
+```
+
+Hai điều trong vài dòng này:
+
+1. **Ghi "gần đây" được bọc `ErrorGuard`** (bài [#6](/blogs/facebook-error-guard)). Nếu việc ghi lỗi (store chưa sẵn, dữ liệu lạ), lỗi được ghi log và nuốt, còn `onSelect` vẫn chạy: người dùng vẫn gửi được sticker. Tính năng phụ không được làm hỏng tính năng chính.
+2. **Tab "gần đây" dùng `onSelect` thô.** Bấm một sticker trong tab này không đưa nó lên đầu danh sách. Nếu có, ô vừa bấm sẽ nhảy về vị trí đầu, các ô khác dịch sang, và lần bấm kế tiếp (người dùng hay gửi liền hai sticker) trúng nhầm ô.
+
+### `StickersStateStore` (bundle `85.js`) và `StickerUtils`
+
+Bản Messenger giữ danh sách gần đây trong một store kiểu Flux:
+
+```js
+case 'ADD_RECENT_STICKER': {
+  const without = state.recent.filter((id) => id !== action.stickerID);
+  return { ...state, recent: [action.stickerID, ...without].slice(0, StickersConfig.max_mru_stickers) };
+}
+```
+
+Và một hàm co kích thước sticker về một ô vuông:
+
+```js
+StickerUtils.getScaledDimensions(height, width, target)
+```
+
+Để ý thứ tự tham số: **cao trước, rộng sau**, ngược với thói quen (rộng, cao) của hầu hết API. Gọi nhầm thì sticker dài bị co theo tỉ lệ ngược.
+
+### `CometStickerPickerPackContent` và `CometStickerPickerStickersContent`
+
+Gói sticker dài được phân trang bằng Relay pagination:
+
+```js
+onScrollBottom() {
+  if (!isLoadingNext) loadNext(10);
+}
+```
+
+Lưới sticker bọc **mỗi ô** trong một `ErrorBoundary`, và truyền `animationTriggers: { hover: true, load: false }`: trong bảng chọn, sticker chỉ chạy khi rê chuột, không tự chạy khi hiện ra. Hai mươi sticker cùng nhảy múa khi mở bảng thì vừa rối mắt vừa tốn CPU.
+
+## Bên trong: trạng thái nên sống ở đâu
+
+"Tab đang mở lần trước" là một mẩu trạng thái nhỏ có vòng đời lạ: dài hơn một lần mở bảng (component bị gỡ khi đóng), ngắn hơn một phiên trình duyệt (không cần nhớ qua lần tải lại), và dùng chung cho mọi bảng chọn trên trang. Có bốn chỗ để đặt nó:
+
+| Chỗ | Sống bao lâu | Chi phí |
+| --- | --- | --- |
+| `useState` trong bảng chọn | Tới khi đóng bảng | Mất ngay khi đóng: không dùng được |
+| Context / store toàn cục | Tới khi tải lại trang | Thêm provider, action, selector cho một giá trị |
+| **Biến cấp module** | Tới khi tải lại trang | Một dòng; không gây render lại |
+| `localStorage` | Mãi mãi | Đọc ghi đồng bộ, phải xử lý lỗi, nhớ cả khi không nên |
+
+Biến module thắng vì không ai cần **phản ứng** khi nó đổi: chỉ đọc lúc mở bảng. Nếu có component khác cần render lại khi tab đổi thì biến module không đủ (React không biết nó đổi); lúc đó mới cần store với `useSyncExternalStore`.
+
+Danh sách "gần đây" thì khác: nó là dữ liệu người dùng, nên Facebook lưu cục bộ (`useAddLocalRecentSticker`) và đồng bộ với server.
+
+### MRU và ô nhảy dưới con trỏ
+
+Danh sách MRU (most recently used) có một mâu thuẫn cố hữu khi hiển thị: đúng nghĩa thì mỗi lần chọn phải xếp lại, nhưng xếp lại ngay trong lúc người dùng đang chọn thì giao diện chạy dưới tay họ. Facebook giải bằng cách **không ghi nhận** lựa chọn trong tab gần đây. Đơn giản, nhưng có hệ quả phụ mà demo cho thấy rõ: nếu bạn chỉ dùng sticker 🐱 từ tab gần đây, nó không bao giờ được làm mới; mỗi sticker mới chọn từ tab khác đẩy nó xuống một bậc, tới lúc nó rơi khỏi danh sách dù bạn dùng nó nhiều nhất.
+
+Bản viết lại có chính sách thứ hai, `'defer'`: vẫn ghi nhận, nhưng giữ thứ tự cũ trên màn hình cho tới khi bảng đóng. Lần mở sau, 🐱 nằm đầu danh sách, và trong lúc đang chọn thì không ô nào nhảy.
+
+## Viết lại
+
+::: spoiler `src/lib/stickerPicker.ts`: MRU và store "gần đây" hai chính sách
+
+```ts title=src/lib/stickerPicker.ts
+export function pushRecent<T extends { id: string }>(list: readonly T[], item: T, max: number): T[] {
+  const next = [item];
+  for (const x of list) if (x.id !== item.id) next.push(x);
+  return next.slice(0, max);
+}
+
+export function createRecentStore<T extends { id: string }>(max: number, policy: 'skip' | 'defer' = 'defer') {
+  let committed: T[] = [];
+  let pending: T[] | null = null;
+  return {
+    get list() {
+      return committed; // thứ tự đang hiển thị
+    },
+    select(item: T, fromTab: PickerTab['type']) {
+      if (fromTab === 'RECENTLY_USED') {
+        if (policy === 'skip') return; // bản gốc
+        pending = pushRecent(pending ?? committed, item, max); // hoãn tới khi đóng bảng
+        return;
+      }
+      committed = pushRecent(pending ?? committed, item, max);
+      pending = null;
+    },
+    flush() {
+      if (pending) committed = pending;
+      pending = null;
+    },
+    reset(items: T[] = []) {
+      committed = items.slice(0, max);
+      pending = null;
+    },
+  };
+}
+```
+
+:::
+
+::: spoiler Tab mặc định, tab nhớ ở cấp module, phân trang
+
+```ts title=src/lib/stickerPicker.ts
+let lastSelectedTab: PickerTab | null = null;
+export const getLastSelectedTab = () => lastSelectedTab;
+export const setLastSelectedTab = (t: PickerTab | null) => { lastSelectedTab = t; };
+
+export function pickInitialTab(available: PickerTab[], last: PickerTab | null, priorities: TabPriority[]): PickerTab {
+  for (const p of priorities) {
+    if (p === 'LAST_SELECTED_TAB' && last && available.some((t) => tabKey(t) === tabKey(last))) return last;
+    if (p === 'CUSTOM_PACK') {
+      const custom = available.find((t) => t.type === 'CUSTOM_PACK');
+      if (custom) return custom;
+    }
+    if (p === 'SEARCH' && available.some((t) => t.type === 'SEARCH')) return { type: 'SEARCH' };
+  }
+  return available[0] ?? { type: 'SEARCH' };
+}
+
+export function createPager<T>(fetchPage: (cursor: number, count: number) => Promise<{ items: T[]; next: number | null }>, pageSize = 10) {
+  let cursor: number | null = 0;
+  let loading = false;
+  return {
+    get loading() { return loading; },
+    get done() { return cursor == null; },
+    async loadNext() {
+      if (loading || cursor == null) return null; // cuộn chạm đáy nhiều lần chỉ tải một trang
+      loading = true;
+      try {
+        const page = await fetchPage(cursor, pageSize);
+        cursor = page.next;
+        return page.items;
+      } finally {
+        loading = false;
+      }
+    },
+  };
+}
+```
+
+:::
+
+`pickInitialTab` có một khác biệt nhỏ với bản gốc: biến module khởi tạo là `null` thay vì `{ type: 'SEARCH' }`, để mục `CUSTOM_PACK` trong chuỗi ưu tiên có cơ hội thắng ở lần mở đầu tiên. Với giá trị khởi tạo là `SEARCH` như bản gốc, "tab lần trước" luôn có giá trị, nên `CUSTOM_PACK` chỉ thắng khi tab lần trước không còn tồn tại.
+
+## Đi qua code
+
+1. **`pushRecent` không sửa mảng cũ**, trả mảng mới. React so sánh tham chiếu, nên danh sách mới luôn kích hoạt render, danh sách cũ an toàn để giữ trong state khác.
+2. **`createRecentStore`** giữ hai mảng: `committed` là thứ đang hiển thị, `pending` là thứ tự đã ghi nhận nhưng chưa áp. Chọn từ tab khác thì áp ngay (người dùng không nhìn tab gần đây lúc đó).
+3. **`flush()`** gọi khi đóng bảng. Trong demo, nút "Đóng bảng" gọi nó; mở lại thì danh sách đã cập nhật.
+4. **`createPager`** chặn tải trùng bằng cờ `loading` và dừng khi `next` là `null`. Demo mô phỏng độ trễ 400 ms, cuộn nhanh xuống đáy nhiều lần vẫn chỉ có một yêu cầu.
+5. **Ranh giới lỗi từng ô**: demo có công tắc "sticker hỏng" làm một ô ném lỗi khi render. Chọn ranh giới "từng ô" thì chỉ ô đó hiện dấu ⚠; chọn "cả lưới" thì cả lưới biến mất.
+
+Nút "Mô phỏng 3 vòng dùng 🐱 từ tab gần đây" làm đúng kịch bản ở phần trên: mỗi vòng chọn 🐱 trong tab gần đây rồi chọn vài sticker khác từ tab gói. Với `skip`, 🐱 rơi khỏi danh sách sau vài vòng; với `defer`, nó vẫn ở đầu.
+
+## Tại sao không làm cách khác?
+
+**Xếp lại ngay khi bấm trong tab gần đây.** Ô nhảy dưới con trỏ, lần bấm kế tiếp trúng nhầm. Đây là lỗi kinh điển của mọi danh sách MRU hiển thị trực tiếp (thanh emoji gần đây của nhiều ứng dụng chat mắc lỗi này).
+
+**Lưu tab lần trước vào `localStorage`.** Nhớ qua lần tải lại có vẻ tiện, nhưng mở bảng ở một ngữ cảnh khác ngày hôm sau mà vào thẳng gói sticker hôm qua thì lạ. Facebook chọn nhớ trong trang thôi. Đây là lựa chọn sản phẩm, không phải kỹ thuật, nhưng biến module là cách rẻ nhất để có đúng hành vi đó.
+
+**Một ErrorBoundary cho cả bảng.** Đủ để trang không sập, nhưng một sticker có dữ liệu lỗi (thiếu kích thước, URL hỏng) sẽ làm mất cả tab. Ranh giới từng ô tốn thêm một component mỗi ô, đổi lại lỗi chỉ ảnh hưởng đúng ô đó.
+
+**Tải cả gói một lần.** Gói sticker có thể hàng trăm cái, mỗi cái kèm metadata sprite. Tải 10 mỗi lần, khi cuộn tới, giữ lần mở bảng đầu tiên nhanh.
+
+**Bắt lỗi ghi "gần đây" bằng `try/catch` tại chỗ.** Tương đương, nhưng `ErrorGuard` của Facebook còn ghi log lỗi lên server với ngữ cảnh. Điều quan trọng là thứ tự: ghi nhận được bảo vệ, rồi mới gửi, và lỗi ghi nhận không chặn việc gửi.
+
+## Edge case và cạm bẫy
+
+- **Biến module trong SSR:** trên server, module sống qua nhiều request, nên biến module bị **chia sẻ giữa các người dùng**. Ở client thì an toàn; nếu render bảng chọn trên server, đừng đọc biến này trong lúc render.
+- **Biến module và HMR:** khi sửa file lúc dev, module được nạp lại và biến về giá trị đầu. Không sao, chỉ đừng ngạc nhiên.
+- **Tab lần trước không còn:** người dùng gỡ một gói sticker, hoặc mở bảng ở ngữ cảnh không có tab đó (ví dụ tab avatar cần một bài viết cụ thể). Luôn kiểm tab còn tồn tại trước khi dùng, như `pickInitialTab`.
+- **Bỏ trùng theo id**, không theo tham chiếu đối tượng: dữ liệu sticker đến từ nhiều query khác nhau, cùng một sticker có thể là hai đối tượng khác nhau.
+- **`getScaledDimensions(height, width, …)`**: đặt tên tham số rõ ràng, hoặc nhận một object `{ width, height }` để không ai gọi nhầm thứ tự.
+- **Cuộn chạm đáy khi nội dung chưa đủ dài:** trang đầu 10 sticker có thể không đủ lấp khung, nên không bao giờ có sự kiện cuộn. Kiểm sau mỗi lần tải: nếu chưa có thanh cuộn và còn trang, tải tiếp (hoặc dùng `IntersectionObserver` trên một phần tử canh ở cuối lưới).
+- **ErrorBoundary không bắt lỗi trong event handler** hay trong Promise, chỉ lỗi khi render. Ảnh sticker hỏng là lỗi tải ảnh, không phải lỗi render: cần `onError` trên ảnh để hiện ô thay thế.
+
+## Dùng trong dự án
+
+```tsx
+import { createRecentStore, getLastSelectedTab, pickInitialTab, setLastSelectedTab } from './stickerPicker';
+
+const recent = createRecentStore<Sticker>(24, 'defer');
+
+function EmojiPicker({ tabs, onPick, onClose }: Props) {
+  const [tab, setTab] = useState(() => pickInitialTab(tabs, getLastSelectedTab(), ['LAST_SELECTED_TAB', 'SEARCH']));
+  useEffect(() => () => recent.flush(), []); // đóng bảng: áp thứ tự gần đây đã hoãn
+
+  const choose = (s: Sticker) => {
+    try {
+      recent.select(s, tab.type);
+    } catch (err) {
+      reportError(err); // ghi nhận lỗi không được chặn việc gửi
+    }
+    onPick(s);
+  };
+
+  return (
+    <Tabs value={tab} onChange={(t) => { setTab(t); setLastSelectedTab(t); }}>
+      <Grid items={tab.type === 'RECENTLY_USED' ? recent.list : itemsFor(tab)} onPick={choose} />
+    </Tabs>
+  );
+}
+```
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it, vi } from 'vitest';
+import { createPager, createRecentStore, pickInitialTab, pushRecent } from './stickerPicker';
+
+const s = (id: string) => ({ id });
+
+describe('stickerPicker', () => {
+  it('MRU đưa lên đầu, bỏ trùng, cắt giới hạn', () => {
+    expect(pushRecent([s('a'), s('b'), s('c')], s('b'), 3).map((x) => x.id)).toEqual(['b', 'a', 'c']);
+    expect(pushRecent([s('a'), s('b'), s('c')], s('d'), 3).map((x) => x.id)).toEqual(['d', 'a', 'b']);
+  });
+
+  it('skip làm sticker dùng từ tab gần đây rơi khỏi danh sách', () => {
+    const r = createRecentStore(3, 'skip');
+    r.reset([s('cat'), s('a'), s('b')]);
+    r.select(s('cat'), 'RECENTLY_USED');
+    r.select(s('x'), 'STICKER_PACK');
+    r.select(s('y'), 'STICKER_PACK');
+    expect(r.list.map((x) => x.id)).toEqual(['y', 'x', 'cat']);
+    r.select(s('z'), 'STICKER_PACK');
+    expect(r.list.some((x) => x.id === 'cat')).toBe(false);
+  });
+
+  it('defer giữ thứ tự khi đang mở, áp khi đóng', () => {
+    const r = createRecentStore(3, 'defer');
+    r.reset([s('a'), s('b'), s('cat')]);
+    r.select(s('cat'), 'RECENTLY_USED');
+    expect(r.list.map((x) => x.id)).toEqual(['a', 'b', 'cat']);
+    r.flush();
+    expect(r.list[0].id).toBe('cat');
+  });
+
+  it('tab lần trước đã bị gỡ thì đi tiếp chuỗi ưu tiên', () => {
+    const tabs = [{ type: 'SEARCH' as const }, { type: 'CUSTOM_PACK' as const, id: 'mine' }];
+    const gone = { type: 'STICKER_PACK' as const, packID: 'old' };
+    expect(pickInitialTab(tabs, gone, ['LAST_SELECTED_TAB', 'CUSTOM_PACK', 'SEARCH'])).toEqual(tabs[1]);
+  });
+
+  it('pager không tải trùng', async () => {
+    const fetch = vi.fn(async (c: number) => ({ items: [c], next: c + 1 }));
+    const p = createPager(fetch, 10);
+    await Promise.all([p.loadNext(), p.loadNext(), p.loadNext()]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **`emoji-mart`, `frimousse`**: bảng chọn emoji có tab "thường dùng" lưu `localStorage`, xếp theo tần suất thay vì gần nhất; cũng gặp đúng vấn đề ô nhảy và thường chỉ cập nhật khi mở lại.
+- **`react-error-boundary`**: `ErrorBoundary` với `fallbackRender` và `resetKeys`, viết ranh giới từng ô gọn hơn class component.
+- **Relay `usePaginationFragment`**: `loadNext(count)` và `isLoadingNext` chính là thứ Facebook dùng; TanStack Query có `useInfiniteQuery` với `fetchNextPage`, `isFetchingNextPage`.
+- **`useSyncExternalStore`**: khi trạng thái cấp module cần làm component render lại, bọc nó thành một store nhỏ với `subscribe` và `getSnapshot`.
+- **Suspense + entry point**: mỗi tab tải code và dữ liệu riêng khi được mở, giống `React.lazy` kèm một query tải song song thay vì tải dữ liệu sau khi code đã về.
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (116 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- **#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô** (bài này)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
