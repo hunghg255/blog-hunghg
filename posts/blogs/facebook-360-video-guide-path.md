@@ -89,7 +89,8 @@ Hai chi tiết nhỏ khác:
 
 ::: spoiler `src/lib/sphericalGuide.ts`: đoạn đường dẫn, easing, đường ngắn, bốn nhánh quay về, bộ điều khiển
 
-```ts /**
+```ts
+/**
  * "Đường dẫn hướng" cho video 360 độ: tác giả đặt vài mốc (thời điểm, pitch, yaw),
  * trình phát tự xoay góc nhìn theo, đứng yên ở mốc cũ rồi xoay mềm trong 2 giây
  * cuối trước mốc mới. Người xem kéo đi chỗ khác rồi bật lại thì góc nhìn quay
@@ -338,7 +339,8 @@ export class GuidePlayer {
     this.tick();
     this.frame = this.request(this.loop);
   };
-}```
+}
+```
 
 :::
 
@@ -444,7 +446,7 @@ test('bật lại khi mốc kế còn 2–4 giây thì đi thẳng tới mốc k
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (158 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (164 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -650,6 +652,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
 - [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
 - [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
 
 :::
 

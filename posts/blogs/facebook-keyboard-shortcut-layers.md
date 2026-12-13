@@ -101,7 +101,8 @@ Khi rời trang (`Run.onLeave`) hoặc bắt đầu điều hướng trong SPA, 
 ## Viết lại
 
 ::: spoiler `src/lib/keyboardShortcuts.ts`: bộ lọc, keyCode, quản lý lớp
-```ts /**
+```ts
+/**
  * Phím tắt toàn trang theo lớp: modal mở thì phím tắt của trang tạm tắt,
  * modal đóng thì bật lại; bỏ qua phím khi người dùng đang gõ chữ.
  *
@@ -553,7 +554,7 @@ describe('phím tắt theo lớp', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (158 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (164 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -759,6 +760,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
 - [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
 - [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
 
 :::
 

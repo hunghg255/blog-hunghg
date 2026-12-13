@@ -1,6 +1,6 @@
 ---
 title: 'Học từ mã nguồn Facebook: cách đọc code minify (mở đầu series)'
-description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 157 kỹ thuật frontend.'
+description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 163 kỹ thuật frontend.'
 date: '2026-10-27T11:10'
 series: facebook
 seriesOrder: 0
@@ -22,14 +22,14 @@ Series này đi qua những module mình thấy **hay nhất và dễ mang sang 
 > **Tóm tắt**
 > - Bundle JS của facebook.com đọc được, và chứa rất nhiều kỹ thuật frontend đáng học.
 > - Đọc được nó chỉ cần nắm vài quy ước: `__d` (define), `b("X")` (require), 6 tham số factory, gatekeeper `gkx`, `cr:` và `JSResource`.
-> - Series viết lại 157 kỹ thuật bằng React 19 + TypeScript, chia 24 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji, rồi chỉ báo đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên và đoán markdown, rồi ảnh thu nhỏ video, phát hiện video kẹt, hàng đợi tải chung cho cả trang, đồng hồ đếm giờ xem dùng chung, chỉ mục tìm bạn bè và gộp lời gọi có thử lại, rồi phím tắt theo lớp, regex hashtag cho mọi hệ chữ, sự kiện giữa các tab, ghép danh sách và thời lượng, sao chép có đường lùi và bốn cái pool nhỏ, rồi phát hiện chế độ tương phản cao, theo dõi kích thước bằng iframe, textarea tự giãn, khung vùng chọn, thanh tiến trình giả và lệnh xoá chữ theo grapheme, rồi thứ tự Tab cho popover, Web Push, license DRM qua EME, dán HTML vào editor, một video nhiều chỗ và cache tải trước video, rồi IntersectionObserver dự phòng, đường dẫn hướng cho video 360, nhiều luồng trên một kết nối MQTT, đọc URL an toàn, xoá chữ quanh thực thể và localStorage cho chắc.
+> - Series viết lại 163 kỹ thuật bằng React 19 + TypeScript, chia 25 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji, rồi chỉ báo đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên và đoán markdown, rồi ảnh thu nhỏ video, phát hiện video kẹt, hàng đợi tải chung cho cả trang, đồng hồ đếm giờ xem dùng chung, chỉ mục tìm bạn bè và gộp lời gọi có thử lại, rồi phím tắt theo lớp, regex hashtag cho mọi hệ chữ, sự kiện giữa các tab, ghép danh sách và thời lượng, sao chép có đường lùi và bốn cái pool nhỏ, rồi phát hiện chế độ tương phản cao, theo dõi kích thước bằng iframe, textarea tự giãn, khung vùng chọn, thanh tiến trình giả và lệnh xoá chữ theo grapheme, rồi thứ tự Tab cho popover, Web Push, license DRM qua EME, dán HTML vào editor, một video nhiều chỗ và cache tải trước video, rồi IntersectionObserver dự phòng, đường dẫn hướng cho video 360, nhiều luồng trên một kết nối MQTT, đọc URL an toàn, xoá chữ quanh thực thể và localStorage cho chắc, rồi cache cho bảng cuộn dài, toán của carousel, menu nhảy tới vùng bằng Alt + /, áp lực ngược phía ghi, handle đăng ký trả ngay và bài đăng hiện ngay khi bấm Đăng.
 > - Nhiều bài chỉ ra lỗi thật trong code gốc (tên sự kiện gõ sai, regex lọt khoá, bộ rút hàng đợi bỏ đói trình duyệt), đã kiểm chứng bằng cách chạy lại.
 > - Các đoạn "Kiểm thử" trong bài là **bản phác** để bạn tham khảo, không nằm trong repo ví dụ.
 
 > [!WARNING]
 > Mã nguồn của facebook.com thuộc bản quyền của Meta và không có license cho phép tái sử dụng. Đừng copy nguyên văn vào dự án. Toàn bộ code trong series này được **viết lại từ đầu** dựa trên ý tưởng đọc được. Những đoạn code gốc trích trong bài chỉ dài vài dòng để phân tích. Những phần Meta đã open-source (React, [StyleX](https://stylexjs.com), [Lexical](https://lexical.dev), [fbt](https://facebook.github.io/fbt/)) thì nên dùng bản chính thức.
 
-Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 157 bài sau sẽ dễ đọc hơn nhiều.
+Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 163 bài sau sẽ dễ đọc hơn nhiều.
 
 ## Hệ module của facebook.com
 
@@ -191,9 +191,9 @@ Mẹo đọc nhanh cho mọi module:
 - **Đọc theo cụm.** Một tính năng thường gồm 5–15 module có tên giống nhau (`CometToaster*`, `Error*`). Đọc cả cụm dễ hiểu hơn đọc lẻ từng file.
 - **Kiểm chứng bằng cách viết lại và chạy thử.** Đó là cách mình làm cho cả series này.
 
-## 157 kỹ thuật trong series
+## 163 kỹ thuật trong series
 
-Series chia làm mười sáu phần. **Phần 1** (#1–#8) tập trung vào hạ tầng chạy ngầm: observer, logging, lỗi, mạng, focus. **Phần 2** (#9–#20) đi sang những thứ người dùng nhìn thấy: mẹo CSS không cần JS, thanh cuộn, modal, popover, tab, khung chat, bố cục ảnh. Cuối phần 2 là các kỹ thuật giữ cho một SPA chạy lâu vẫn nhanh và ổn định. **Phần 3** (#21–#37) là đợt đọc lại toàn bộ bundle, từng thư mục và từng file: Smart Compose, MQTT ngay trong trình duyệt, đo thời gian dùng, engine animation, bootloader, xử lý ảnh trong worker, kéo-thả và các module hạ tầng nhỏ. Ba phần tiếp theo đi sâu thêm một lượt nữa: **Phần 4** (#38–#42) là Messenger và realtime (đồng bộ tin nhắn theo seqID, ID sinh ở client, đo thời gian gửi tin, bộ điều phối request); **Phần 5** (#43–#50) là các module sản phẩm như composer, thanh toán, quảng cáo, Pages; **Phần 6** (#51–#57) là hạ tầng sâu: phát hiện script lạ, localStorage đầy quota, cache tuyến, lưới phím 2D, tách emoji, gom đọc/ghi DOM, hàng đợi lệnh video.
+Series chia làm hai mươi lăm phần. **Phần 1** (#1–#8) tập trung vào hạ tầng chạy ngầm: observer, logging, lỗi, mạng, focus. **Phần 2** (#9–#20) đi sang những thứ người dùng nhìn thấy: mẹo CSS không cần JS, thanh cuộn, modal, popover, tab, khung chat, bố cục ảnh. Cuối phần 2 là các kỹ thuật giữ cho một SPA chạy lâu vẫn nhanh và ổn định. **Phần 3** (#21–#37) là đợt đọc lại toàn bộ bundle, từng thư mục và từng file: Smart Compose, MQTT ngay trong trình duyệt, đo thời gian dùng, engine animation, bootloader, xử lý ảnh trong worker, kéo-thả và các module hạ tầng nhỏ. Ba phần tiếp theo đi sâu thêm một lượt nữa: **Phần 4** (#38–#42) là Messenger và realtime (đồng bộ tin nhắn theo seqID, ID sinh ở client, đo thời gian gửi tin, bộ điều phối request); **Phần 5** (#43–#50) là các module sản phẩm như composer, thanh toán, quảng cáo, Pages; **Phần 6** (#51–#57) là hạ tầng sâu: phát hiện script lạ, localStorage đầy quota, cache tuyến, lưới phím 2D, tách emoji, gom đọc/ghi DOM, hàng đợi lệnh video.
 
 Bốn phần sau cùng là lượt đọc thứ ba, dựa trên chỉ mục toàn bộ khai báo module. **Phần 7** (#58–#62) là video và upload: ước lượng băng thông, chọn bitrate, prefetch segment DASH, đọc metadata MP4 và upload tiếp tục được. **Phần 8** (#63–#70) là thuật toán thuần: Fenwick tree, vạch trục "đẹp", khoảng cách sửa chữ, PRNG có seed, heap đôi, memo nhiều khoá, thống kê cửa sổ trượt, số 64 bit và UTF. **Phần 9** (#71–#74) là thời gian, chuỗi và URL: múi giờ IANA ngay trên client, semver, auto-link và parser query kiểu PHP. **Phần 10** (#75–#82) là hạ tầng, bảo mật và hình học: popover tự lật, tiền tố chống JSON hijacking, chống lộ referrer, `setImmediate` tự viết, phát hiện tab crash, cookie DPR và che khoá trong log, Flux `waitFor`, crop và xoay sticker.
 
@@ -216,6 +216,8 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 **Phần 23** (#146–#151) là lượt đọc thứ mười hai, quanh những chỗ trang web nói chuyện với trình duyệt và phần cứng: popover nằm cuối trang mà Tab vẫn đi như nằm cạnh nút mở (tắt Tab trong layer và gắn `aria-owns`), Web Push đồng bộ lại mỗi lần tải trang và hỏi tab trước khi chuyển trang qua `MessageChannel` (cùng hai lỗi nhỏ trong bộ đăng ký), xin license DRM qua EME với hai cách gọi server, dán HTML vào Draft.js bằng cách parse trong document trơ, một trình phát dời giữa nhiều chỗ hiển thị mà không phát lại từ đầu, và cache tải trước vài giây đầu của video với khoá bỏ chữ ký (và một phép cắt chỉ đúng khi đoạn đầu bắt đầu từ byte 0).
 
 **Phần 24** (#152–#157) là lượt đọc thứ mười ba, quanh những lớp nền mà các tính năng khác đứng lên: IntersectionObserver dự phòng tự đo hình giao bằng cách đi ngược lên cây cha (với threshold sắp như chuỗi), đường dẫn hướng cho video 360 độ đứng yên rồi xoay trong 2 giây cuối và bốn nhánh chọn đích khi người xem bật lại, nhiều luồng yêu cầu trên một kết nối MQTT với lô chia đôi khi quá to (và các khung bị mất khi một khung không vừa), đọc URL theo kiểu nghi ngờ trước để chặn open redirect, ba kiểu thay đổi của thực thể trong Draft.js quyết định Backspace xoá những gì, và cửa duy nhất vào `localStorage` có chờ đồng ý cookie, ghi thử, log ai chiếm chỗ và để máy chủ quyết định dọn gì.
+
+**Phần 25** (#158–#163) là lượt đọc thứ mười bốn, quanh những chỗ giao diện phải chờ một thứ chưa có: cache cho bảng cuộn dài tách dữ liệu theo id khỏi danh sách theo query và chỉ xin trước đúng một trang (cùng một tập "đang tải" dùng chung cho hai loại khoá), toán của carousel gói căn giữa và căn đầu cuối vào một dòng `−min(dịch tối đa, vị trí − khoảng chừa)`, menu nhảy tới vùng bằng Alt + / dựng từ landmark ARIA của chính trang (và mũi tên đếm nhầm mảng), áp lực ngược phía ghi đọc từ bản polyfill `WritableStream`, handle đăng ký realtime trả ngay trong lúc thư viện kết nối còn đang tải (và tin vẫn lọt sau khi huỷ), và bài đăng hiện ngay khi bấm Đăng với kiểu chờ chọn theo nội dung.
 
 | # | Kỹ thuật | Mang về được gì |
 | --- | --- | --- |
@@ -376,6 +378,12 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 | 155 | [Đọc URL an toàn](/blogs/facebook-safe-uri-parsing) | Regex RFC 3986, danh sách scheme, ký tự giống "/", chặn open redirect |
 | 156 | [Ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability) | MUTABLE, IMMUTABLE, SEGMENTED, gỡ ở mép, chữ gõ vào mang thực thể nào |
 | 157 | [localStorage cho chắc](/blogs/facebook-safe-web-storage) | Chờ đồng ý cookie, ghi thử, log ai chiếm chỗ, máy chủ quyết định dọn |
+| 158 | [Cache cho bảng cuộn dài](/blogs/facebook-paged-list-cache) | Dữ liệu theo id, danh sách theo query, trạng thái theo dòng, xin trước một trang |
+| 159 | [Toán của carousel](/blogs/facebook-carousel-offset-math) | Một công thức cho căn giữa và căn đầu cuối, đo kể cả margin, chữ phải sang trái |
+| 160 | [Menu nhảy tới vùng](/blogs/facebook-landmark-nav-menu) | Quét landmark, tính tên theo ARIA, roving tabindex, gõ chữ để nhảy |
+| 161 | [Áp lực ngược phía ghi](/blogs/facebook-writable-stream-backpressure) | highWaterMark, desiredSize, ready, một lần ghi mỗi lúc, close xếp hàng |
+| 162 | [Handle đăng ký trả ngay](/blogs/facebook-deferred-subscription-handle) | Chọn đường truyền theo chủ đề, tải client lười, chặn tin sau khi huỷ |
+| 163 | [Bài đăng lạc quan](/blogs/facebook-optimistic-post-preview) | Bốn kiểu chờ, xem trước bằng object URL, payload đủ trường, thu hồi URL |
 
 Tất cả demo được gom trong một project Vite nhỏ: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns). Bạn có thể clone về chạy `npm install && npm run dev`, hoặc [mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) để sửa code ngay trên trình duyệt.
 
@@ -398,7 +406,7 @@ Bắt đầu với bài đầu tiên: [Shared IntersectionObserver](/blogs/faceb
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (158 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (164 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -604,6 +612,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
 - [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
 - [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
 
 :::
 

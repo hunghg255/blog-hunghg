@@ -79,7 +79,8 @@ Hai dòng đáng bàn:
 
 ::: spoiler `src/lib/safeUri.ts`: regex RFC 3986, danh sách scheme, tập ký tự host, kiểm tra theo thứ tự, chuyển hướng an toàn
 
-```ts /**
+```ts
+/**
  * Đọc URL "nghi ngờ trước": tách theo regex của RFC 3986, rồi từ chối những dạng
  * mà trình duyệt hiểu khác với người đọc: scheme lạ (javascript:), userinfo
  * (a@b), host có ký tự trông giống "/" "?" "#", dấu "\" khi không có host,
@@ -221,7 +222,8 @@ export function isSafeRedirect(raw: string, allowedHosts: readonly string[]): bo
   if (!uri.scheme && uri.authority === null) return uri.path.startsWith('/') || uri.path === '';
   const host = (uri.host ?? '').toLowerCase();
   return allowedHosts.some((h) => host === h || host.endsWith(`.${h}`));
-}```
+}
+```
 
 :::
 
@@ -309,7 +311,7 @@ test('chuyển hướng', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (158 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (164 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -515,6 +517,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - **#155 Đọc URL theo kiểu nghi ngờ trước** (bài này)
 - [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
 - [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
 
 :::
 

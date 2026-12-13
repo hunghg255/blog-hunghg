@@ -1,0 +1,388 @@
+[
+  {
+    "file": "fb-paged-list-cache.png",
+    "eyebrow": "FACEBOOK #158",
+    "title": "Paged list cache",
+    "accent": "#1877f2",
+    "fileName": "pagedListCache.ts",
+    "codeLines": [
+      [
+        [
+          "missing",
+          "#7dd3fc"
+        ],
+        [
+          " = end - known + ",
+          "#b9b9c6"
+        ],
+        [
+          "1",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "if",
+          "#ff8a3d"
+        ],
+        [
+          " (missing > count + 1) ",
+          "#b9b9c6"
+        ],
+        [
+          "throw",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "ids",
+          "#7dd3fc"
+        ],
+        [
+          " = union(ids, page.ids)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "rows",
+    "results": [
+      [
+        "one copy per id",
+        "#34d399"
+      ],
+      [
+        "status per row",
+        "#34d399"
+      ],
+      [
+        "one in-flight set for two keys",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-carousel-offset-math.png",
+    "eyebrow": "FACEBOOK #159",
+    "title": "Carousel offset math",
+    "accent": "#1877f2",
+    "fileName": "carouselOffset.ts",
+    "codeLines": [
+      [
+        [
+          "offset",
+          "#7dd3fc"
+        ],
+        [
+          " = -",
+          "#b9b9c6"
+        ],
+        [
+          "Math.min",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "  maxScroll",
+          "#7dd3fc"
+        ],
+        [
+          ", start - pad)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "needsNext",
+          "#fcd34d"
+        ],
+        [
+          " = strip + offset > view",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "carousel",
+    "results": [
+      [
+        "center + edge-aligned",
+        "#34d399"
+      ],
+      [
+        "skip cache when hidden",
+        "#34d399"
+      ],
+      [
+        "short strip pushed right",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-landmark-nav-menu.png",
+    "eyebrow": "FACEBOOK #160",
+    "title": "Landmark menu, Alt + /",
+    "accent": "#1877f2",
+    "fileName": "landmarkMenu.ts",
+    "codeLines": [
+      [
+        [
+          "querySelectorAll",
+          "#fcd34d"
+        ],
+        [
+          "('[role]')",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "computeLabel",
+          "#fcd34d"
+        ],
+        [
+          "(el, top, visited)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "typeahead",
+          "#fcd34d"
+        ],
+        [
+          "(keys, ",
+          "#b9b9c6"
+        ],
+        [
+          "500",
+          "#fcd34d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "menu",
+    "results": [
+      [
+        "built from the DOM",
+        "#34d399"
+      ],
+      [
+        "labelledby cycle guard",
+        "#34d399"
+      ],
+      [
+        "arrows count the wrong array",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-writable-stream-backpressure.png",
+    "eyebrow": "FACEBOOK #161",
+    "title": "Write-side backpressure",
+    "accent": "#1877f2",
+    "fileName": "writableQueue.ts",
+    "codeLines": [
+      [
+        [
+          "desiredSize",
+          "#7dd3fc"
+        ],
+        [
+          " = hwm - queueTotal",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if",
+          "#ff8a3d"
+        ],
+        [
+          " (desiredSize <= ",
+          "#b9b9c6"
+        ],
+        [
+          "0",
+          "#fcd34d"
+        ],
+        [
+          ") ready = pending",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "stream",
+    "results": [
+      [
+        "one write at a time",
+        "#34d399"
+      ],
+      [
+        "close waits in the queue",
+        "#34d399"
+      ],
+      [
+        "write() ignores ready",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-deferred-subscription-handle.png",
+    "eyebrow": "FACEBOOK #162",
+    "title": "Handle now, connect later",
+    "accent": "#1877f2",
+    "fileName": "deferredSubscription.ts",
+    "codeLines": [
+      [
+        [
+          "const",
+          "#ff8a3d"
+        ],
+        [
+          " h = hub.",
+          "#b9b9c6"
+        ],
+        [
+          "subscribe",
+          "#fcd34d"
+        ],
+        [
+          "(topic, fn)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "await",
+          "#ff8a3d"
+        ],
+        [
+          " connection; conn.",
+          "#b9b9c6"
+        ],
+        [
+          "cancel",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if",
+          "#ff8a3d"
+        ],
+        [
+          " (!unsubscribed) ",
+          "#b9b9c6"
+        ],
+        [
+          "onMessage",
+          "#7dd3fc"
+        ],
+        [
+          "(m)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "subscription",
+    "results": [
+      [
+        "sync handle",
+        "#34d399"
+      ],
+      [
+        "lazy client load",
+        "#34d399"
+      ],
+      [
+        "messages after unsubscribe",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-optimistic-post-preview.png",
+    "eyebrow": "FACEBOOK #163",
+    "title": "Optimistic post preview",
+    "accent": "#1877f2",
+    "fileName": "optimisticPost.ts",
+    "codeLines": [
+      [
+        [
+          "URL",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "createObjectURL",
+          "#fcd34d"
+        ],
+        [
+          "(file)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "kind",
+          "#7dd3fc"
+        ],
+        [
+          " = previews ? ",
+          "#b9b9c6"
+        ],
+        [
+          "'preview'",
+          "#fcd34d"
+        ],
+        [
+          " : …",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "revokeObjectURL",
+          "#fcd34d"
+        ],
+        [
+          "(url)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "post",
+    "results": [
+      [
+        "loading kind by content",
+        "#34d399"
+      ],
+      [
+        "null fields, not missing",
+        "#34d399"
+      ],
+      [
+        "empty array counts as preview",
+        "#f2466b"
+      ]
+    ]
+  }
+]
