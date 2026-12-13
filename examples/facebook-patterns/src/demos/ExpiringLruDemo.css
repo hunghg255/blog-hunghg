@@ -1,0 +1,8 @@
+.lru-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.lru-demo input[type='number'] { width: 56px; }
+.lru-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 14px 0; min-height: 64px; }
+.lru-cell { display: grid; place-items: center; width: 74px; height: 58px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface); font-size: 12px; transition: border-color 0.2s, opacity 0.2s; }
+.lru-cell b { font-size: 20px; }
+.lru-cell.on { border-color: var(--ok); }
+.lru-cell.off { border-style: dashed; opacity: 0.7; }
+.lru-muted { color: var(--muted); font-size: 13px; }

@@ -1,0 +1,431 @@
+---
+title: 'Học từ Facebook #120: Khoá giữa các tab bằng localStorage, ghi, đợi một nhịp, đọc lại'
+description: 'Năm tab Facebook mở cùng lúc, cả năm muốn lấy log tồn đọng trong localStorage ra gửi. WebStorageMutex là cái khoá 40 dòng giải quyết chuyện đó: ghi "pageID:hạn" vào một key, setTimeout(0), đọc lại xem mình còn giữ không. Bài này đi qua cách nó chạy, mô phỏng lúc hai tab cùng tưởng mình giữ khoá, và khi nào nên dùng Web Locks thay thế.'
+date: '2026-12-13T20:40'
+series: facebook
+seriesOrder: 120
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-storage-mutex.png
+tags: ['facebook', 'localstorage', 'concurrency', 'tabs', 'web-locks']
+---
+
+Bài [#7 Banzai](/blogs/facebook-batch-logger) có một dòng: khi trang mở lại, log chưa gửi được nằm trong `localStorage` sẽ được lấy ra gửi, nhưng trước đó phải lấy khoá `WebStorageMutex("banzai")`, để năm tab mở cùng lúc không gửi trùng năm lần.
+
+Cái khoá đó dài khoảng 40 dòng, không dùng API đặc biệt nào, chỉ `getItem`, `setItem` và `setTimeout(0)`. Nó không chặt chẽ như một mutex thật, và Facebook chấp nhận điều đó. Bài này đi qua cách nó hoạt động, dựng một mô phỏng nhiều tab để thấy chỗ nó hỏng, và so với `navigator.locks`.
+
+> [!TIP]
+> **Tóm tắt**
+> - **Giá trị khoá**: key `mutex_<tên>`, giá trị `"<pageID>:<hạn ms>"`. Hết hạn = coi như không ai giữ. Hạn mặc định 1 giây.
+> - **`lock(onAcquired, onBusy, ttl)`**: nếu không ai giữ (hoặc chính mình giữ) thì ghi; rồi `setTimeout(0)`; rồi đọc lại. Người giữ là mình thì gọi `onAcquired`, không thì `onBusy`.
+> - **Bước đọc lại** bắt được trường hợp tab khác ghi đè ngay sau mình. Nó **không** bắt được trường hợp lần ghi của tab kia tới tab mình sau lần đọc lại: khi đó cả hai cùng tưởng mình giữ khoá.
+> - **Không có `localStorage`** (chế độ riêng tư cũ, bị chặn): coi như mình luôn giữ khoá.
+> - Banzai chỉ truyền `onAcquired`. Tab không lấy được khoá im lặng bỏ qua; tab lấy được thì đọc và **xoá** các lô log, nên lần sau không còn gì để trùng.
+> - Ngày nay có **Web Locks** (`navigator.locks.request`): trình duyệt bảo đảm chỉ một tab chạy callback.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/storage-mutex" title="Demo storage-mutex" loading="lazy" style="height: 760px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/storage-mutex" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/storageMutex.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/storageMutex.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+Viết lại với tên dễ đọc:
+
+```js
+const PAGE_ID = pageID;                       // chuỗi ngẫu nhiên, mỗi lần tải trang một giá trị
+
+class WebStorageMutex {
+  constructor(name) { this.name = name; }
+
+  owner() {
+    const storage = getLocalStorage();
+    if (!storage) return PAGE_ID;             // không có storage: mình luôn giữ
+    const [id, until] = (storage.getItem('mutex_' + this.name) ?? '').split(':');
+    return parseInt(until, 10) >= Date.now() ? id : null;
+  }
+
+  write(ttl = 1000) {
+    const storage = getLocalStorage();
+    if (!storage) return;
+    setItemGuarded(storage, 'mutex_' + this.name, PAGE_ID + ':' + (Date.now() + ttl));
+  }
+
+  hasLock() { return this.owner() === PAGE_ID; }
+
+  lock(onAcquired, onBusy, ttl) {
+    this.timer && clearTimeout(this.timer);
+    PAGE_ID === (this.owner() || PAGE_ID) && this.write(ttl);
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      const cb = this.hasLock() ? onAcquired : onBusy;
+      cb && cb(this);
+    }, 0);
+  }
+
+  unlock() {
+    this.timer && clearTimeout(this.timer);
+    getLocalStorage() && this.hasLock() && getLocalStorage().removeItem('mutex_' + this.name);
+  }
+}
+```
+
+Dòng `PAGE_ID === (this.owner() || PAGE_ID)` gói hai điều kiện vào một biểu thức: không ai giữ (`owner()` trả `null`, nên vế phải thành `PAGE_ID`) hoặc chính mình giữ. `setItemGuarded` bọc `setItem` trong `try/catch` để lỗi hết quota không làm vỡ trang.
+
+Nơi dùng duy nhất trong bundle là `BanzaiStorage.restore`:
+
+```js
+const restoreAll = (mutex) => {
+  // duyệt mọi key bắt đầu bằng tiền tố của Banzai, getItem rồi removeItem ngay,
+  // parse và đưa các lô log vào hàng đợi gửi (chỉ lô của đúng người dùng hiện tại)
+  mutex && mutex.unlock();
+};
+hasStorage() ? new WebStorageMutex('banzai').lock(restoreAll) : setIdleTimeout(restoreAll, 0);
+```
+
+## Bên trong: ghi, nhường một nhịp, đọc lại
+
+### Vì sao cần đọc lại
+
+Nếu chỉ "đọc thấy trống thì ghi rồi coi như có khoá", hai tab đọc cùng lúc đều thấy trống, đều ghi, đều tin mình có khoá. Đọc lại sau một nhịp là một kiểu **bắt tay**: ai ghi sau cùng thắng, và mọi tab đều hỏi lại "ai thắng?" trước khi làm việc.
+
+Thứ tự tình cờ trong demo, với hai tab A và B và localStorage đồng bộ tức thì:
+
+1. A đọc: trống. A ghi `A:…`.
+2. B đọc: thấy `A`, còn hạn. B **không ghi**.
+3. A đọc lại: `A`. A có khoá. B đọc lại: `A`. B bận.
+
+Hoặc khi cả hai cùng thấy trống:
+
+1. A đọc trống, B đọc trống.
+2. A ghi `A`, B ghi `B` (ghi sau, đè lên).
+3. Cả hai đọc lại: `B`. B có khoá, A bận.
+
+### Chỗ nó không chặt
+
+`localStorage` được chia sẻ giữa các tab cùng origin, nhưng các tab có thể là các **tiến trình khác nhau**. Đặc tả HTML không hứa lần ghi của tab này hiện ra ngay ở tab kia, và trình duyệt đồng bộ storage giữa các tiến trình theo cách bất đồng bộ (sự kiện `storage` tới sau). Nếu lần ghi của B tới A **sau** khi A đã đọc lại:
+
+1. A ghi `A`, B ghi `B`, gần như cùng lúc.
+2. A đọc lại, chỉ thấy giá trị của chính mình: `A`. A có khoá.
+3. B đọc lại: `B`. B có khoá.
+4. Lần ghi của B lan tới A. Quá muộn.
+
+Mô phỏng trong demo cho mỗi tab một "độ trễ ghi": tab thấy ngay giá trị mình ghi, tab khác thấy sau vài ms ảo. Với độ trễ 0, luôn đúng một tab thắng. Với độ trễ 3 ms và hai tab xin khoá cùng lúc, cả hai thắng.
+
+### Vì sao Facebook vẫn dùng
+
+Hậu quả của việc hai tab cùng "có khoá" ở đây nhỏ: cả hai đọc cùng các key, và vì mỗi tab `removeItem` ngay sau `getItem`, phần trùng chỉ là những lô cả hai kịp đọc trước khi bên kia xoá. Một vài log trùng là chấp nhận được (server có thể khử trùng). Đổi lại, khoá chạy trên mọi trình duyệt có `localStorage`, không cần Service Worker, không cần `SharedWorker`, không cần API mới.
+
+Chọn khoá chặt hay lỏng phụ thuộc vào cái giá của việc hai người cùng vào. Gửi log trùng: rẻ. Trừ tiền hai lần: không chấp nhận được.
+
+### Hạn dùng thay cho "tab chết"
+
+Tab giữ khoá có thể bị đóng, treo, hay tắt nguồn trước khi `unlock`. Không có cách nào để các tab khác biết. Hạn 1 giây biến khoá mồ côi thành khoá hết hạn. Công việc dài hơn 1 giây phải gia hạn (gọi `lock` lại khi đang giữ: nhánh "chính mình giữ" ghi hạn mới). Demo phần "localStorage thật" gia hạn mỗi 500 ms với hạn 1500 ms; mở demo ở hai tab để thấy tab thứ hai báo bận.
+
+Bài [#83](/blogs/facebook-tab-subdomain-lease-longpoll) dùng cùng ý "giấy thuê có hạn" trong `localStorage` để chia subdomain giữa các tab, với hạn 100 giây và gia hạn mỗi 50 giây.
+
+## Viết lại
+
+::: spoiler `src/lib/storageMutex.ts`: StorageMutex, mô phỏng, Web Locks
+
+```ts title=src/lib/storageMutex.ts
+export class StorageMutex {
+  constructor(name: string, deps: MutexDeps) { /* storage, pageId, now, defer, cancel */ }
+
+  private get key() { return `mutex_${this.name}`; }
+
+  owner(): string | null {
+    const { storage, pageId, now } = this.deps;
+    if (!storage) return pageId;
+    const [id, until] = (storage.getItem(this.key) ?? '').split(':');
+    return until && parseInt(until, 10) >= now() ? id : null;
+  }
+
+  hasLock(): boolean { return this.owner() === this.deps.pageId; }
+
+  private write(ttlMs: number) {
+    const { storage, pageId, now } = this.deps;
+    if (!storage) return;
+    try { storage.setItem(this.key, `${pageId}:${now() + ttlMs}`); } catch { /* hết quota */ }
+  }
+
+  lock(onAcquired?: (m: StorageMutex) => void, onBusy?: (m: StorageMutex) => void, ttlMs = 1000) {
+    if (this.pending != null) this.deps.cancel(this.pending);
+    const current = this.owner();
+    if (current === null || current === this.deps.pageId) this.write(ttlMs);
+    this.pending = this.deps.defer(() => {
+      this.pending = null;
+      (this.hasLock() ? onAcquired : onBusy)?.(this);
+    });
+  }
+
+  unlock() {
+    if (this.pending != null) this.deps.cancel(this.pending);
+    this.pending = null;
+    const { storage } = this.deps;
+    if (storage && this.hasLock()) storage.removeItem(this.key);
+  }
+}
+
+export async function withWebLock<T>(name: string, fn: () => Promise<T> | T, opts: { ifAvailable?: boolean } = {}) {
+  const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+  if (!locks) throw new Error('Trình duyệt không có navigator.locks');
+  return locks.request(name, { ifAvailable: opts.ifAvailable ?? false }, async (lock) => (lock ? fn() : null));
+}
+```
+
+:::
+
+## Đi qua code
+
+1. **Mọi phụ thuộc tiêm vào được**: `storage`, `pageId`, `now`, `defer`, `cancel`. Mô phỏng thay `storage` bằng một "đĩa" chung có độ trễ, `now` và `defer` bằng đồng hồ ảo, nên một cuộc đua giữa ba tab chạy xong trong một lần gọi hàm, cho kết quả lặp lại được.
+2. **`owner()` kiểm tra `until` trước khi `parseInt`**: chuỗi rỗng cho `NaN`, và `NaN >= now` là `false`, nên bản gốc cũng đúng; viết rõ ra thì dễ đọc hơn.
+3. **`createSimulation().tabStorage(tab, writeDelay)`** giữ một Map "ghi chưa lan ra" cho mỗi tab. `getItem` ưu tiên giá trị của chính tab: đúng hành vi "tab luôn thấy lần ghi của mình".
+4. **`raceScenario(tabs, ttl)`** trả về những tab tưởng mình có khoá và nhật ký từng bước. Demo vẽ nhật ký đó theo thời gian.
+5. **`withWebLock`** là bản thay thế hiện đại, xem phần dưới.
+
+## Tại sao không làm cách khác?
+
+**Web Locks API.** `navigator.locks.request('banzai', { ifAvailable: true }, cb)` cho đúng thứ cần: trình duyệt bảo đảm chỉ một callback chạy, khoá tự nhả khi callback xong hoặc tab đóng, không cần hạn dùng. Có trên Chrome từ 2018, Firefox và Safari từ đầu 2022. Lúc `WebStorageMutex` được viết, nó chưa có. Ngày nay đây là lựa chọn đầu tiên; giữ bản `localStorage` làm dự phòng cho trình duyệt cũ.
+
+**`BroadcastChannel` + bầu leader.** Các tab nhắn nhau để chọn một tab làm việc. Mạnh hơn (một leader lâu dài cho cả phiên), nhưng phức tạp hơn nhiều cho một việc chạy một lần lúc tải trang.
+
+**`SharedWorker` hoặc Service Worker** làm điểm trung tâm. Một nơi duy nhất làm việc thì không cần khoá. Nhưng Banzai chạy trong trang, và kéo thêm một worker chỉ để khử trùng log là quá tay.
+
+**Thuật toán Lamport (bakery) trên localStorage.** Có những bài viết dựng mutex đúng (theo lý thuyết) bằng nhiều key và nhiều lần đọc ghi. Chúng vẫn giả định mọi lần ghi hiện ra ngay ở mọi tab, đúng cái giả định không được đặc tả bảo đảm. Phức tạp hơn mà không chắc chắn hơn.
+
+## Edge case và cạm bẫy
+
+- **Đồng hồ**: hạn dùng so bằng `Date.now()` của mỗi tab. Các tab trên cùng máy có cùng đồng hồ, nên không sao. Đồng hồ nhảy (đồng bộ NTP, đổi giờ tay) có thể làm khoá hết hạn sớm hoặc sống quá lâu một lần.
+- **Tab nền**: `setTimeout(0)` ở tab ẩn có thể bị dời tới 1 giây hoặc hơn, đúng bằng hạn của khoá. Tab đó đọc lại khi khoá của chính nó đã hết hạn, và thấy mình "bận". Với việc chạy lúc tải trang thì ít gặp; với việc chạy định kỳ thì nên đặt hạn dài hơn.
+- **`pageId` chứa dấu hai chấm**: `split(':')` sẽ cắt sai. Nếu tự sinh `pageId`, đừng để nó chứa dấu `:`.
+- **Không có storage = luôn có khoá**: đúng cho Banzai (không có storage thì cũng không có log tồn đọng). Với việc khác, "luôn có khoá" có thể là sai; cân nhắc trả về bận.
+- **Sự kiện `storage`** không bắn ở tab vừa ghi, chỉ bắn ở các tab khác. Đừng dùng nó để xác nhận lần ghi của chính mình.
+- **Nhiều cửa sổ, nhiều hồ sơ trình duyệt**: hồ sơ khác nhau có `localStorage` khác nhau, nên mỗi hồ sơ có khoá riêng. Thường là điều bạn muốn.
+
+## Dùng trong dự án
+
+```ts
+import { StorageMutex, withWebLock } from './storageMutex';
+
+const PAGE_ID = crypto.randomUUID().replaceAll('-', '');
+
+async function onlyOneTab(name: string, job: () => Promise<void>) {
+  if ('locks' in navigator) {
+    await withWebLock(name, job, { ifAvailable: true }); // tab khác đang giữ: bỏ qua
+    return;
+  }
+  const storage = (() => { try { return window.localStorage; } catch { return null; } })();
+  const m = new StorageMutex(name, { storage, pageId: PAGE_ID });
+  m.lock(async () => {
+    const renew = setInterval(() => m.lock(undefined, undefined, 3000), 1000); // gia hạn khi việc dài
+    try { await job(); } finally { clearInterval(renew); m.unlock(); }
+  }, undefined, 3000);
+}
+
+onlyOneTab('flush-offline-queue', flushOfflineQueue);
+```
+
+Dùng cho việc **chịu được chạy trùng thỉnh thoảng**: gửi log, dọn cache cũ, đồng bộ nền. Không dùng cho việc phải đúng một lần (thanh toán, gửi tin nhắn): việc đó cần khoá ở server hoặc khoá chống trùng (idempotency key).
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { raceScenario, StorageMutex } from './storageMutex';
+
+describe('StorageMutex', () => {
+  it('xin lệch nhau: một tab thắng', () => {
+    const { winners } = raceScenario([
+      { id: 'A', writeDelay: 0, startAt: 0 },
+      { id: 'B', writeDelay: 0, startAt: 5 },
+    ]);
+    expect(winners).toEqual(['A']);
+  });
+  it('cùng lúc, ghi đồng bộ tức thì: người ghi sau thắng', () => {
+    const { winners } = raceScenario([
+      { id: 'A', writeDelay: 0, startAt: 0 },
+      { id: 'B', writeDelay: 0, startAt: 0 },
+    ]);
+    expect(winners).toEqual(['B']);
+  });
+  it('cùng lúc, ghi lan chậm: cả hai tưởng mình giữ khoá', () => {
+    const { winners } = raceScenario([
+      { id: 'A', writeDelay: 3, startAt: 0 },
+      { id: 'B', writeDelay: 3, startAt: 0 },
+    ]);
+    expect(winners).toEqual(['A', 'B']);
+  });
+  it('không có storage thì luôn giữ khoá', () => {
+    expect(new StorageMutex('x', { storage: null, pageId: 'p' }).hasLock()).toBe(true);
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **Web Locks API** (`navigator.locks`): khoá theo tên trong phạm vi origin, có chế độ `shared` và `exclusive`, `ifAvailable`, `steal`, `signal` để huỷ. `navigator.locks.query()` cho xem ai đang giữ. Đây là thứ `WebStorageMutex` muốn có.
+- **`broadcast-channel`** (npm) có `createLeaderElection`: bầu một tab làm leader qua kênh tin nhắn giữa các tab, cho việc cần một tab chịu trách nhiệm suốt phiên.
+- **Redis `SET key value NX PX ttl`** ở phía server là cùng ý "ghi nếu trống, kèm hạn dùng". Redlock thêm nhiều nút để chịu lỗi. Khác biệt căn bản: Redis là một tiến trình duy nhất xử lý lệnh theo thứ tự, nên `NX` là nguyên tử; `localStorage` giữa nhiều tiến trình thì không.
+- **`storage` event**: cho biết tab khác vừa đổi một key, hữu ích để tab bận biết khi nào khoá được nhả mà không phải hỏi định kỳ.
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (122 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- **#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại** (bài này)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)

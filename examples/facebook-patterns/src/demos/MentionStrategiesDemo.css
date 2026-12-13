@@ -1,0 +1,13 @@
+.ms-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.ms-composer { position: relative; max-width: 560px; }
+.ms-composer textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); resize: vertical; }
+.ms-popup { margin-top: 6px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); overflow: hidden; }
+.ms-popup-head { font-size: 12px; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.ms-popup button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: transparent; padding: 8px 10px; color: var(--text); cursor: pointer; }
+.ms-popup button:hover { background: var(--surface); }
+.ms-empty { padding: 8px 10px; color: var(--muted); font-size: 13px; }
+.ms-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ms-table th, .ms-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+.ms-table tbody tr { cursor: pointer; }
+.ms-table tbody tr:hover { background: var(--surface); }
+.ms-miss { color: var(--err); font-weight: 600; }

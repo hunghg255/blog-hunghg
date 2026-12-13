@@ -1,0 +1,430 @@
+---
+title: 'Học từ Facebook #118: LRU có hạn dùng bằng một bit, Map làm danh sách và "cơ hội thứ hai"'
+description: 'LRUKeyedExpiringCache là cache 70 dòng của Facebook: Map giữ thứ tự chèn nên là luôn danh sách LRU, và việc hết hạn không cần lưu thời điểm cho từng mục. Mỗi 15 phút một vòng quét xoá mục chưa ai đọc từ vòng trước, mục đã đọc được hạ cờ và sống thêm một vòng. Đồng hồ chỉ chạy khi cache có dữ liệu.'
+date: '2026-12-13T20:20'
+series: facebook
+seriesOrder: 118
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-expiring-lru.png
+tags: ['facebook', 'cache', 'lru', 'memoization', 'data-structures']
+---
+
+Một bộ chọn dữ liệu (selector) trong trình quản lý quảng cáo của Facebook nhận một tham số, tính một kết quả nặng, và muốn nhớ kết quả theo từng tham số. Nhớ mãi thì rò bộ nhớ. Nhớ bằng LRU cố định 1000 mục thì một trang ít dùng vẫn giữ 1000 kết quả cũ cả buổi. Nhớ bằng TTL thì phải lưu thời điểm cho từng mục và kiểm tra ở mỗi lần đọc.
+
+`LRUKeyedExpiringCache` chọn đường giữa: LRU có giới hạn, cộng một kiểu hết hạn chỉ tốn **một bit mỗi mục** và **một `setTimeout` cho cả cache**. Bài này đi qua 70 dòng đó.
+
+> [!TIP]
+> **Tóm tắt**
+> - **`Map` là danh sách LRU**: Map giữ thứ tự chèn. `get` = xoá rồi chèn lại (đưa xuống cuối). Mục cũ nhất = key đầu tiên (`firstx(map.keys())`).
+> - **Hết hạn kiểu "cơ hội thứ hai"**: mỗi mục có cờ `hasBeenAccessed`. Mỗi chu kỳ (mặc định 15 phút) quét: cờ tắt thì xoá, cờ bật thì tắt cờ. Mục không ai đọc trong một tới hai chu kỳ thì biến mất.
+> - **Đồng hồ lười**: hẹn giờ quét chỉ khi `set` vào cache rỗng; quét xong mà cache rỗng thì không hẹn nữa.
+> - **`keyFn`** đổi key sang thứ dùng làm key của Map. Selector của trình quản lý quảng cáo dùng hàm đồng nhất (`a => a`), tức là so tham chiếu.
+> - Mặc định 1000 mục, 15 phút; `maxSize <= 0` là lỗi (invariant).
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/expiring-lru" title="Demo expiring-lru" loading="lazy" style="height: 760px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/expiring-lru" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/expiringLru.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/expiringLru.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+Viết lại với tên dễ đọc (bản gốc dùng tên `$1`…`$7` sau khi minify):
+
+```js
+class LRUKeyedExpiringCache {
+  constructor(keyFn, maxSize = 1000, expiryMinutes = 15) {
+    this.map = new Map();
+    invariant(maxSize > 0, '…');
+    Object.assign(this, { keyFn, maxSize, expiryMinutes });
+  }
+
+  scheduleSweep() {
+    clearTimeout(this.timer);
+    if (this.expiryMinutes <= 0) return;
+    this.timer = setTimeout(() => this.sweep(), this.expiryMinutes * 60 * 1000);
+  }
+
+  sweep() {
+    Array.from(this.map.keys()).forEach((key) => {
+      const entry = this.map.get(key);
+      if (entry == null) return;
+      !entry.hasBeenAccessed ? this.map.delete(key) : (entry.hasBeenAccessed = false);
+    });
+    this.map.size > 0 && this.scheduleSweep();
+  }
+
+  get(rawKey) {
+    const key = this.keyFn(rawKey);
+    const entry = this.map.get(key);
+    if (entry == null) return undefined;
+    entry.hasBeenAccessed = true;
+    this.map.delete(key);
+    this.map.set(key, entry);
+    return entry.data;
+  }
+
+  set(rawKey, data) {
+    this.map.size === 0 && this.scheduleSweep();
+    const key = this.keyFn(rawKey);
+    this.map.delete(key);
+    let evicted = false;
+    if (this.maxSize <= this.map.size && this.map.size > 0) {
+      this.map.delete(firstx(this.map.keys()));
+      evicted = true;
+    }
+    this.map.set(key, { data, hasBeenAccessed: true });
+    return evicted;
+  }
+}
+```
+
+Nơi dùng: `LaminarSelector`, một hàm tạo selector có ghi nhớ trong trình quản lý quảng cáo. Mỗi tham số của selector có một hàm tính đã ghi nhớ đầu vào; cache này giữ các hàm đó theo tham số, `keyFn` là hàm đồng nhất, `maxSize` là 1000.
+
+## Bên trong: ba ý nhỏ
+
+### 1. Map đã là một danh sách liên kết
+
+Một LRU kinh điển cần hash map và danh sách liên kết đôi để đưa một nút xuống cuối với O(1). Trong JavaScript, `Map` được đặc tả là duyệt theo thứ tự chèn, và xoá một key rồi chèn lại đưa nó xuống cuối. `map.keys().next().value` là key cũ nhất. Đó là toàn bộ LRU.
+
+Hai chi tiết trong `set`:
+
+- **Xoá key trước khi kiểm tra đầy.** Ghi đè một key đã có không làm cache "đầy" thêm, nên không đuổi ai.
+- **Trả về `evicted`.** Người gọi biết lần ghi này có đẩy một mục ra không, tiện để đếm tỉ lệ đuổi.
+
+### 2. Hết hạn bằng một bit
+
+TTL chính xác cần lưu `createdAt` (hoặc `lastAccessedAt`) cho từng mục và so với `Date.now()` ở mỗi `get`. Ở đây chỉ có cờ `hasBeenAccessed`:
+
+| Thời điểm | Mục A (đọc liên tục) | Mục B (ghi rồi bỏ) |
+| --- | --- | --- |
+| Ghi | cờ bật | cờ bật |
+| Quét 1 | đã đọc → tắt cờ, giữ | cờ bật từ lúc ghi → tắt cờ, giữ |
+| Đọc A | cờ bật | không ai đọc |
+| Quét 2 | tắt cờ, giữ | cờ tắt → **xoá** |
+
+Mục không ai đọc sống từ 15 tới 30 phút (tuỳ nó được ghi lúc nào trong chu kỳ). Mục được đọc ít nhất một lần mỗi 15 phút sống mãi (cho tới khi bị LRU đuổi). Đây là thuật toán **clock** (hay "second chance") quen thuộc trong quản lý trang bộ nhớ của hệ điều hành, áp vào một cache nhỏ.
+
+### 3. Đồng hồ chỉ chạy khi cần
+
+`set` vào cache rỗng thì hẹn giờ quét. Quét xong mà cache rỗng thì không hẹn nữa. Một cache không dùng tới không giữ bộ hẹn giờ nào, nên không giữ luồng chính thức dậy mỗi 15 phút, cũng không giữ tiến trình Node sống trong test.
+
+## Viết lại
+
+::: spoiler `src/lib/expiringLru.ts`: ExpiringLru, stableKey
+
+```ts title=src/lib/expiringLru.ts
+export class ExpiringLru<K, V> {
+  private readonly map = new Map<string, Entry<V>>();
+  // keyFn, maxSize, sweepMs, timers…
+
+  private schedule() {
+    if (this.timer != null) this.timers.clearTimeout(this.timer);
+    this.timer = null;
+    if (this.sweepMs <= 0) return;
+    this.timer = this.timers.setTimeout(() => this.sweep(), this.sweepMs);
+  }
+
+  sweep() {
+    this.timer = null;
+    for (const [key, entry] of [...this.map]) {
+      if (!entry.accessed) { this.map.delete(key); this.expired++; }
+      else entry.accessed = false;
+    }
+    if (this.map.size > 0) this.schedule();
+  }
+
+  get(key: K): V | undefined {
+    const k = this.keyFn(key);
+    const entry = this.map.get(k);
+    if (!entry) return undefined;
+    entry.accessed = true;
+    this.map.delete(k);
+    this.map.set(k, entry);
+    return entry.data;
+  }
+
+  set(key: K, value: V): boolean {
+    if (this.map.size === 0) this.schedule();
+    const k = this.keyFn(key);
+    this.map.delete(k);
+    let evicted = false;
+    if (this.map.size >= this.maxSize) {
+      this.map.delete(this.map.keys().next().value as string);
+      this.evicted++;
+      evicted = true;
+    }
+    this.map.set(k, { data: value, accessed: true });
+    return evicted;
+  }
+
+  has(key: K): boolean {
+    return this.map.has(this.keyFn(key)); // không tính là "đọc"
+  }
+}
+
+export function stableKey(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'undefined';
+  if (Array.isArray(value)) return `[${value.map(stableKey).join(',')}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj).sort().filter((k) => obj[k] !== undefined)
+    .map((k) => `${JSON.stringify(k)}:${stableKey(obj[k])}`).join(',')}}`;
+}
+```
+
+:::
+
+## Đi qua code
+
+1. **`timers` tiêm vào được.** Test và demo gọi `sweep()` bằng tay thay vì đợi 15 phút. Demo có nút "Quét" và một bộ đếm ngược tự quét để thấy cờ của từng ô tắt bật.
+2. **`[...this.map]` trước khi xoá.** Bản gốc chụp `Array.from(map.keys())` trước khi lặp. Xoá trong lúc duyệt Map thực ra an toàn theo đặc tả, nhưng chụp trước làm code dễ hiểu hơn.
+3. **`has` không bật cờ.** Kiểm tra "có trong cache không" không phải là dùng. Bản gốc không có `has`; bản viết lại thêm và giữ nguyên ngữ nghĩa này.
+4. **`stableKey`**: khi key là object tạo mới mỗi lần (`{ id: 1, page: 2 }`), `keyFn = JSON.stringify` cho hai chuỗi khác nhau nếu thứ tự key khác. `stableKey` sắp xếp key trước. Nếu key của bạn là tham chiếu ổn định (như selector của Facebook), dùng hàm đồng nhất và đổi kiểu Map sang `Map<K, …>`.
+5. **`TtlLru`** chỉ để so sánh: lưu thời điểm ghi, đọc thì kiểm tra tuổi. Đặt hai lớp cạnh nhau là thấy bản Facebook gọn hơn ở đâu.
+
+## Tại sao không làm cách khác?
+
+**TTL chính xác.** Mỗi mục thêm một số, mỗi `get` thêm một lần đọc đồng hồ. Quan trọng hơn: mục hết hạn chỉ bị xoá khi có người `get` đúng key đó. Mục không ai hỏi nữa nằm lại cho tới khi LRU đẩy ra. Muốn dọn chúng vẫn phải quét định kỳ, và đã quét thì cờ một bit là đủ.
+
+**`WeakMap`.** Khi key là object, `WeakMap` tự dọn mục khi key bị thu gom. Nhưng không đếm được kích thước, không duyệt được, không giới hạn được số mục, và key chuỗi không dùng được.
+
+**Một `setTimeout` cho mỗi mục.** 1000 mục là 1000 bộ hẹn giờ. Một vòng quét O(n) mỗi 15 phút rẻ hơn nhiều.
+
+**LRU thuần, không hết hạn.** Trang ít tương tác giữ 1000 kết quả cũ cả ngày. Với selector giữ các object dữ liệu lớn, đó là bộ nhớ thật. Cờ một bit cho phép cache tự co lại khi trang rảnh.
+
+## Edge case và cạm bẫy
+
+- **Độ chính xác của hạn dùng là một khoảng**: 15 tới 30 phút cho mục không đọc. Nếu bạn cần "dữ liệu không được cũ quá 5 phút" (vì đúng sai nghiệp vụ), đây không phải công cụ đó: dùng TTL.
+- **`get` cập nhật cả cờ và vị trí LRU**, nên một mục "nóng" vừa không bị đuổi vì đầy vừa không hết hạn. Đó thường là điều bạn muốn.
+- **Giá trị `undefined`**: `get` trả `undefined` cho cả "không có" và "có nhưng giá trị là undefined". Lưu `null` hoặc bọc giá trị nếu cần phân biệt.
+- **`keyFn` đồng nhất với key là object**: Map so tham chiếu, nên `{ id: 1 }` tạo mới mỗi lần render không bao giờ trúng cache. Đó là lý do có `stableKey`.
+- **Tab nền**: `setTimeout` 15 phút ở tab ẩn có thể bị trình duyệt dời lâu hơn. Không sao: quét trễ chỉ làm mục sống lâu hơn một chút.
+- **SSR**: một cache cấp module sống trên server qua nhiều request là rò dữ liệu giữa người dùng. Tạo cache theo request, hoặc chỉ tạo trên client.
+
+## Dùng trong dự án
+
+```ts
+import { ExpiringLru, stableKey } from './expiringLru';
+
+// Ghi nhớ một selector nặng theo tham số
+const cache = new ExpiringLru<{ campaignId: string; range: [string, string] }, Report>(stableKey, {
+  maxSize: 200,
+  sweepMs: 10 * 60_000,
+});
+
+export function selectReport(params: { campaignId: string; range: [string, string] }) {
+  const hit = cache.get(params);
+  if (hit) return hit;
+  const report = computeReport(params); // tốn kém
+  cache.set(params, report);
+  return report;
+}
+```
+
+Hợp với dữ liệu suy ra (derived data) tính lại được bất cứ lúc nào: kết quả selector, bố cục đo được, chuỗi đã định dạng, ảnh đã giải mã. Không hợp làm cache dữ liệu từ server cần đảm bảo độ mới.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { ExpiringLru, stableKey } from './expiringLru';
+
+const fakeTimers = { setTimeout: () => 1, clearTimeout: () => {} };
+const make = (max = 3) => new ExpiringLru<string, number>((k) => k, { maxSize: max, timers: fakeTimers });
+
+describe('ExpiringLru', () => {
+  it('get đưa mục xuống cuối, set đuổi mục cũ nhất', () => {
+    const c = make();
+    c.set('a', 1); c.set('b', 2); c.set('c', 3);
+    c.get('a');
+    expect(c.set('d', 4)).toBe(true);
+    expect(c.snapshot().map((e) => e.key)).toEqual(['c', 'a', 'd']);
+  });
+  it('ghi đè không tính là đầy', () => {
+    const c = make(2);
+    c.set('a', 1); c.set('b', 2);
+    expect(c.set('a', 9)).toBe(false);
+  });
+  it('cơ hội thứ hai', () => {
+    const c = make();
+    c.set('a', 1); c.set('b', 2);
+    c.sweep();               // cả hai bị hạ cờ
+    c.get('a');
+    c.sweep();               // b chưa ai đọc → xoá
+    expect(c.snapshot().map((e) => e.key)).toEqual(['a']);
+    c.sweep();
+    expect(c.size).toBe(0);
+  });
+  it('stableKey không phụ thuộc thứ tự key', () => {
+    expect(stableKey({ a: 1, b: [2, { c: 3 }] })).toBe(stableKey({ b: [2, { c: 3 }], a: 1 }));
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **`lru-cache`** (npm) có `max`, `ttl`, `updateAgeOnGet`, `ttlAutopurge`. Với `ttlAutopurge` nó hẹn một bộ hẹn giờ cho mỗi mục; không bật thì mục hết hạn chỉ bị dọn khi được đọc. Mạnh hơn nhiều, cũng nặng hơn nhiều so với 70 dòng ở đây.
+- **`quick-lru`** dùng hai Map luân phiên (một "mới", một "cũ"): khi Map mới đầy, Map cũ bị bỏ đi cả cục. Cùng tinh thần "không lưu thời điểm", chỉ là theo số lượng thay vì theo thời gian.
+- **TanStack Query** có `gcTime` (mặc định 5 phút): dữ liệu không còn component nào dùng sẽ bị dọn sau một khoảng. Ý tưởng "dọn khi không ai dùng" giống ở đây, nhưng đếm người đăng ký thay vì cờ đã đọc.
+- **`WeakRef` và `FinalizationRegistry`** cho phép cache "nhớ yếu": giữ giá trị cho tới khi bộ thu gom cần bộ nhớ. Không dự đoán được thời điểm dọn, nên ít dùng cho cache giao diện.
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (122 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- **#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai** (bài này)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
