@@ -379,7 +379,7 @@ test('lấy một lần, hết hạn theo đồng hồ giả', async () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (236 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (242 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -702,6 +702,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#233 Popup tự đổi kích thước theo nội dung](/blogs/facebook-popup-window-auto-size)
 - [#234 Dirty bit cho từng hàng danh sách](/blogs/facebook-list-row-dirty-bits)
 - [#235 Thử lại trang API và chia đôi limit](/blogs/facebook-graph-api-shrinking-page-retry)
+
+*Phần 38*
+
+- [#236 Đồng hồ "x phút trước" hẹn đúng lần đổi chữ](/blogs/facebook-live-timer-next-change)
+- [#237 Cổng quyết định có báo tin nhắn hay không](/blogs/facebook-message-notification-gate)
+- [#238 Chuỗi nguồn dự phòng cho request Relay](/blogs/facebook-relay-network-fallback-chain)
+- [#239 Chính sách thử lại của Graph API](/blogs/facebook-graph-api-retry-policy)
+- [#240 Trang bình luận có cờ ẩn hiện](/blogs/facebook-comment-list-page-states)
+- [#241 Id cuộc trò chuyện có kiểu và bảng nối id](/blogs/facebook-typed-thread-id-map)
 
 :::
 
