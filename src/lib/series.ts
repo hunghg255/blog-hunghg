@@ -20,7 +20,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'facebook',
     title: 'Học từ mã nguồn Facebook',
     description:
-      'Đọc bundle JavaScript của facebook.com, rút ra 133 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
+      'Đọc bundle JavaScript của facebook.com, rút ra 139 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
     image: 'https://blog.hunghg.me/blogs/fb-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -44,6 +44,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 18: mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa tab và emoji', from: 116, to: 121 },
       { title: 'Phần 19: đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên, đoán markdown', from: 122, to: 127 },
       { title: 'Phần 20: ảnh thu nhỏ video, phát hiện buffer, hàng đợi tải video, đồng hồ dùng chung, chỉ mục typeahead, gộp lời gọi và thử lại', from: 128, to: 133 },
+      { title: 'Phần 21: phím tắt theo lớp, hashtag Unicode, sự kiện giữa các tab, ghép danh sách và thời lượng, clipboard, pool object và canvas', from: 134, to: 139 },
     ],
   },
   'system-design': {

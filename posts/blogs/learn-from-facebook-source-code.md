@@ -1,6 +1,6 @@
 ---
 title: 'Học từ mã nguồn Facebook: cách đọc code minify (mở đầu series)'
-description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 133 kỹ thuật frontend.'
+description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 139 kỹ thuật frontend.'
 date: '2026-10-27T11:10'
 series: facebook
 seriesOrder: 0
@@ -22,14 +22,14 @@ Series này đi qua những module mình thấy **hay nhất và dễ mang sang 
 > **Tóm tắt**
 > - Bundle JS của facebook.com đọc được, và chứa rất nhiều kỹ thuật frontend đáng học.
 > - Đọc được nó chỉ cần nắm vài quy ước: `__d` (define), `b("X")` (require), 6 tham số factory, gatekeeper `gkx`, `cr:` và `JSResource`.
-> - Series viết lại 133 kỹ thuật bằng React 19 + TypeScript, chia 20 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji, rồi chỉ báo đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên và đoán markdown, rồi ảnh thu nhỏ video, phát hiện video kẹt, hàng đợi tải chung cho cả trang, đồng hồ đếm giờ xem dùng chung, chỉ mục tìm bạn bè và gộp lời gọi có thử lại.
+> - Series viết lại 139 kỹ thuật bằng React 19 + TypeScript, chia 21 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji, rồi chỉ báo đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên và đoán markdown, rồi ảnh thu nhỏ video, phát hiện video kẹt, hàng đợi tải chung cho cả trang, đồng hồ đếm giờ xem dùng chung, chỉ mục tìm bạn bè và gộp lời gọi có thử lại, rồi phím tắt theo lớp, regex hashtag cho mọi hệ chữ, sự kiện giữa các tab, ghép danh sách và thời lượng, sao chép có đường lùi và bốn cái pool nhỏ.
 > - Nhiều bài chỉ ra lỗi thật trong code gốc (tên sự kiện gõ sai, regex lọt khoá, bộ rút hàng đợi bỏ đói trình duyệt), đã kiểm chứng bằng cách chạy lại.
 > - Các đoạn "Kiểm thử" trong bài là **bản phác** để bạn tham khảo, không nằm trong repo ví dụ.
 
 > [!WARNING]
 > Mã nguồn của facebook.com thuộc bản quyền của Meta và không có license cho phép tái sử dụng. Đừng copy nguyên văn vào dự án. Toàn bộ code trong series này được **viết lại từ đầu** dựa trên ý tưởng đọc được. Những đoạn code gốc trích trong bài chỉ dài vài dòng để phân tích. Những phần Meta đã open-source (React, [StyleX](https://stylexjs.com), [Lexical](https://lexical.dev), [fbt](https://facebook.github.io/fbt/)) thì nên dùng bản chính thức.
 
-Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 133 bài sau sẽ dễ đọc hơn nhiều.
+Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 139 bài sau sẽ dễ đọc hơn nhiều.
 
 ## Hệ module của facebook.com
 
@@ -191,7 +191,7 @@ Mẹo đọc nhanh cho mọi module:
 - **Đọc theo cụm.** Một tính năng thường gồm 5–15 module có tên giống nhau (`CometToaster*`, `Error*`). Đọc cả cụm dễ hiểu hơn đọc lẻ từng file.
 - **Kiểm chứng bằng cách viết lại và chạy thử.** Đó là cách mình làm cho cả series này.
 
-## 133 kỹ thuật trong series
+## 139 kỹ thuật trong series
 
 Series chia làm mười sáu phần. **Phần 1** (#1–#8) tập trung vào hạ tầng chạy ngầm: observer, logging, lỗi, mạng, focus. **Phần 2** (#9–#20) đi sang những thứ người dùng nhìn thấy: mẹo CSS không cần JS, thanh cuộn, modal, popover, tab, khung chat, bố cục ảnh. Cuối phần 2 là các kỹ thuật giữ cho một SPA chạy lâu vẫn nhanh và ổn định. **Phần 3** (#21–#37) là đợt đọc lại toàn bộ bundle, từng thư mục và từng file: Smart Compose, MQTT ngay trong trình duyệt, đo thời gian dùng, engine animation, bootloader, xử lý ảnh trong worker, kéo-thả và các module hạ tầng nhỏ. Ba phần tiếp theo đi sâu thêm một lượt nữa: **Phần 4** (#38–#42) là Messenger và realtime (đồng bộ tin nhắn theo seqID, ID sinh ở client, đo thời gian gửi tin, bộ điều phối request); **Phần 5** (#43–#50) là các module sản phẩm như composer, thanh toán, quảng cáo, Pages; **Phần 6** (#51–#57) là hạ tầng sâu: phát hiện script lạ, localStorage đầy quota, cache tuyến, lưới phím 2D, tách emoji, gom đọc/ghi DOM, hàng đợi lệnh video.
 
@@ -208,6 +208,8 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 **Phần 19** (#122–#127) là lượt đọc thứ tám: chỉ báo "đang nhập..." của chat với bộ hẹn giờ lười và một giây chờ trước khi báo, hàng đợi log sống trong RAM rồi xuống `localStorage` khi tab ẩn (kèm bốn lỗi nhỏ của bản gốc), cách rút gọn số "1,2K" mà không ra "1000K". Sau đó là bộ chặn bão log của Ads Power Editor, phép sắp xếp tự nhiên cho tên chiến dịch, và vài regex rẻ đoán người dùng có đang viết markdown không.
 
 **Phần 20** (#128–#133) là lượt đọc thứ chín, phần lớn quanh trình phát video: lấy ảnh thu nhỏ ngay trên trình duyệt bằng cách chọn khung có JPEG dài nhất, máy ba trạng thái tự phát hiện video kẹt thay vì tin sự kiện `waiting`, và hàng đợi tải chung cho mọi video trên trang với cách tính ưu tiên bằng tổng điểm (kèm một lỗi khiến chiến lược buffer luôn trả về 1). Sau đó là đồng hồ đếm giờ xem dùng chung khi một nội dung hiện ở hai nơi, chỉ mục ngược của ô tìm bạn bè Messenger, và bộ `PromiseUtil` với `rateLimit`, backoff nhân √2 và vòng thử lại dừng khi query đã cũ.
+
+**Phần 21** (#134–#139) là lượt đọc thứ mười, quanh bàn phím, chữ và bộ nhớ: phím tắt toàn trang theo lớp (modal mở thì phím cũ tạm nghỉ) với bộ lọc "đang gõ chữ thì thôi", regex hashtag dùng dải ký tự cho mọi hệ chữ (và một lời gọi `fromCharCode` làm lệch dải chữ Hán mở rộng), sự kiện giữa các tab qua `localStorage` (lần emit thứ hai trong cùng mili giây biến mất), ghép danh sách và thời lượng bằng mẫu dịch, sao chép có đường lùi cùng Ctrl+K kiểu Emacs, và bốn cái pool nhỏ cho object, khung hình, canvas và kích thước ảnh.
 
 | # | Kỹ thuật | Mang về được gì |
 | --- | --- | --- |
@@ -344,6 +346,12 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 | 131 | [Đồng hồ dùng chung](/blogs/facebook-shared-stopwatch) | Đếm tham chiếu theo mã nội dung, đếm phần hợp, chỉ người cuối ghi log |
 | 132 | [Chỉ mục typeahead](/blogs/facebook-local-typeahead-index) | Chỉ mục ngược, giao bằng bộ đếm, cache kết quả server theo tiền tố dài nhất |
 | 133 | [Gộp lời gọi và thử lại](/blogs/facebook-promise-rate-limit-retry) | rateLimit dùng chung promise, backoff nhân √2, thử lại dừng khi query cũ |
+| 134 | [Phím tắt theo lớp](/blogs/facebook-keyboard-shortcut-layers) | Lớp phím cho modal, bộ lọc ô nhập liệu, phím giữ qua chuyển trang |
+| 135 | [Regex hashtag Unicode](/blogs/facebook-hashtag-unicode-regex) | `\p{L}\p{M}`, ZWNJ, lookbehind bỏ qua dấu, lỗi `fromCharCode` ngoài BMP |
+| 136 | [Sự kiện giữa các tab](/blogs/facebook-cross-tab-events) | Sự kiện `storage`, gói tin có thời điểm, mất lần emit trùng mili giây |
+| 137 | [Ghép danh sách và thời lượng](/blogs/facebook-list-duration-format) | Gập bằng mẫu dịch, chèn phần tử React, giây lẻ trong `formatShort` |
+| 138 | [Sao chép và Ctrl+K](/blogs/facebook-clipboard-kill-ring) | Textarea tạm, nhánh iOS, lùi khi `writeText` lỗi, clipboard phụ |
+| 139 | [Bốn cái pool nhỏ](/blogs/facebook-object-canvas-pools) | Object pool, rAF không ngủ, pool canvas, cache kích thước ảnh |
 
 Tất cả demo được gom trong một project Vite nhỏ: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns). Bạn có thể clone về chạy `npm install && npm run dev`, hoặc [mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) để sửa code ngay trên trình duyệt.
 
@@ -366,7 +374,7 @@ Bắt đầu với bài đầu tiên: [Shared IntersectionObserver](/blogs/faceb
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (134 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (140 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -537,6 +545,16 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
 - [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
 
+*Phần 21*
+
+- [#134 Phím tắt theo lớp, và bộ lọc "đang gõ thì thôi"](/blogs/facebook-keyboard-shortcut-layers)
+- [#135 Regex hashtag cho mọi hệ chữ](/blogs/facebook-hashtag-unicode-regex)
+- [#136 Sự kiện giữa các tab qua localStorage](/blogs/facebook-cross-tab-events)
+- [#137 Ghép danh sách và thời lượng để dịch được](/blogs/facebook-list-duration-format)
+- [#138 Sao chép có đường lùi, Ctrl+K kiểu Emacs](/blogs/facebook-clipboard-kill-ring)
+- [#139 Bốn cái pool: object, khung hình, canvas, kích thước ảnh](/blogs/facebook-object-canvas-pools)
+
 :::
 
 Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+

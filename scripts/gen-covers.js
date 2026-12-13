@@ -331,7 +331,7 @@ const fbCovers = [
       ],
       'series',
       [
-        ['133 patterns', G],
+        ['139 patterns', G],
         ['React + TypeScript', '#61dafb'],
         ['live demos', O],
       ],
@@ -528,6 +528,7 @@ covers.push(
     .concat(require('./covers-facebook-part9.json'))
     .concat(require('./covers-facebook-part10.json'))
     .concat(require('./covers-facebook-part11.json'))
+    .concat(require('./covers-facebook-part12.json'))
     .map((c) => ({
     file: c.file,
     eyebrow: c.eyebrow,
