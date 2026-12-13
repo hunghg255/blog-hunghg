@@ -522,7 +522,7 @@ describe('searchTokenize', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (176 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (182 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -755,6 +755,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#173 Gắn token chống CSRF đúng miền](/blogs/facebook-csrf-token-attach)
 - [#174 Gom ngữ cảnh log theo cây DOM](/blogs/facebook-dom-log-context)
 - [#175 Định dạng ngày theo khoảng thời gian](/blogs/facebook-period-date-format)
+
+*Phần 28*
+
+- [#176 Sổ ghi thanh cố định và cuộn tới phần tử](/blogs/facebook-viewport-bounds-scroll)
+- [#177 Ghép Resource Timing với request của ứng dụng](/blogs/facebook-resource-timing-match)
+- [#178 Cài đặt hai bản: hiển thị và đã xác nhận](/blogs/facebook-confirmed-shadow-settings)
+- [#179 TimeSlice, ngữ cảnh cho callback bất đồng bộ](/blogs/facebook-timeslice-async-context)
+- [#180 Cắt danh sách cho thanh bên vừa màn hình](/blogs/facebook-fit-lists-to-height)
+- [#181 Số liệu một phiên tìm kiếm](/blogs/facebook-search-session-metrics)
 
 :::
 

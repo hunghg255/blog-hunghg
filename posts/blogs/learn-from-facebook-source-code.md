@@ -1,6 +1,6 @@
 ---
 title: 'Học từ mã nguồn Facebook: cách đọc code minify (mở đầu series)'
-description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 175 kỹ thuật frontend.'
+description: 'Hệ module __d/require, gatekeeper, requireCond, JSResource của facebook.com và cách giải mã code minify từng bước. Mở đầu series 181 kỹ thuật frontend.'
 date: '2026-10-27T11:10'
 series: facebook
 seriesOrder: 0
@@ -22,14 +22,14 @@ Series này đi qua những module mình thấy **hay nhất và dễ mang sang 
 > **Tóm tắt**
 > - Bundle JS của facebook.com đọc được, và chứa rất nhiều kỹ thuật frontend đáng học.
 > - Đọc được nó chỉ cần nắm vài quy ước: `__d` (define), `b("X")` (require), 6 tham số factory, gatekeeper `gkx`, `cr:` và `JSResource`.
-> - Series viết lại 175 kỹ thuật bằng React 19 + TypeScript, chia 27 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji, rồi chỉ báo đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên và đoán markdown, rồi ảnh thu nhỏ video, phát hiện video kẹt, hàng đợi tải chung cho cả trang, đồng hồ đếm giờ xem dùng chung, chỉ mục tìm bạn bè và gộp lời gọi có thử lại, rồi phím tắt theo lớp, regex hashtag cho mọi hệ chữ, sự kiện giữa các tab, ghép danh sách và thời lượng, sao chép có đường lùi và bốn cái pool nhỏ, rồi phát hiện chế độ tương phản cao, theo dõi kích thước bằng iframe, textarea tự giãn, khung vùng chọn, thanh tiến trình giả và lệnh xoá chữ theo grapheme, rồi thứ tự Tab cho popover, Web Push, license DRM qua EME, dán HTML vào editor, một video nhiều chỗ và cache tải trước video, rồi IntersectionObserver dự phòng, đường dẫn hướng cho video 360, nhiều luồng trên một kết nối MQTT, đọc URL an toàn, xoá chữ quanh thực thể và localStorage cho chắc, rồi cache cho bảng cuộn dài, toán của carousel, menu nhảy tới vùng bằng Alt + /, áp lực ngược phía ghi, handle đăng ký trả ngay và bài đăng hiện ngay khi bấm Đăng, rồi âm báo một lần cho nhiều tab, sổ timer khi chuyển trang mềm, đo thao tác theo kịch bản, tự đo tỉ lệ mất log, tải bảng theo từng ô và hàng đợi tải ảnh, rồi một bộ lắng nghe cho cả trang, đo độ trễ sự kiện, dựng URL có kiểu, gắn token chống CSRF, ngữ cảnh log theo DOM và định dạng ngày theo khoảng.
+> - Series viết lại 181 kỹ thuật bằng React 19 + TypeScript, chia 28 phần, mỗi bài có demo chạy ngay trong trang. Các phần sau cùng đi vào kết nối realtime, bên trong Relay, trình phát video, Messenger và văn bản, canvas/bản đồ, các bug kinh điển, rồi chữ hai chiều, nén log, điều phối âm thanh, lịch chạy lúc rảnh, sticker, Hot Like, tự phát video, cuộn chuột, keyframes, và cuối cùng là mention, thời gian tương đối, cache, định dạng tin nhắn, khoá giữa các tab, màu da emoji, rồi chỉ báo đang nhập, hàng đợi lưu khi tab ẩn, số rút gọn, chặn bão log, sắp xếp tự nhiên và đoán markdown, rồi ảnh thu nhỏ video, phát hiện video kẹt, hàng đợi tải chung cho cả trang, đồng hồ đếm giờ xem dùng chung, chỉ mục tìm bạn bè và gộp lời gọi có thử lại, rồi phím tắt theo lớp, regex hashtag cho mọi hệ chữ, sự kiện giữa các tab, ghép danh sách và thời lượng, sao chép có đường lùi và bốn cái pool nhỏ, rồi phát hiện chế độ tương phản cao, theo dõi kích thước bằng iframe, textarea tự giãn, khung vùng chọn, thanh tiến trình giả và lệnh xoá chữ theo grapheme, rồi thứ tự Tab cho popover, Web Push, license DRM qua EME, dán HTML vào editor, một video nhiều chỗ và cache tải trước video, rồi IntersectionObserver dự phòng, đường dẫn hướng cho video 360, nhiều luồng trên một kết nối MQTT, đọc URL an toàn, xoá chữ quanh thực thể và localStorage cho chắc, rồi cache cho bảng cuộn dài, toán của carousel, menu nhảy tới vùng bằng Alt + /, áp lực ngược phía ghi, handle đăng ký trả ngay và bài đăng hiện ngay khi bấm Đăng, rồi âm báo một lần cho nhiều tab, sổ timer khi chuyển trang mềm, đo thao tác theo kịch bản, tự đo tỉ lệ mất log, tải bảng theo từng ô và hàng đợi tải ảnh, rồi một bộ lắng nghe cho cả trang, đo độ trễ sự kiện, dựng URL có kiểu, gắn token chống CSRF, ngữ cảnh log theo DOM và định dạng ngày theo khoảng, rồi sổ ghi thanh cố định khi cuộn, ghép Resource Timing với request, cài đặt hai bản có xác nhận, ngữ cảnh cho callback bất đồng bộ, cắt danh sách cho vừa thanh bên và số liệu phiên tìm kiếm.
 > - Nhiều bài chỉ ra lỗi thật trong code gốc (tên sự kiện gõ sai, regex lọt khoá, bộ rút hàng đợi bỏ đói trình duyệt), đã kiểm chứng bằng cách chạy lại.
 > - Các đoạn "Kiểm thử" trong bài là **bản phác** để bạn tham khảo, không nằm trong repo ví dụ.
 
 > [!WARNING]
 > Mã nguồn của facebook.com thuộc bản quyền của Meta và không có license cho phép tái sử dụng. Đừng copy nguyên văn vào dự án. Toàn bộ code trong series này được **viết lại từ đầu** dựa trên ý tưởng đọc được. Những đoạn code gốc trích trong bài chỉ dài vài dòng để phân tích. Những phần Meta đã open-source (React, [StyleX](https://stylexjs.com), [Lexical](https://lexical.dev), [fbt](https://facebook.github.io/fbt/)) thì nên dùng bản chính thức.
 
-Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 175 bài sau sẽ dễ đọc hơn nhiều.
+Trước khi vào từng kỹ thuật, ta cần hiểu cách "đọc" đống code này. Phần dưới đây dài, nhưng đọc một lần thì cả 181 bài sau sẽ dễ đọc hơn nhiều.
 
 ## Hệ module của facebook.com
 
@@ -191,9 +191,9 @@ Mẹo đọc nhanh cho mọi module:
 - **Đọc theo cụm.** Một tính năng thường gồm 5–15 module có tên giống nhau (`CometToaster*`, `Error*`). Đọc cả cụm dễ hiểu hơn đọc lẻ từng file.
 - **Kiểm chứng bằng cách viết lại và chạy thử.** Đó là cách mình làm cho cả series này.
 
-## 175 kỹ thuật trong series
+## 181 kỹ thuật trong series
 
-Series chia làm hai mươi bảy phần. **Phần 1** (#1–#8) tập trung vào hạ tầng chạy ngầm: observer, logging, lỗi, mạng, focus. **Phần 2** (#9–#20) đi sang những thứ người dùng nhìn thấy: mẹo CSS không cần JS, thanh cuộn, modal, popover, tab, khung chat, bố cục ảnh. Cuối phần 2 là các kỹ thuật giữ cho một SPA chạy lâu vẫn nhanh và ổn định. **Phần 3** (#21–#37) là đợt đọc lại toàn bộ bundle, từng thư mục và từng file: Smart Compose, MQTT ngay trong trình duyệt, đo thời gian dùng, engine animation, bootloader, xử lý ảnh trong worker, kéo-thả và các module hạ tầng nhỏ. Ba phần tiếp theo đi sâu thêm một lượt nữa: **Phần 4** (#38–#42) là Messenger và realtime (đồng bộ tin nhắn theo seqID, ID sinh ở client, đo thời gian gửi tin, bộ điều phối request); **Phần 5** (#43–#50) là các module sản phẩm như composer, thanh toán, quảng cáo, Pages; **Phần 6** (#51–#57) là hạ tầng sâu: phát hiện script lạ, localStorage đầy quota, cache tuyến, lưới phím 2D, tách emoji, gom đọc/ghi DOM, hàng đợi lệnh video.
+Series chia làm hai mươi tám phần. **Phần 1** (#1–#8) tập trung vào hạ tầng chạy ngầm: observer, logging, lỗi, mạng, focus. **Phần 2** (#9–#20) đi sang những thứ người dùng nhìn thấy: mẹo CSS không cần JS, thanh cuộn, modal, popover, tab, khung chat, bố cục ảnh. Cuối phần 2 là các kỹ thuật giữ cho một SPA chạy lâu vẫn nhanh và ổn định. **Phần 3** (#21–#37) là đợt đọc lại toàn bộ bundle, từng thư mục và từng file: Smart Compose, MQTT ngay trong trình duyệt, đo thời gian dùng, engine animation, bootloader, xử lý ảnh trong worker, kéo-thả và các module hạ tầng nhỏ. Ba phần tiếp theo đi sâu thêm một lượt nữa: **Phần 4** (#38–#42) là Messenger và realtime (đồng bộ tin nhắn theo seqID, ID sinh ở client, đo thời gian gửi tin, bộ điều phối request); **Phần 5** (#43–#50) là các module sản phẩm như composer, thanh toán, quảng cáo, Pages; **Phần 6** (#51–#57) là hạ tầng sâu: phát hiện script lạ, localStorage đầy quota, cache tuyến, lưới phím 2D, tách emoji, gom đọc/ghi DOM, hàng đợi lệnh video.
 
 Bốn phần sau cùng là lượt đọc thứ ba, dựa trên chỉ mục toàn bộ khai báo module. **Phần 7** (#58–#62) là video và upload: ước lượng băng thông, chọn bitrate, prefetch segment DASH, đọc metadata MP4 và upload tiếp tục được. **Phần 8** (#63–#70) là thuật toán thuần: Fenwick tree, vạch trục "đẹp", khoảng cách sửa chữ, PRNG có seed, heap đôi, memo nhiều khoá, thống kê cửa sổ trượt, số 64 bit và UTF. **Phần 9** (#71–#74) là thời gian, chuỗi và URL: múi giờ IANA ngay trên client, semver, auto-link và parser query kiểu PHP. **Phần 10** (#75–#82) là hạ tầng, bảo mật và hình học: popover tự lật, tiền tố chống JSON hijacking, chống lộ referrer, `setImmediate` tự viết, phát hiện tab crash, cookie DPR và che khoá trong log, Flux `waitFor`, crop và xoay sticker.
 
@@ -222,6 +222,8 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 **Phần 26** (#164–#169) là lượt đọc thứ mười lăm, quanh những thứ chạy lặng lẽ phía sau và phải tự đếm lấy mình: âm báo tin nhắn chỉ kêu một lần dù mở nhiều tab nhờ năm khoá gần nhất trong localStorage (và chỗ đua giữa đọc và ghi), sổ timer của Quickling huỷ mọi setTimeout, setInterval, requestAnimationFrame của trang cũ khi chuyển trang mềm, đo thao tác theo kịch bản đóng bằng tên trigger (thành công, bỏ dở, lỗi, hết giờ) với lấy mẫu một lần lúc bắt đầu, tự đo tỉ lệ mất log bằng bốn bộ đếm và số thứ tự theo phiên (và chỗ công thức lệch khi mở nhiều tab), tải bảng của trình quản lý quảng cáo theo từng ô rồi gom thành request hình chữ nhật hàng × cột, và hàng đợi tải ảnh có thu nhỏ JPEG, thử lại chen lên đầu, ảnh đã huỷ vẫn lên máy chủ.
 
 **Phần 27** (#170–#175) là lượt đọc thứ mười sáu, quanh lớp hạ tầng nằm giữa HTML và JavaScript: một bộ lắng nghe ở gốc trang đọc `rel` và `ajaxify` rồi mới tải handler khi cần, và phát lại những cú click đến trước khi vùng server render được hydrate; bộ đo độ trễ chia một sự kiện thành chờ luồng chính, chạy handler và chờ khung hình kế tiếp; dựng URL từ mẫu route có khai báo kiểu cho từng tham số; gắn token chống CSRF chỉ cho đúng miền, không cho CDN, và chặn `../` trên chuỗi gốc; gom ngữ cảnh log từ thuộc tính `data-*` dọc cây DOM, nhảy qua `data-ownerid` khi menu nằm ở chỗ khác; và định dạng ngày theo khoảng thời gian (hôm nay, tuần này, năm nay…) với ký hiệu kiểu PHP.
+
+**Phần 28** (#176–#181) là lượt đọc thứ mười bảy, quanh những phần đo đạc và sắp xếp ít ai để ý: một sổ ghi các thanh cố định ở bốn cạnh màn hình để cuộn tới phần tử mà không bị thanh xanh che, giữ phần tử trong tầm nhìn với khoảng đệm; ghép từng entry Resource Timing với request của ứng dụng bằng URL và khoảng thời gian bao nhau; cài đặt giữ hai bản (hiển thị và đã xác nhận), gửi từng request một, lỗi thì quay về và bỏ cả hàng, bỏ qua tiếng vọng realtime của chính tab; TimeSlice gắn ngữ cảnh cho callback bất đồng bộ để biết nó sinh ra từ cú click nào; cắt bớt hai danh sách cho thanh bên vừa màn hình rồi mới cho tự cuộn; và số liệu một phiên tìm kiếm với query chưa bị xoá lùi, lịch sử giới hạn theo ký tự và id request theo tiền tố dài nhất.
 
 | # | Kỹ thuật | Mang về được gì |
 | --- | --- | --- |
@@ -400,6 +402,12 @@ Năm phần cuối là lượt đọc thứ tư, quét tiếp khoảng 1.900 mod
 | 173 | [Gắn token chống CSRF](/blogs/facebook-csrf-token-attach) | Token đọc và ghi khác nhau, miền con, loại CDN và miền nhái, chặn `../` |
 | 174 | [Ngữ cảnh log theo DOM](/blogs/facebook-dom-log-context) | `data-ft` gần nhất thắng, nối khoá từ gần tới xa, nhảy qua `data-ownerid`, chặn vòng lặp |
 | 175 | [Định dạng ngày theo khoảng](/blogs/facebook-period-date-format) | Bảng today/thisWeek/thisYear, khoảng đầu tiên khớp, ký hiệu kiểu PHP, nhầm mili giây |
+| 176 | [Sổ ghi thanh cố định khi cuộn](/blogs/facebook-viewport-bounds-scroll) | Lớn nhất mỗi cạnh, gỡ thanh theo trang, giữ trong tầm nhìn với đệm 10px, đo thanh cuộn |
+| 177 | [Ghép Resource Timing với request](/blogs/facebook-resource-timing-match) | Sổ request có giới hạn, ghép theo URL và khoảng bao, mỗi bản ghi một lần, cache hay không rõ |
+| 178 | [Cài đặt hai bản có xác nhận](/blogs/facebook-confirmed-shadow-settings) | Hàng đợi một chỗ, lỗi thì quay về và bỏ hàng, bỏ tiếng vọng theo id cửa sổ |
+| 179 | [TimeSlice cho callback bất đồng bộ](/blogs/facebook-timeslice-async-context) | Bọc lúc đăng ký, id gốc của chuỗi, cờ tiếp nối, buffer vòng, observer theo thứ tự |
+| 180 | [Cắt danh sách cho vừa thanh bên](/blogs/facebook-fit-lists-to-height) | Đo phần cố định, chia đôi có kẹp 1 tới 5, phần dư chảy sang, hết chỗ thì tự cuộn |
+| 181 | [Số liệu phiên tìm kiếm](/blogs/facebook-search-session-metrics) | Query chưa xoá lùi, lịch sử theo ký tự, độ trễ query cuối, id request theo tiền tố, che query |
 
 Tất cả demo được gom trong một project Vite nhỏ: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns). Bạn có thể clone về chạy `npm install && npm run dev`, hoặc [mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) để sửa code ngay trên trình duyệt.
 
@@ -422,7 +430,7 @@ Bắt đầu với bài đầu tiên: [Shared IntersectionObserver](/blogs/faceb
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (176 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (182 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -655,6 +663,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#173 Gắn token chống CSRF đúng miền](/blogs/facebook-csrf-token-attach)
 - [#174 Gom ngữ cảnh log theo cây DOM](/blogs/facebook-dom-log-context)
 - [#175 Định dạng ngày theo khoảng thời gian](/blogs/facebook-period-date-format)
+
+*Phần 28*
+
+- [#176 Sổ ghi thanh cố định và cuộn tới phần tử](/blogs/facebook-viewport-bounds-scroll)
+- [#177 Ghép Resource Timing với request của ứng dụng](/blogs/facebook-resource-timing-match)
+- [#178 Cài đặt hai bản: hiển thị và đã xác nhận](/blogs/facebook-confirmed-shadow-settings)
+- [#179 TimeSlice, ngữ cảnh cho callback bất đồng bộ](/blogs/facebook-timeslice-async-context)
+- [#180 Cắt danh sách cho thanh bên vừa màn hình](/blogs/facebook-fit-lists-to-height)
+- [#181 Số liệu một phiên tìm kiếm](/blogs/facebook-search-session-metrics)
 
 :::
 

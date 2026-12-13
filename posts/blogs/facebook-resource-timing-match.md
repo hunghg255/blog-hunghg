@@ -1,0 +1,698 @@
+---
+title: 'Học từ Facebook #177: Ghép Resource Timing với request của ứng dụng khi trình duyệt không cho id'
+description: 'Resource Timing cho biết một file tải mất bao lâu, nặng bao nhiêu, có lấy từ cache không, nhưng không cho biết entry đó ứng với request nào trong code của bạn. Facebook giữ một sổ request (lúc gửi, lúc nhận), rồi ghép từng entry với bản ghi đầu tiên cùng URL mà bao được khoảng thời gian của entry, mỗi bản ghi chỉ ghép một lần. Sau đó cộng kích thước theo tầng tải và đếm lượt cache. Bài này đọc ba module. Rồi viết lại.'
+date: '2026-12-14T06:10'
+series: facebook
+seriesOrder: 177
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-resource-timing-match.png
+tags: ['facebook', 'performance', 'resource-timing', 'network', 'metrics']
+---
+
+`performance.getEntriesByType('resource')` trả về một danh sách: mỗi file, ảnh, request `fetch` mà trang đã tải, kèm lúc bắt đầu, lúc xong, số byte truyền qua mạng. Rất hữu ích, cho tới khi bạn muốn trả lời câu "request lấy bảng tin lúc người dùng bấm nút mất bao lâu ở tầng mạng?". Entry chỉ có URL. Nếu trang gọi `/api/feed` hai lần chồng nhau, bạn có hai entry cùng tên và không có gì nói entry nào thuộc lần gọi nào.
+
+Facebook gặp chuyện này khi đo thời gian tải module (bootloader) và request ajax trong mỗi thao tác. Cách họ làm: ứng dụng tự ghi sổ mỗi request của mình, rồi ghép với entry bằng URL và **thời gian**. Bài này đọc `ResourceTimingsStore`, `ResourceTimingBootloaderHelper` và `HeroBootloadPerfStore`, rồi viết lại phần ghép và phần cộng dồn.
+
+> [!TIP]
+> **Tóm tắt**
+> - `ResourceTimingsStore` giữ một vòng đệm 1000 bản ghi cho mỗi loại (js, css, xhr). Mỗi bản ghi có `uid` dạng `số_tên`, lúc gửi và lúc nhận, mỗi mốc chỉ ghi một lần.
+> - Khi cần, sổ được đổi thành bảng URL → danh sách bản ghi, sắp theo lúc gửi.
+> - Entry của trình duyệt được lọc theo cửa sổ thời gian, sắp theo `startTime`, rồi ghép với **bản ghi đầu tiên cùng URL** (thử lại với URL bỏ query) có `requestSent ≤ start` và `responseReceived ≥ end`. Bản ghi ghép xong bị cắt khỏi danh sách, nên không ghép hai lần.
+> - `HeroBootloadPerfStore` cộng `transferSize`, `encodedBodySize` theo nhóm `used_`, `downloaded_`, `inline_` cho từng tầng (t1, t2, t3) và từng loại, đếm `transferSize === 0` là lấy từ cache.
+> - Điểm cần sửa: entry khác origin không có `Timing-Allow-Origin` cũng có `transferSize === 0`, nên bị đếm nhầm là cache. Bản viết lại tách ra thành `unknown`.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/resource-timing-match" title="Demo resource-timing-match" loading="lazy" style="height: 680px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/resource-timing-match" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/resourceTiming.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/resourceTiming.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+Bảng trong demo là một kịch bản giả lập. Request `a` gọi `/api/feed` từ 100 tới 420ms, request `b` gọi cùng URL từ 180 tới 300ms. Trình duyệt ghi hai entry: 105→410 và 185→295. Với cách ghép theo thời gian, mỗi entry về đúng request của nó. Bật "Ghép ngây thơ" (xử lý entry theo thứ tự xong và lấy bản ghi đầu tiên cùng URL): entry 185→295 xong trước nên bị gán cho `a`, entry còn lại rơi vào `b`, dù `b` đã nhận phản hồi từ 300ms. File `app.js?v=7` vẫn ghép được với bản ghi `/rsrc/app.js` nhờ lần thử bỏ query. Ảnh không qua sổ nên không ghép với gì. Font từ CDN khác origin có mọi kích thước bằng 0, và cột cache ghi `unknown` thay vì `cache`. Nút cuối đọc Resource Timing thật của chính trang demo và đếm theo loại.
+
+## Facebook làm thế nào?
+
+### Sổ request
+
+`ResourceTimingsStore` có các hàm `getUID(type, uri)`, `measureRequestSent(type, uid)`, `measureResponseReceived(type, uid)`. Mã nguồn bootloader gọi chúng quanh mỗi lần chèn thẻ `<script>` hay `<link>`; lớp ajax gọi quanh mỗi request. `uid` ghép một số tăng dần với tên ngắn của tài nguyên: với file js và css là tên module lấy từ URL dạng `/rsrc.php/.../ten-file`, với xhr là domain cộng đường dẫn. Mỗi loại có một vòng đệm 1000 phần tử; phần tử bị đẩy ra thì bản ghi tương ứng cũng bị xoá khỏi bảng tra.
+
+Hai mốc thời gian chỉ được ghi lần đầu. Gọi `measureRequestSent` hai lần cho cùng `uid` không ghi đè.
+
+Khi cần ghép, một hàm phụ trong helper lấy toàn bộ bản ghi của một loại qua `getMapFor(type)` rồi gom theo URL:
+
+```js
+// (rút gọn)
+ResourceTimingsStore.getMapFor(type).forEach((rec) => {
+  if (rec.requestSent != null) (byUri.get(rec.uri) ?? byUri.set(rec.uri, []).get(rec.uri)).push(rec);
+});
+byUri.forEach((list) => list.sort((a, b) => a.requestSent - b.requestSent));
+```
+
+### Ghép một entry
+
+Hàm ghép trong `ResourceTimingBootloaderHelper` ngắn và là phần đáng học nhất:
+
+```js
+// (rút gọn)
+function takeMatch(byUri, url, start, end) {
+  let list = byUri.get(url);
+  if (list == null && url.includes('?')) list = byUri.get(url.slice(0, url.indexOf('?')));
+  if (list != null)
+    for (let i = 0; i < list.length; i++) {
+      const { requestSent: s, responseReceived: r } = list[i];
+      if ((start == null || (s != null && s <= start)) && (end == null || (r != null && r >= end)))
+        return list.splice(i, 1)[0];
+    }
+  return null;
+}
+```
+
+Ý tưởng: request của ứng dụng bắt đầu trước khi trình duyệt bắt đầu tải, và kết thúc (khi code nhận được phản hồi) sau khi trình duyệt tải xong. Khoảng của request **bao** khoảng của entry. Danh sách đã sắp theo lúc gửi, nên bản ghi bao được đầu tiên thường là đúng. `splice` đảm bảo một bản ghi không bị hai entry giành.
+
+Lần thử bỏ query xử lý trường hợp code ghi sổ bằng URL gốc còn trình duyệt tải URL có thêm tham số (phiên bản, chữ ký).
+
+### Duyệt entry trong một cửa sổ
+
+Hàm chính lấy mọi entry `resource`, lọc theo cửa sổ của thao tác đang đo và sắp theo lúc bắt đầu:
+
+```js
+// (rút gọn)
+const origin = performance.timing.navigationStart;
+let entries = performance.getEntriesByType('resource').filter(
+  (e) => e.duration >= 0 && e.startTime + origin > from && (to == null || e.responseEnd + origin < to),
+);
+entries.sort((a, b) => a.startTime - b.startTime);
+```
+
+Rồi với mỗi entry, theo `initiatorType`: `script`, `link`, `css` có URL dạng module thì ghép với sổ js hoặc css; `img` và `iframe` chỉ đặt tên theo domain và đường dẫn; `xmlhttprequest` có đuôi video (`.mp4`, `.m4v`, `.mpd`, `m4a`) thì gắn nhãn video, còn lại ghép với sổ xhr. Loại khác bị bỏ qua. Mọi mốc của entry được đổi sang thời gian tuyệt đối bằng cách cộng `navigationStart`, rồi kèm `transferSize`, `encodedBodySize` và, nếu ghép được, lúc gửi, lúc nhận cùng các chú thích đã gắn cho `uid` đó.
+
+Có thêm một lần lọc sau khi ghép: nếu bản ghi ghép được gửi trước cửa sổ hoặc nhận sau cửa sổ, entry bị bỏ. Lịch sử tải module giữ tối đa 500 mục.
+
+### Cộng dồn theo tầng
+
+`HeroBootloadPerfStore` trả lời câu hỏi "thao tác này tải bao nhiêu byte js và css, bao nhiêu từ cache". Mỗi tài nguyên được dùng thuộc một tầng (`t1`, `t2`, `t3`, theo thứ tự cần cho giao diện) và một loại (`js`, `css`). Nó được cộng vào ba nhóm: theo loại, theo tầng, theo tầng_loại, với ba tiền tố:
+
+- `used_`: mọi tài nguyên được dùng, kể cả đã có sẵn từ trước.
+- `downloaded_`: chỉ những cái có `responseEnd` nằm trong khoảng bắt đầu và kết thúc thao tác.
+- `inline_`: tài nguyên nhúng dạng `data:`, chỉ cộng độ dài chuỗi.
+
+```js
+// (rút gọn)
+function add(stats, entry) {
+  if (!entry || typeof entry.transferSize !== 'number' /* … */) return void stats.missingData++;
+  stats.totalCount++;
+  stats.transferSize += entry.transferSize;
+  stats.encodedBodySize += entry.encodedBodySize;
+  entry.transferSize === 0 && (stats.cacheCount += 1);
+}
+```
+
+Kết quả nhóm `downloaded_` và `inline_` được gắn vào phiên đo thao tác dưới dạng metadata `bootload_downloaded_<nhóm>_<trường>`.
+
+## Bên trong: vì sao ghép theo "bao" mà không theo "gần nhất"
+
+Có ba cách tự nhiên để ghép hai danh sách có cùng khoá nhưng không có id:
+
+1. **Theo thứ tự**: entry thứ n cùng URL ứng với request thứ n. Sai khi request xong không theo thứ tự gửi, như kịch bản trong demo. `PerformanceObserver` báo entry theo lúc **xong**, nên đọc từ observer mà ghép theo thứ tự là sai ngay khi có hai request chồng nhau.
+2. **Gần nhất**: chọn bản ghi có lúc gửi gần `startTime` nhất. Cần định nghĩa "gần", và vẫn sai khi hai request gửi cách nhau vài mili giây.
+3. **Bao**: bản ghi phải bắt đầu trước và kết thúc sau entry. Đây là điều kiện **cần** về mặt vật lý: code không thể nhận phản hồi trước khi mạng tải xong. Nó không đủ để chắc chắn (hai request bao nhau thì cả hai đều thoả), nhưng kết hợp với "bản ghi đầu tiên theo lúc gửi" và "mỗi bản ghi một lần" thì đúng trong đa số trường hợp, và sai thì sai ở mức hai request cùng URL gần như trùng thời gian.
+
+Điều kiện bao cũng tự loại các entry không thuộc request nào trong sổ: một ảnh do CSS tải, một request của thư viện bên thứ ba cùng URL nhưng chạy lúc khác.
+
+## Viết lại
+
+::: spoiler `src/lib/resourceTiming.ts`: sổ request, ghép theo URL và thời gian, cộng dồn theo nhóm, phân loại cache
+
+```ts
+/**
+ * Viết lại ý tưởng của `ResourceTimingsStore` + `ResourceTimingBootloaderHelper` + `HeroBootloadPerfStore` (facebook.com):
+ * - ứng dụng tự ghi mỗi request của mình (lúc gửi, lúc nhận) vào một sổ có giới hạn;
+ * - Resource Timing không có id request, nên ghép theo URL (thử cả bản bỏ query) và theo thời gian:
+ *   request của ứng dụng phải "bao" entry (gửi trước lúc entry bắt đầu, nhận sau lúc entry xong);
+ *   mỗi bản ghi chỉ ghép được một lần;
+ * - cộng dồn kích thước theo nhóm (loại file, tầng tải), đếm lượt lấy từ cache khi `transferSize === 0`.
+ * Sổ request và `attribute` dùng mili giây tuyệt đối (timeOrigin + performance.now()).
+ */
+
+export interface AppRequest {
+  uid: string;
+  uri: string;
+  requestSent?: number;
+  responseReceived?: number;
+}
+
+export interface RequestLog {
+  start(uri: string): string;
+  sent(uid: string, t: number): void;
+  received(uid: string, t: number): void;
+  /** URL → các bản ghi đã gửi, theo thứ tự gửi. Bản sao, ghép xong thì xoá dần được. */
+  byUri(): Map<string, AppRequest[]>;
+  size(): number;
+}
+
+export function createRequestLog(capacity = 1000): RequestLog {
+  const records = new Map<string, AppRequest>(); // Map giữ thứ tự chèn: phần tử đầu là cũ nhất
+  let idx = 1;
+  return {
+    start(uri) {
+      const uid = `${idx++}_${uri.split('?')[0]}`;
+      records.set(uid, { uid, uri });
+      while (records.size > capacity) records.delete(records.keys().next().value as string);
+      return uid;
+    },
+    sent(uid, t) {
+      const r = records.get(uid);
+      if (r && r.requestSent == null) r.requestSent = t;
+    },
+    received(uid, t) {
+      const r = records.get(uid);
+      if (r && r.requestSent != null && r.responseReceived == null) r.responseReceived = t;
+    },
+    byUri() {
+      const out = new Map<string, AppRequest[]>();
+      for (const r of records.values()) {
+        if (r.requestSent == null) continue;
+        const list = out.get(r.uri);
+        if (list) list.push({ ...r });
+        else out.set(r.uri, [{ ...r }]);
+      }
+      for (const list of out.values()) list.sort((a, b) => a.requestSent! - b.requestSent!);
+      return out;
+    },
+    size: () => records.size,
+  };
+}
+
+/** Lấy (và xoá khỏi danh sách) bản ghi đầu tiên bao được khoảng [start, end] của entry. */
+export function takeMatch(byUri: Map<string, AppRequest[]>, url: string, start: number, end: number): AppRequest | null {
+  let list = byUri.get(url);
+  if (list == null) {
+    const q = url.indexOf('?');
+    if (q !== -1) list = byUri.get(url.slice(0, q));
+  }
+  if (list == null) return null;
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    if (r.requestSent != null && r.requestSent <= start && r.responseReceived != null && r.responseReceived >= end) {
+      return list.splice(i, 1)[0];
+    }
+  }
+  return null;
+}
+
+/** Phần cần dùng của PerformanceResourceTiming (thời gian tương đối timeOrigin). */
+export interface TimingEntry {
+  name: string;
+  initiatorType: string;
+  startTime: number;
+  responseEnd: number;
+  duration: number;
+  transferSize?: number;
+  encodedBodySize?: number;
+  decodedBodySize?: number;
+}
+
+export interface AttributedRow {
+  name: string;
+  initiatorType: string;
+  start: number;
+  end: number;
+  request: AppRequest | null;
+  transferSize?: number;
+  encodedBodySize?: number;
+}
+
+/** Lọc các entry trong cửa sổ (from, to), sắp theo lúc bắt đầu, ghép với sổ request. */
+export function attribute(entries: TimingEntry[], byUri: Map<string, AppRequest[]>, timeOrigin: number, from: number, to?: number): AttributedRow[] {
+  return entries
+    .filter((e) => e.duration >= 0 && e.startTime + timeOrigin > from && (to == null || e.responseEnd + timeOrigin < to))
+    .sort((a, b) => a.startTime - b.startTime)
+    .map((e) => {
+      const start = e.startTime + timeOrigin;
+      const end = e.responseEnd + timeOrigin;
+      return { name: e.name, initiatorType: e.initiatorType, start, end, request: takeMatch(byUri, e.name, start, end), transferSize: e.transferSize, encodedBodySize: e.encodedBodySize };
+    });
+}
+
+export type CacheStatus = 'cache' | 'network' | 'unknown';
+
+/**
+ * Bản gốc coi `transferSize === 0` là lấy từ cache. Entry khác origin không có Timing-Allow-Origin
+ * cũng có `transferSize === 0` (cùng mọi kích thước khác bằng 0), nên ở đây tách ra thành `unknown`.
+ */
+export function cacheStatus(e: Pick<TimingEntry, 'transferSize' | 'decodedBodySize'>): CacheStatus {
+  if (typeof e.transferSize !== 'number') return 'unknown';
+  if (e.transferSize > 0) return 'network';
+  return (e.decodedBodySize ?? 0) > 0 ? 'cache' : 'unknown';
+}
+
+export interface Stats {
+  totalCount: number;
+  cacheCount: number;
+  missingData: number;
+  transferSize: number;
+  encodedBodySize: number;
+  decodedBodySize: number;
+}
+
+const emptyStats = (): Stats => ({ totalCount: 0, cacheCount: 0, missingData: 0, transferSize: 0, encodedBodySize: 0, decodedBodySize: 0 });
+
+export interface UsedResource {
+  src: string;
+  type: string;
+  group: string;
+}
+
+/**
+ * Cộng dồn theo `used_<nhóm>` (mọi tài nguyên được dùng), `downloaded_<nhóm>` (tải xong trong cửa sổ thao tác)
+ * và `inline_<nhóm>` (nhúng dạng data:, chỉ đếm độ dài). Mỗi tài nguyên được cộng vào nhóm loại, nhóm tầng và nhóm tầng_loại.
+ * Cửa sổ `windowStart`/`windowEnd` dùng cùng đồng hồ với `responseEnd` của entry (tương đối timeOrigin).
+ */
+export function summarize(resources: UsedResource[], entriesByUrl: Map<string, TimingEntry>, windowStart: number, windowEnd: number): Map<string, Stats> {
+  const out = new Map<string, Stats>();
+  const get = (k: string) => {
+    let s = out.get(k);
+    if (!s) out.set(k, (s = emptyStats()));
+    return s;
+  };
+  const add = (s: Stats, e: TimingEntry | undefined) => {
+    if (!e || typeof e.transferSize !== 'number' || typeof e.encodedBodySize !== 'number' || typeof e.decodedBodySize !== 'number') {
+      s.missingData++;
+      return;
+    }
+    s.totalCount++;
+    s.transferSize += e.transferSize;
+    s.encodedBodySize += e.encodedBodySize;
+    s.decodedBodySize += e.decodedBodySize;
+    if (cacheStatus(e) === 'cache') s.cacheCount++;
+  };
+  for (const r of resources) {
+    const keys = [r.type, r.group, `${r.group}_${r.type}`];
+    if (r.src.startsWith('data:')) {
+      for (const k of keys) {
+        const s = get(`inline_${k}`);
+        s.totalCount++;
+        s.decodedBodySize += r.src.length;
+      }
+      continue;
+    }
+    const hash = r.src.lastIndexOf('#');
+    const e = entriesByUrl.get(hash === -1 ? r.src : r.src.slice(0, hash));
+    for (const k of keys) add(get(`used_${k}`), e);
+    if (e && e.responseEnd >= windowStart && e.responseEnd <= windowEnd) {
+      for (const k of keys) add(get(`downloaded_${k}`), e);
+    }
+  }
+  return out;
+}
+```
+
+:::
+
+## Đi qua code
+
+- `createRequestLog(capacity)` dùng một `Map` thay cho vòng đệm: `Map` giữ thứ tự chèn, nên khi vượt sức chứa chỉ cần xoá khoá đầu tiên. `uid` vẫn có dạng `số_url-bỏ-query`.
+- `received` chỉ ghi khi đã có `requestSent`. Bản gốc không chặn điều này; bản ghi có lúc nhận mà không có lúc gửi không bao giờ ghép được nên chặn sớm cho gọn.
+- `byUri()` trả về **bản sao** các bản ghi, vì `takeMatch` sẽ cắt danh sách. Mỗi lần phân tích một cửa sổ, gọi lại `byUri()` để có danh sách đầy đủ.
+- `takeMatch` giữ nguyên logic của bản gốc, chỉ bỏ hai nhánh `start == null` và `end == null` vì phía gọi luôn truyền đủ.
+- `attribute(entries, byUri, timeOrigin, from, to)` nhận `timeOrigin` thay cho `performance.timing.navigationStart`. API `performance.timing` đã bị đánh dấu lỗi thời; `performance.timeOrigin` là thay thế chuẩn.
+- `cacheStatus` có ba kết quả. `transferSize > 0` là mạng. `transferSize === 0` mà `decodedBodySize > 0` là cache (trình duyệt biết kích thước nội dung nhưng không truyền byte nào). Mọi kích thước bằng 0 là không biết.
+- `summarize` là `HeroBootloadPerfStore` bỏ phần tầng cố định: nhóm nào có trong `group` của tài nguyên thì có nhóm đó. Cửa sổ dùng đồng hồ tương đối như `responseEnd`, nên không cần cộng `timeOrigin`. Phần `#hash` của URL bị bỏ trước khi tra.
+
+## Tại sao không làm cách khác?
+
+**Thêm một tham số duy nhất vào URL mỗi request (`?rid=123`).** Ghép chắc chắn, nhưng phá cache HTTP và CDN, và không áp dụng được cho file tĩnh.
+
+**Đọc thời gian từ chính `fetch`.** Đo bằng `performance.now()` quanh `await fetch()` cho ra thời gian thấy từ code, không cho biết DNS, TLS, thời gian chờ byte đầu, kích thước truyền qua mạng hay có lấy từ cache không. Đó chính là thứ Resource Timing có.
+
+**Server-Timing.** Server có thể gửi header `Server-Timing: rid;desc="abc"` và nó xuất hiện trong `entry.serverTiming`. Đây là cách sạch nhất để có id chung giữa request và entry nếu bạn kiểm soát server và đã gửi `Timing-Allow-Origin` khi khác origin. Facebook chọn ghép phía client, có lẽ vì dữ liệu cũng đến từ CDN và các domain khác.
+
+**Ghép theo `initiatorType` và vị trí trong danh sách.** Không ổn định giữa các trình duyệt; `initiatorType` của cùng một request có thể là `fetch`, `xmlhttprequest` hay `other`.
+
+## Edge case và cạm bẫy
+
+- **Bộ đệm Resource Timing đầy.** Mặc định trình duyệt chỉ giữ 250 entry. Trang dài sẽ mất entry mới nếu không gọi `performance.setResourceTimingBufferSize()` hoặc đọc qua `PerformanceObserver`. Bản `ResourceTimingStore` của Facebook dùng observer và gọi `takeRecords()` trước khi đọc.
+- **Khác origin không có `Timing-Allow-Origin`.** Các trường kích thước và hầu hết mốc chi tiết bằng 0. Đếm `transferSize === 0` là cache sẽ thổi phồng tỉ lệ cache. Đây là lý do có `unknown`.
+- **Service worker.** Phản hồi từ service worker có thể có `transferSize` khác 0 dù không chạm mạng, tuỳ trình duyệt. Nếu trang có service worker, xem thêm `workerStart` và `deliveryType` (trình duyệt hỗ trợ có `deliveryType: 'cache'`).
+- **Hai đồng hồ.** Sổ request dùng thời gian tuyệt đối, entry dùng thời gian tương đối `timeOrigin`. Nhầm một chỗ là không ghép được gì, và lỗi này im lặng.
+- **Request bị huỷ.** `AbortController` huỷ giữa chừng: code không bao giờ nhận phản hồi, không có `responseReceived`, entry (nếu có) không ghép được. Đó là kết quả đúng.
+- **Request lặp lại do chuyển hướng.** Entry mang URL ban đầu, không phải URL sau chuyển hướng. Ghi sổ bằng URL ban đầu.
+
+## Dùng trong dự án
+
+```ts
+import { attribute, createRequestLog } from './resourceTiming';
+
+const log = createRequestLog();
+const now = () => performance.timeOrigin + performance.now();
+
+export async function trackedFetch(url: string, init?: RequestInit) {
+  const uid = log.start(new URL(url, location.href).href);
+  log.sent(uid, now());
+  const res = await fetch(url, init);
+  log.received(uid, now());
+  return res;
+}
+
+export function analyzeInteraction(from: number, to: number) {
+  const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  return attribute(entries, log.byUri(), performance.timeOrigin, from, to)
+    .filter((row) => row.request)
+    .map((row) => ({ uid: row.request!.uid, network: row.end - row.start, bytes: row.transferSize }));
+}
+```
+
+Ghi sổ bằng URL tuyệt đối, vì `entry.name` luôn là URL tuyệt đối.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { attribute, cacheStatus, createRequestLog, summarize, takeMatch } from './resourceTiming';
+
+describe('resourceTiming', () => {
+  it('ghép theo khoảng bao, mỗi bản ghi một lần', () => {
+    const log = createRequestLog();
+    const a = log.start('/api/feed');
+    log.sent(a, 1100);
+    log.received(a, 1420);
+    const b = log.start('/api/feed');
+    log.sent(b, 1180);
+    log.received(b, 1300);
+    const rows = attribute(
+      [
+        { name: '/api/feed', initiatorType: 'fetch', startTime: 185, responseEnd: 295, duration: 110 },
+        { name: '/api/feed', initiatorType: 'fetch', startTime: 105, responseEnd: 410, duration: 305 },
+      ],
+      log.byUri(),
+      1000,
+      1000,
+    );
+    expect(rows.map((r) => r.request?.uid)).toEqual([a, b]);
+  });
+
+  it('thử lại với URL bỏ query và không ghép khi không bao', () => {
+    const log = createRequestLog();
+    const id = log.start('/app.js');
+    log.sent(id, 10);
+    log.received(id, 50);
+    const map = log.byUri();
+    expect(takeMatch(map, '/app.js?v=2', 20, 60)).toBeNull();
+    expect(takeMatch(map, '/app.js?v=2', 20, 40)?.uid).toBe(id);
+    expect(takeMatch(map, '/app.js?v=2', 20, 40)).toBeNull();
+  });
+
+  it('vòng đệm bỏ bản ghi cũ', () => {
+    const log = createRequestLog(2);
+    log.start('/a');
+    log.start('/b');
+    log.start('/c');
+    expect(log.size()).toBe(2);
+  });
+
+  it('phân loại cache', () => {
+    expect(cacheStatus({ transferSize: 0, decodedBodySize: 900 })).toBe('cache');
+    expect(cacheStatus({ transferSize: 0, decodedBodySize: 0 })).toBe('unknown');
+    expect(cacheStatus({ transferSize: 300, decodedBodySize: 900 })).toBe('network');
+  });
+
+  it('cộng dồn used, downloaded và inline', () => {
+    const e = { name: '/a.js', initiatorType: 'script', startTime: 0, responseEnd: 50, duration: 50, transferSize: 100, encodedBodySize: 90, decodedBodySize: 300 };
+    const stats = summarize(
+      [
+        { src: '/a.js#x', type: 'js', group: 't1' },
+        { src: 'data:text/css,a{}', type: 'css', group: 't1' },
+        { src: '/missing.js', type: 'js', group: 't2' },
+      ],
+      new Map([['/a.js', e]]),
+      40,
+      60,
+    );
+    expect(stats.get('downloaded_t1_js')?.transferSize).toBe(100);
+    expect(stats.get('inline_css')?.decodedBodySize).toBe(17);
+    expect(stats.get('used_js')?.missingData).toBe(1);
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **Resource Timing Level 2** (`PerformanceResourceTiming`): nguồn dữ liệu. Các trường `transferSize`, `encodedBodySize`, `decodedBodySize` và, ở trình duyệt mới, `deliveryType`, `renderBlockingStatus`, `responseStatus`.
+- **Server-Timing**: cách để server gắn id vào entry, khiến việc ghép phía client không cần thiết.
+- **`Timing-Allow-Origin`**: header bắt buộc để thấy kích thước và mốc chi tiết của tài nguyên khác origin.
+- **OpenTelemetry Web** (`@opentelemetry/instrumentation-fetch`): cũng ghép span của `fetch` với entry Resource Timing bằng URL và thời gian, theo cùng ý tưởng "entry nằm trong khoảng của span".
+- Trong series: [#40 QPL, đo thời gian khứ hồi khi gửi tin](/blogs/facebook-qpl-send-rtt), [#19 Tự đo Visual Completion và Speed Index](/blogs/facebook-visual-completion), [#171 Đo độ trễ sự kiện](/blogs/facebook-event-latency-profiler), [#30 Tải trước feed theo chất lượng mạng](/blogs/facebook-network-aware-prefetch).
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (182 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+*Phần 20*
+
+- [#128 Ảnh thu nhỏ từ video: chọn khung có JPEG dài nhất](/blogs/facebook-video-thumbnails)
+- [#129 Tự phát hiện video kẹt, không tin sự kiện waiting](/blogs/facebook-buffering-detector)
+- [#130 Một suất tải cho cả trang: hàng đợi ưu tiên cho video](/blogs/facebook-download-priority-queue)
+- [#131 Đồng hồ dùng chung: đếm thời gian xem một lần](/blogs/facebook-shared-stopwatch)
+- [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
+- [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
+
+*Phần 21*
+
+- [#134 Phím tắt theo lớp, và bộ lọc "đang gõ thì thôi"](/blogs/facebook-keyboard-shortcut-layers)
+- [#135 Regex hashtag cho mọi hệ chữ](/blogs/facebook-hashtag-unicode-regex)
+- [#136 Sự kiện giữa các tab qua localStorage](/blogs/facebook-cross-tab-events)
+- [#137 Ghép danh sách và thời lượng để dịch được](/blogs/facebook-list-duration-format)
+- [#138 Sao chép có đường lùi, Ctrl+K kiểu Emacs](/blogs/facebook-clipboard-kill-ring)
+- [#139 Bốn cái pool: object, khung hình, canvas, kích thước ảnh](/blogs/facebook-object-canvas-pools)
+
+*Phần 22*
+
+- [#140 Phát hiện chế độ tương phản cao bằng viền hai màu](/blogs/facebook-high-contrast-detect)
+- [#141 Theo dõi kích thước bằng iframe vô hình](/blogs/facebook-element-resize-iframe)
+- [#142 Textarea tự giãn bằng ô gương](/blogs/facebook-textarea-autosize-mirror)
+- [#143 Khung vùng chọn và thanh công cụ nổi](/blogs/facebook-selection-rect-toolbar)
+- [#144 Thanh tiến trình giả và dung lượng tệp](/blogs/facebook-fake-progress-file-size)
+- [#145 Backspace, xoá từ và Ctrl+T theo grapheme](/blogs/facebook-editor-word-commands)
+
+*Phần 23*
+
+- [#146 Popover ở cuối trang, Tab đi như nằm cạnh nút mở](/blogs/facebook-popover-inline-tab-order)
+- [#147 Web Push: đồng bộ mỗi lần tải trang, bấm thông báo về đúng tab](/blogs/facebook-web-push-registration)
+- [#148 Xin license DRM qua EME](/blogs/facebook-eme-drm-license)
+- [#149 Dán HTML vào editor: parse trơ, đổi thẻ thành khối](/blogs/facebook-draft-paste-html)
+- [#150 Một trình phát, nhiều chỗ hiển thị](/blogs/facebook-portable-video-places)
+- [#151 Cache tải trước video dùng một lần](/blogs/facebook-video-prefetch-cache)
+
+*Phần 24*
+
+- [#152 IntersectionObserver dự phòng, tự đo hình giao](/blogs/facebook-intersection-observer-fallback)
+- [#153 Đường dẫn hướng cho video 360 độ](/blogs/facebook-360-video-guide-path)
+- [#154 Nhiều luồng yêu cầu trên một kết nối MQTT](/blogs/facebook-request-streams-mqtt)
+- [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
+- [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
+- [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
+
+*Phần 26*
+
+- [#164 Âm báo chỉ kêu một lần dù mở nhiều tab](/blogs/facebook-sound-tab-dedupe)
+- [#165 Timer theo trang, huỷ hết khi chuyển trang mềm](/blogs/facebook-soft-nav-page-timers)
+- [#166 Đo thao tác theo kịch bản và trigger](/blogs/facebook-perf-scenario-triggers)
+- [#167 Tự đo tỉ lệ mất log](/blogs/facebook-funnel-loss-audit)
+- [#168 Tải bảng theo từng ô, gom thành hình chữ nhật](/blogs/facebook-field-granular-loader)
+- [#169 Hàng đợi tải ảnh có thu nhỏ và thử lại](/blogs/facebook-photo-upload-queue)
+
+*Phần 27*
+
+- [#170 Một bộ lắng nghe cho cả trang, hành vi viết trong HTML](/blogs/facebook-primer-event-delegation)
+- [#171 Đo độ trễ một cú click tới khung hình kế tiếp](/blogs/facebook-event-latency-profiler)
+- [#172 Dựng URL từ mẫu có khai báo kiểu](/blogs/facebook-typed-route-builder)
+- [#173 Gắn token chống CSRF đúng miền](/blogs/facebook-csrf-token-attach)
+- [#174 Gom ngữ cảnh log theo cây DOM](/blogs/facebook-dom-log-context)
+- [#175 Định dạng ngày theo khoảng thời gian](/blogs/facebook-period-date-format)
+
+*Phần 28*
+
+- [#176 Sổ ghi thanh cố định và cuộn tới phần tử](/blogs/facebook-viewport-bounds-scroll)
+- **#177 Ghép Resource Timing với request của ứng dụng** (bài này)
+- [#178 Cài đặt hai bản: hiển thị và đã xác nhận](/blogs/facebook-confirmed-shadow-settings)
+- [#179 TimeSlice, ngữ cảnh cho callback bất đồng bộ](/blogs/facebook-timeslice-async-context)
+- [#180 Cắt danh sách cho thanh bên vừa màn hình](/blogs/facebook-fit-lists-to-height)
+- [#181 Số liệu một phiên tìm kiếm](/blogs/facebook-search-session-metrics)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+
+
+
+

@@ -1,0 +1,326 @@
+[
+  {
+    "file": "fb-viewport-bounds-scroll.png",
+    "eyebrow": "FACEBOOK #176",
+    "title": "Scroll past fixed bars",
+    "accent": "#1877f2",
+    "fileName": "viewportBounds.ts",
+    "codeLines": [
+      [
+        [
+          "bounds.add",
+          "#7dd3fc"
+        ],
+        [
+          "('top', blueBar)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "top",
+          "#7dd3fc"
+        ],
+        [
+          " = max(sizes)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "y",
+          "#7dd3fc"
+        ],
+        [
+          " = el.top - top - 10",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "ensureVisible",
+    "results": [
+      [
+        "align: top",
+        "#34d399"
+      ],
+      [
+        "already visible: null",
+        "#34d399"
+      ],
+      [
+        "page bars cleared",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-resource-timing-match.png",
+    "eyebrow": "FACEBOOK #177",
+    "title": "Match timing to requests",
+    "accent": "#1877f2",
+    "fileName": "resourceTiming.ts",
+    "codeLines": [
+      [
+        [
+          "sent",
+          "#7dd3fc"
+        ],
+        [
+          " <= entry.start",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "received",
+          "#7dd3fc"
+        ],
+        [
+          " >= entry.end",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "list.splice",
+          "#7dd3fc"
+        ],
+        [
+          "(i, 1)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "attribute",
+    "results": [
+      [
+        "a ↔ 105→410",
+        "#34d399"
+      ],
+      [
+        "b ↔ 185→295",
+        "#34d399"
+      ],
+      [
+        "transferSize 0: unknown",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-confirmed-shadow-settings.png",
+    "eyebrow": "FACEBOOK #178",
+    "title": "Shown vs confirmed state",
+    "accent": "#1877f2",
+    "fileName": "confirmedSettings.ts",
+    "codeLines": [
+      [
+        [
+          "shown",
+          "#7dd3fc"
+        ],
+        [
+          " = { ...shown, ...patch }",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "queue",
+          "#7dd3fc"
+        ],
+        [
+          ".push(patch)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "onError",
+          "#7dd3fc"
+        ],
+        [
+          ": shown = confirmed",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "store",
+    "results": [
+      [
+        "sent one at a time",
+        "#34d399"
+      ],
+      [
+        "rolled back, queue dropped",
+        "#f2466b"
+      ],
+      [
+        "own echo ignored",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-timeslice-async-context.png",
+    "eyebrow": "FACEBOOK #179",
+    "title": "Async context for callbacks",
+    "accent": "#1877f2",
+    "fileName": "timeSlice.ts",
+    "codeLines": [
+      [
+        [
+          "guard",
+          "#7dd3fc"
+        ],
+        [
+          "(fn, 'click')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "setTimeout",
+          "#7dd3fc"
+        ],
+        [
+          "(guard(cb, 'timer'))",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "ctx.rootId",
+          "#7dd3fc"
+        ],
+        [
+          " = parent.id",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "records",
+    "results": [
+      [
+        "click #1",
+        "#34d399"
+      ],
+      [
+        "timer ← root #1",
+        "#34d399"
+      ],
+      [
+        "then: continuation",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-fit-lists-to-height.png",
+    "eyebrow": "FACEBOOK #180",
+    "title": "Fit lists to the viewport",
+    "accent": "#1877f2",
+    "fileName": "fitToHeight.ts",
+    "codeLines": [
+      [
+        [
+          "room",
+          "#7dd3fc"
+        ],
+        [
+          " = vh - fixed - 121",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "slots",
+          "#7dd3fc"
+        ],
+        [
+          " = floor(room / item)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "split",
+          "#7dd3fc"
+        ],
+        [
+          "(7) → [3, 4]",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "fitLists",
+    "results": [
+      [
+        "shortcuts 3, explore 4",
+        "#34d399"
+      ],
+      [
+        "short list gives room",
+        "#34d399"
+      ],
+      [
+        "too short: scroll",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-search-session-metrics.png",
+    "eyebrow": "FACEBOOK #181",
+    "title": "Search session metrics",
+    "accent": "#1877f2",
+    "fileName": "searchMetrics.ts",
+    "codeLines": [
+      [
+        [
+          "queryBegin",
+          "#7dd3fc"
+        ],
+        [
+          "('hanoi')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "queryBegin",
+          "#7dd3fc"
+        ],
+        [
+          "('ha')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "requestIdFor",
+          "#7dd3fc"
+        ],
+        [
+          "('hano')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "session",
+    "results": [
+      [
+        "not backspaced: 'hanoi'",
+        "#34d399"
+      ],
+      [
+        "request_id from 'han'",
+        "#34d399"
+      ],
+      [
+        "redacted history",
+        "#ff8a3d"
+      ]
+    ]
+  }
+]
