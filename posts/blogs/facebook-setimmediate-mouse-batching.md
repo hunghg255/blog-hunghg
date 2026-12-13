@@ -579,7 +579,7 @@ describe('createDragTracker', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (194 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (200 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -839,6 +839,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#191 Thanh tua video kéo được](/blogs/facebook-video-scrubber-drag)
 - [#192 Khoảng ngày có preset và so sánh](/blogs/facebook-date-range-presets-compare)
 - [#193 Chạy hàm khi đủ nhiều sự kiện](/blogs/facebook-callback-dependency-arbiter)
+
+*Phần 31*
+
+- [#194 Gói đường dẫn nút theo dõi vào một chuỗi](/blogs/facebook-tracking-node-path-encoding)
+- [#195 Máy trạng thái đo độ trễ realtime](/blogs/facebook-realtime-beacon-state-machine)
+- [#196 Vùng chọn ngược trong Draft.js](/blogs/facebook-draft-directional-selection)
+- [#197 Giải mã ảnh mã hoá trong trình duyệt](/blogs/facebook-encrypted-image-decrypt)
+- [#198 Hàng đợi nhấp nháy tiêu đề tab](/blogs/facebook-title-blink-queue)
+- [#199 Cây lá của khối chữ Draft.js](/blogs/facebook-draft-block-tree-leaves)
 
 :::
 
