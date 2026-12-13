@@ -1,0 +1,650 @@
+---
+title: 'Học từ Facebook #204: Thanh chat không hiện địa chỉ khi rê chuột, cất href lúc chuột vào và trả lại khi cần'
+description: 'Rê chuột lên một link, trình duyệt hiện địa chỉ ở góc dưới cửa sổ. Thanh chat của facebook.com nằm đúng góc đó, và địa chỉ hiện ra che chính tên người bạn đang định bấm. ChatQuietLinks xử lý bằng một mẹo nhỏ: gỡ href rỗng hoặc "#", và với link thật thì cất href lúc chuột vào, trả lại khi chuột ra hoặc khi người dùng muốn mở tab mới. Bài này đọc module và viết lại.'
+date: '2026-12-14T10:40'
+series: facebook
+seriesOrder: 204
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-quiet-links-status-bar.png
+tags: ['facebook', 'chat', 'dom', 'accessibility', 'javascript']
+---
+
+Khi chuột nằm trên một thẻ `<a href>`, trình duyệt hiện địa chỉ của link trong một khung nhỏ ở góc dưới cửa sổ (Chrome gọi là status bubble). Trang web không điều khiển được khung đó: không có CSS hay API nào để tắt nó.
+
+Thanh chat cũ của facebook.com nằm dọc đáy màn hình, và danh sách người đang online nằm ở góc phải dưới. Mỗi tên là một link. Rê chuột dọc danh sách, khung địa chỉ cứ bật lên ngay chỗ đó. `ChatQuietLinks` (trong [facebook-codebase](https://github.com/hunghg255/codebase/tree/main/facebook-codebase)) là module nhỏ để làm khung đó im đi.
+
+> [!TIP]
+> **Tóm tắt**
+> - Trình duyệt chỉ hiện địa chỉ khi phần tử có `href`. Không có `href` thì không có khung.
+> - `removeEmptyHrefs(root)`: gỡ `href` rỗng hoặc `"#"` khỏi mọi link trong vùng (link chỉ để bắt click bằng JavaScript), thêm `tabindex="0"` để vẫn Tab tới được. Thanh chat (`Dock`) gọi hàm này khi khởi tạo.
+> - `silenceLinks(root)` (trên Chrome): link có địa chỉ thật bị cất `href` lúc chuột vào (`mouseover`), trả lại lúc chuột ra (`mouseout`).
+> - Nhấn chuột kèm phím Ctrl/Cmd/Shift/Alt, chuột giữa hoặc chuột phải: `href` được trả lại ngay lúc `mousedown`, nên mở tab mới và menu chuột phải vẫn đúng.
+> - Mỗi vùng chỉ được gắn một lần. Trình duyệt khác Chrome (IE 9+, Firefox 4+) chỉ được gỡ `href` một lần, không có phần rê chuột.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/quiet-links" title="Demo quiet-links" loading="lazy" style="height: 620px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/quiet-links" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/quietLinks.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/quietLinks.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+Mở demo toàn màn hình (trong iframe nhúng, khung địa chỉ vẫn hiện nhưng ở góc của cả cửa sổ). Rê chuột lên các tên trong thanh chat giả và nhìn góc dưới cửa sổ. Bật "Gỡ href rỗng và #": hai nút "Thu nhỏ" và "Đóng" mất `href`. Bật "Giấu địa chỉ khi rê chuột": hai tên có link thật bị cất `href` khi chuột ở trên, cột bên phải cho thấy thuộc tính thay đổi trực tiếp. Click trái thường mở chat bằng JavaScript (log in ra), còn Ctrl/Cmd + click hoặc chuột giữa thì `href` được trả lại kịp để trình duyệt mở tab mới.
+
+## Facebook làm thế nào?
+
+```js
+// ChatQuietLinks (rút gọn)
+var attached = {};
+var ChatQuietLinks = {
+  silenceLinks(root) { install(root, this.removeEmptyHrefs.bind(this)); },
+  nukeLinks(root) { install(root, this.removeAllHrefs.bind(this)); },
+  removeEmptyHrefs(root) { removeHrefs(root, (href) => !href || href === "#"); },
+  removeAllHrefs(root) { removeHrefs(root); },
+};
+
+function install(root, fallback) {
+  if (!root) return;
+  var isChrome = !!UserAgent.chrome();
+  var supported = isChrome || UserAgent.ie() >= 9 || UserAgent.firefox() >= 4;
+  if (attached[getOrCreateDOMID(root)]) return;
+  attached[getOrCreateDOMID(root)] = true;
+  if (!supported) return;
+  if (!isChrome) { fallback && fallback(root); return; }
+
+  Event.listen(root, "mouseover", (e) => {
+    var a = Parent.byTag(e.getTarget(), "a");
+    if (a && isReal(a.getAttribute("href"))) { DataStore.set(a, "stashedHref", a.getAttribute("href")); a.removeAttribute("href"); }
+  });
+  Event.listen(root, "mouseout", (e) => {
+    var a = Parent.byTag(e.getTarget(), "a");
+    var href = a && DataStore.remove(a, "stashedHref");
+    isReal(href) && a.setAttribute("href", href);
+  });
+  Event.listen(root, "mousedown", (e) => {
+    if (!e.isDefaultRequested()) return true;
+    var a = Parent.byTag(e.getTarget(), "a");
+    var href = a && DataStore.get(a, "stashedHref");
+    isReal(href) && a.setAttribute("href", href);
+  });
+}
+
+function removeHrefs(root, filter) {
+  var links = DOM.scry(root, "a");
+  if (filter) links = links.filter((a) => filter(a.getAttribute("href")));
+  links.forEach((a) => { a.removeAttribute("href"); a.tabIndex || a.setAttribute("tabindex", 0); });
+}
+
+function isReal(href) { return href && href !== "#"; }
+```
+
+`isDefaultRequested` nằm trong lớp `Event` của Facebook: nó đúng khi có phím bổ trợ (Ctrl, Shift, Alt, Meta), hoặc là click chuột giữa hay chuột phải. Đó đúng là những lúc người dùng muốn trình duyệt làm việc của nó với link: mở tab mới, mở cửa sổ mới, hiện menu chuột phải với "Sao chép địa chỉ liên kết".
+
+`DataStore` là kho dữ liệu gắn với phần tử DOM, `getOrCreateDOMID` cho mỗi phần tử một id để đánh dấu đã gắn. `Parent.byTag(target, "a")` tìm thẻ `<a>` gần nhất từ đích sự kiện đi lên, như `closest('a')`.
+
+Trong dump, chỉ `Dock` (thanh chat) dùng module này, và chỉ gọi `removeEmptyHrefs(rootEl)` khi khởi tạo. Tôi không thấy chỗ nào gọi `silenceLinks` hay `nukeLinks`; có thể chúng đã không còn được dùng.
+
+## Bên trong: vì sao cách này chạy
+
+**Không `href` thì không phải link.** Với trình duyệt, một `<a>` không có `href` là "placeholder link": không hiện địa chỉ khi rê chuột, không có trong menu chuột phải như một link, không mở được tab mới. Nhưng sự kiện `click` vẫn bắn bình thường, nên JavaScript của trang vẫn xử lý được cú click trái.
+
+**Thứ tự sự kiện chuột.** Một cú click đi qua `mouseover` (khi chuột vào), rồi `mousedown`, `mouseup`, `click` (hoặc `auxclick` với chuột giữa, `contextmenu` với chuột phải). Khung địa chỉ hiện khi chuột ở trên một phần tử có `href`; cất `href` ở `mouseover` là trước khi khung kịp hiện. Hành động "mở tab mới" và menu chuột phải đọc `href` ở bước sau `mousedown`; trả `href` ở `mousedown` là kịp cho các bước đó. Click trái thường không trả, nên khung địa chỉ không chợt hiện ra lúc bấm.
+
+**Gắn một lần cho cả vùng.** Ba trình nghe gắn vào phần tử gốc, dùng sự kiện nổi bọt, nên link thêm vào sau (người mới online) cũng được xử lý mà không cần gắn lại.
+
+**Chrome và phần còn lại.** Trên Chrome, link thật được giữ `href` khi chuột không ở trên, nên các tính năng dựa trên link (kéo link ra tab, tiện ích trình duyệt đọc link) vẫn chạy. Các trình duyệt khác thì chỉ gỡ hẳn `href` rỗng (với `silenceLinks`) hoặc mọi `href` (với `nukeLinks`). Mã không giải thích vì sao chỉ Chrome có phần rê chuột; tôi đoán là do khác biệt về thời điểm khung địa chỉ cập nhật giữa các trình duyệt lúc đó.
+
+Một điểm phụ: trên Chrome, `silenceLinks` không gỡ `href="#"`, vì phần rê chuột chỉ cất địa chỉ thật. Một link `href="#"` vẫn hiện khung (địa chỉ trang hiện tại thêm `#`). `Dock` gọi thẳng `removeEmptyHrefs`, nên thanh chat không gặp chuyện này.
+
+## Viết lại
+
+::: spoiler `src/lib/quietLinks.ts`: gỡ href rỗng, cất href khi rê chuột
+
+```ts /**
+ * Viết lại ý tưởng của `ChatQuietLinks` (facebook.com, thanh chat dưới đáy trang): khi rê chuột lên
+ * một thẻ `<a href>`, trình duyệt hiện địa chỉ ở góc dưới màn hình. Trong thanh chat, khung đó che
+ * đúng chỗ người dùng đang nhìn.
+ * - `removeEmptyHrefs`: gỡ `href` rỗng hoặc `"#"` (link chỉ để bắt click bằng JS), thêm `tabindex=0`
+ *   để vẫn Tab tới được;
+ * - `silenceLinks` (bản gốc chỉ làm kiểu này trên Chrome): link có địa chỉ thật thì cất `href` đi khi
+ *   chuột vào, trả lại khi chuột ra. Khi nhấn chuột kèm Ctrl/Cmd/Shift/Alt, nhấn chuột giữa hay chuột
+ *   phải (người dùng muốn hành vi của trình duyệt: mở tab mới, menu chuột phải), `href` được trả lại
+ *   ngay. Click trái thường thì không: JS của trang tự xử lý;
+ * - mỗi vùng gốc chỉ được gắn một lần.
+ * Khác bản gốc: không dò trình duyệt; dùng WeakMap/WeakSet thay vì DataStore và id DOM; trả hàm gỡ;
+ * thêm `role="button"` cho link đã gỡ href (bản gốc chỉ thêm tabindex).
+ */
+
+/** Phần của Element mà file này dùng; Element thật thoả kiểu này. */
+export interface LinkLike {
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): void;
+  removeAttribute(name: string): void;
+  hasAttribute(name: string): boolean;
+}
+
+export interface RootLike {
+  querySelectorAll(sel: string): ArrayLike<LinkLike>;
+  addEventListener(type: string, fn: (e: QuietEvent) => void): void;
+  removeEventListener(type: string, fn: (e: QuietEvent) => void): void;
+}
+
+export interface QuietEvent {
+  /** thẻ <a> gần nhất chứa đích sự kiện, hoặc null */
+  link: LinkLike | null;
+  /** có phím bổ trợ, chuột giữa hoặc chuột phải: `isDefaultRequested` của bản gốc */
+  wantsDefault: boolean;
+}
+
+export function wantsBrowserDefault(e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean; button: number }): boolean {
+  return e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1 || e.button === 2;
+}
+
+export const isRealHref = (href: string | null): href is string => !!href && href !== '#';
+
+/** Gỡ href khỏi các link khớp điều kiện. Trả số link đã sửa. */
+export function removeHrefs(root: RootLike, keep: (href: string | null) => boolean = () => false): number {
+  let n = 0;
+  for (const a of Array.from(root.querySelectorAll('a'))) {
+    const href = a.getAttribute('href');
+    if (href == null || keep(href)) continue;
+    a.removeAttribute('href');
+    if (!a.hasAttribute('tabindex')) a.setAttribute('tabindex', '0');
+    if (!a.hasAttribute('role')) a.setAttribute('role', 'button');
+    n++;
+  }
+  return n;
+}
+
+export const removeEmptyHrefs = (root: RootLike) => removeHrefs(root, isRealHref);
+export const removeAllHrefs = (root: RootLike) => removeHrefs(root);
+
+const attached = new WeakSet<RootLike>();
+const stash = new WeakMap<LinkLike, string>();
+
+/** Đọc href đã cất (để test và demo). */
+export const stashedHref = (a: LinkLike) => stash.get(a) ?? null;
+
+export function silenceLinks(root: RootLike): () => void {
+  if (attached.has(root)) return () => {};
+  attached.add(root);
+  const over = (e: QuietEvent) => {
+    const a = e.link;
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (isRealHref(href)) {
+      stash.set(a, href);
+      a.removeAttribute('href');
+    }
+  };
+  const restore = (a: LinkLike | null) => {
+    if (!a) return;
+    const href = stash.get(a);
+    if (href != null) {
+      stash.delete(a);
+      a.setAttribute('href', href);
+    }
+  };
+  const out = (e: QuietEvent) => restore(e.link);
+  const down = (e: QuietEvent) => {
+    if (e.wantsDefault) restore(e.link);
+  };
+  root.addEventListener('mouseover', over);
+  root.addEventListener('mouseout', out);
+  root.addEventListener('mousedown', down);
+  return () => {
+    root.removeEventListener('mouseover', over);
+    root.removeEventListener('mouseout', out);
+    root.removeEventListener('mousedown', down);
+    attached.delete(root);
+  };
+}
+
+const roots = new WeakMap<HTMLElement, RootLike>();
+
+/** Bọc một phần tử DOM thật thành RootLike (sự kiện được đổi sang QuietEvent). Cùng phần tử, cùng đối tượng. */
+export function domRoot(el: HTMLElement): RootLike {
+  const cached = roots.get(el);
+  if (cached) return cached;
+  const wrapped = new Map<(e: QuietEvent) => void, (e: Event) => void>();
+  const root: RootLike = {
+    querySelectorAll: (sel) => el.querySelectorAll(sel),
+    addEventListener: (type, fn) => {
+      const h = (e: Event) =>
+        fn({
+          link: (e.target as Element | null)?.closest?.('a') ?? null,
+          wantsDefault: e instanceof MouseEvent && wantsBrowserDefault(e),
+        });
+      wrapped.set(fn, h);
+      el.addEventListener(type, h);
+    },
+    removeEventListener: (type, fn) => {
+      const h = wrapped.get(fn);
+      if (h) el.removeEventListener(type, h);
+    },
+  };
+  roots.set(el, root);
+  return root;
+}
+```
+
+:::
+
+## Đi qua code
+
+- **`LinkLike`, `RootLike`, `QuietEvent`** là phần nhỏ nhất của DOM mà logic cần. Sự kiện được đổi thành `{ link, wantsDefault }`, nên test không cần trình duyệt.
+- **`wantsBrowserDefault`** viết lại `isDefaultRequested`: Ctrl, Meta, Shift, Alt, nút 1 (giữa) hoặc 2 (phải).
+- **`removeHrefs(root, keep)`** gỡ `href` khỏi link không thoả `keep`, thêm `tabindex="0"` và `role="button"` nếu chưa có. Bản gốc chỉ thêm `tabindex`.
+- **`silenceLinks`** làm phần rê chuột cho mọi trình duyệt (không dò trình duyệt), đánh dấu bằng `WeakSet`, cất `href` trong `WeakMap`, và trả hàm gỡ. Ở `mousedown`, `href` được trả và xoá khỏi kho luôn; bản gốc giữ trong kho tới `mouseout`, kết quả như nhau.
+- **`domRoot(el)`** bọc một phần tử thật, dùng `closest('a')` thay cho `Parent.byTag`, và giữ đúng một đối tượng cho mỗi phần tử để `silenceLinks` nhận ra vùng đã gắn.
+
+## Tại sao không làm cách khác?
+
+**Dùng `<button>` thay cho link.** Đúng ngữ nghĩa nhất cho những thứ không đi đâu cả ("Thu nhỏ", "Đóng"): không có khung địa chỉ, có sẵn bàn phím và vai trò cho trình đọc màn hình. Với code cũ có hàng trăm chỗ dùng `<a href="#">`, gỡ `href` ở một chỗ rẻ hơn sửa từng chỗ.
+
+**Bỏ hẳn `href` của link thật.** Mất Ctrl + click, chuột giữa, menu chuột phải, kéo link: những thứ người dùng mong đợi ở một link. Cách cất rồi trả giữ được cả hai.
+
+**Đặt `href` là `javascript:void(0)`.** Vẫn hiện khung, lần này là chữ `javascript:void(0)`, còn khó hiểu hơn.
+
+**Đổi vị trí thanh chat.** Khung địa chỉ luôn ở góc dưới (trái, hoặc chuyển sang phải khi chuột ở gần góc trái). Thanh chat cần ở đáy để không che nội dung.
+
+## Edge case và cạm bẫy
+
+- **Bàn phím.** Link được Tab tới không bắn `mouseover`, nên `href` không bị cất và Enter vẫn mở link. Link đã bị gỡ `href` thì Enter không còn kích hoạt nó; `tabindex="0"` chỉ giúp Tab tới, còn phần xử lý phím phải do JavaScript của trang lo. `role="button"` trong bản viết lại giúp trình đọc màn hình đọc đúng vai trò, nhưng cũng không thêm xử lý phím.
+- **`mouseout` khi đi giữa các con.** Chuột đi từ chữ sang ảnh đại diện bên trong cùng một link bắn `mouseout` rồi `mouseover`. `href` được trả rồi cất lại trong cùng một khoảnh khắc; tôi không thấy khung hiện ra trong demo, nhưng đây là hành vi phụ thuộc trình duyệt.
+- **Màn hình cảm ứng.** Chạm thường bắn chuỗi sự kiện chuột giả lập, gồm cả `mouseover`, nên `href` bị cất trước khi `click`. Chạm giữ (để mở menu "Mở trong tab mới") không phải là `mousedown` kèm phím; tôi đoán menu đó sẽ không có mục dành cho link.
+- **Kéo link.** Kéo một link ra thanh tab cần `href` lúc `dragstart`. Không có phím bổ trợ thì `href` đã bị cất, nên không kéo được.
+- **Code khác đọc `href`.** Một trình nghe click khác trên trang mà đọc `a.href` để điều hướng sẽ nhận chuỗi rỗng khi chuột đang ở trên link. Bản viết lại có `stashedHref(a)` để đọc địa chỉ đã cất.
+- **Dò trình duyệt.** Bản gốc dựa vào User-Agent để chọn nhánh. Ngày nay mọi trình duyệt đều có khung địa chỉ, và bản viết lại không phân biệt.
+
+## Dùng trong dự án
+
+```ts
+import { domRoot, removeEmptyHrefs, silenceLinks } from './quietLinks';
+
+const dock = document.querySelector<HTMLElement>('#chat-dock')!;
+const root = domRoot(dock);
+removeEmptyHrefs(root); // href="#" chỉ để bắt click: gỡ luôn
+const off = silenceLinks(root); // link thật: cất href khi rê chuột
+
+// khi gỡ thanh chat
+off();
+```
+
+Hợp với những vùng nhỏ, dày link, nằm sát đáy màn hình: thanh chat, thanh công cụ dưới, danh sách bạn bè ở góc. Với trang thường, khung địa chỉ là thông tin có ích (người dùng thấy mình sắp đi đâu), không nên giấu.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { removeEmptyHrefs, silenceLinks, stashedHref, wantsBrowserDefault, type LinkLike, type QuietEvent, type RootLike } from './quietLinks';
+
+function link(href: string | null): LinkLike {
+  const attrs = new Map<string, string>();
+  if (href != null) attrs.set('href', href);
+  return {
+    getAttribute: (n) => attrs.get(n) ?? null,
+    setAttribute: (n, v) => void attrs.set(n, v),
+    removeAttribute: (n) => void attrs.delete(n),
+    hasAttribute: (n) => attrs.has(n),
+  };
+}
+
+function root(links: LinkLike[]) {
+  const on = new Map<string, (e: QuietEvent) => void>();
+  const r: RootLike = {
+    querySelectorAll: () => links,
+    addEventListener: (t, fn) => void on.set(t, fn),
+    removeEventListener: (t) => void on.delete(t),
+  };
+  return { r, fire: (t: string, e: QuietEvent) => on.get(t)?.(e) };
+}
+
+describe('quietLinks', () => {
+  it('gỡ href rỗng và #, giữ link thật', () => {
+    const [a, b, c] = [link('#'), link(''), link('/t/lan')];
+    expect(removeEmptyHrefs(root([a, b, c]).r)).toBe(2);
+    expect(a.getAttribute('href')).toBeNull();
+    expect(a.getAttribute('tabindex')).toBe('0');
+    expect(c.getAttribute('href')).toBe('/t/lan');
+  });
+
+  it('cất khi chuột vào, trả khi chuột ra', () => {
+    const a = link('/t/lan');
+    const { r, fire } = root([a]);
+    silenceLinks(r);
+    fire('mouseover', { link: a, wantsDefault: false });
+    expect(a.getAttribute('href')).toBeNull();
+    expect(stashedHref(a)).toBe('/t/lan');
+    fire('mouseout', { link: a, wantsDefault: false });
+    expect(a.getAttribute('href')).toBe('/t/lan');
+  });
+
+  it('chỉ trả lúc mousedown khi người dùng muốn hành vi của trình duyệt', () => {
+    const a = link('/t/minh');
+    const { r, fire } = root([a]);
+    silenceLinks(r);
+    fire('mouseover', { link: a, wantsDefault: false });
+    fire('mousedown', { link: a, wantsDefault: false });
+    expect(a.getAttribute('href')).toBeNull();
+    fire('mousedown', { link: a, wantsDefault: true });
+    expect(a.getAttribute('href')).toBe('/t/minh');
+  });
+
+  it('phím bổ trợ, chuột giữa, chuột phải', () => {
+    const base = { ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, button: 0 };
+    expect(wantsBrowserDefault(base)).toBe(false);
+    expect(wantsBrowserDefault({ ...base, metaKey: true })).toBe(true);
+    expect(wantsBrowserDefault({ ...base, button: 1 })).toBe(true);
+    expect(wantsBrowserDefault({ ...base, button: 2 })).toBe(true);
+  });
+
+  it('một vùng chỉ gắn một lần', () => {
+    let added = 0;
+    const r: RootLike = { querySelectorAll: () => [], addEventListener: () => void added++, removeEventListener: () => {} };
+    const off = silenceLinks(r);
+    silenceLinks(r);
+    expect(added).toBe(3);
+    off();
+    silenceLinks(r);
+    expect(added).toBe(6);
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **HTML Living Standard.** Định nghĩa `<a>` không có `href` là placeholder link, và yêu cầu không đặt `target`, `download`, `ping`, `rel` khi thiếu `href`.
+- **`<button type="button">`** là lựa chọn đúng cho hành động không điều hướng. Các hướng dẫn trợ năng như WAI-ARIA Authoring Practices khuyên dùng button thay cho link giả.
+- **`auxclick`.** Sự kiện cho click bằng nút phụ của chuột; các trình duyệt hiện nay bắn `auxclick` thay vì `click` cho chuột giữa.
+- **Status bubble.** Không có API nào để trang tắt hay dời khung địa chỉ; đây là vùng giao diện của trình duyệt.
+- Trong series: [#97 chính sách mở tab chat](/blogs/facebook-chat-tab-policy), [#8 focus trap và Esc theo lớp](/blogs/facebook-focus-trap), [#77 chống lộ Referer và linkshim](/blogs/facebook-referrer-linkshim-url-scrub).
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (206 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+*Phần 20*
+
+- [#128 Ảnh thu nhỏ từ video: chọn khung có JPEG dài nhất](/blogs/facebook-video-thumbnails)
+- [#129 Tự phát hiện video kẹt, không tin sự kiện waiting](/blogs/facebook-buffering-detector)
+- [#130 Một suất tải cho cả trang: hàng đợi ưu tiên cho video](/blogs/facebook-download-priority-queue)
+- [#131 Đồng hồ dùng chung: đếm thời gian xem một lần](/blogs/facebook-shared-stopwatch)
+- [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
+- [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
+
+*Phần 21*
+
+- [#134 Phím tắt theo lớp, và bộ lọc "đang gõ thì thôi"](/blogs/facebook-keyboard-shortcut-layers)
+- [#135 Regex hashtag cho mọi hệ chữ](/blogs/facebook-hashtag-unicode-regex)
+- [#136 Sự kiện giữa các tab qua localStorage](/blogs/facebook-cross-tab-events)
+- [#137 Ghép danh sách và thời lượng để dịch được](/blogs/facebook-list-duration-format)
+- [#138 Sao chép có đường lùi, Ctrl+K kiểu Emacs](/blogs/facebook-clipboard-kill-ring)
+- [#139 Bốn cái pool: object, khung hình, canvas, kích thước ảnh](/blogs/facebook-object-canvas-pools)
+
+*Phần 22*
+
+- [#140 Phát hiện chế độ tương phản cao bằng viền hai màu](/blogs/facebook-high-contrast-detect)
+- [#141 Theo dõi kích thước bằng iframe vô hình](/blogs/facebook-element-resize-iframe)
+- [#142 Textarea tự giãn bằng ô gương](/blogs/facebook-textarea-autosize-mirror)
+- [#143 Khung vùng chọn và thanh công cụ nổi](/blogs/facebook-selection-rect-toolbar)
+- [#144 Thanh tiến trình giả và dung lượng tệp](/blogs/facebook-fake-progress-file-size)
+- [#145 Backspace, xoá từ và Ctrl+T theo grapheme](/blogs/facebook-editor-word-commands)
+
+*Phần 23*
+
+- [#146 Popover ở cuối trang, Tab đi như nằm cạnh nút mở](/blogs/facebook-popover-inline-tab-order)
+- [#147 Web Push: đồng bộ mỗi lần tải trang, bấm thông báo về đúng tab](/blogs/facebook-web-push-registration)
+- [#148 Xin license DRM qua EME](/blogs/facebook-eme-drm-license)
+- [#149 Dán HTML vào editor: parse trơ, đổi thẻ thành khối](/blogs/facebook-draft-paste-html)
+- [#150 Một trình phát, nhiều chỗ hiển thị](/blogs/facebook-portable-video-places)
+- [#151 Cache tải trước video dùng một lần](/blogs/facebook-video-prefetch-cache)
+
+*Phần 24*
+
+- [#152 IntersectionObserver dự phòng, tự đo hình giao](/blogs/facebook-intersection-observer-fallback)
+- [#153 Đường dẫn hướng cho video 360 độ](/blogs/facebook-360-video-guide-path)
+- [#154 Nhiều luồng yêu cầu trên một kết nối MQTT](/blogs/facebook-request-streams-mqtt)
+- [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
+- [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
+- [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
+
+*Phần 26*
+
+- [#164 Âm báo chỉ kêu một lần dù mở nhiều tab](/blogs/facebook-sound-tab-dedupe)
+- [#165 Timer theo trang, huỷ hết khi chuyển trang mềm](/blogs/facebook-soft-nav-page-timers)
+- [#166 Đo thao tác theo kịch bản và trigger](/blogs/facebook-perf-scenario-triggers)
+- [#167 Tự đo tỉ lệ mất log](/blogs/facebook-funnel-loss-audit)
+- [#168 Tải bảng theo từng ô, gom thành hình chữ nhật](/blogs/facebook-field-granular-loader)
+- [#169 Hàng đợi tải ảnh có thu nhỏ và thử lại](/blogs/facebook-photo-upload-queue)
+
+*Phần 27*
+
+- [#170 Một bộ lắng nghe cho cả trang, hành vi viết trong HTML](/blogs/facebook-primer-event-delegation)
+- [#171 Đo độ trễ một cú click tới khung hình kế tiếp](/blogs/facebook-event-latency-profiler)
+- [#172 Dựng URL từ mẫu có khai báo kiểu](/blogs/facebook-typed-route-builder)
+- [#173 Gắn token chống CSRF đúng miền](/blogs/facebook-csrf-token-attach)
+- [#174 Gom ngữ cảnh log theo cây DOM](/blogs/facebook-dom-log-context)
+- [#175 Định dạng ngày theo khoảng thời gian](/blogs/facebook-period-date-format)
+
+*Phần 28*
+
+- [#176 Sổ ghi thanh cố định và cuộn tới phần tử](/blogs/facebook-viewport-bounds-scroll)
+- [#177 Ghép Resource Timing với request của ứng dụng](/blogs/facebook-resource-timing-match)
+- [#178 Cài đặt hai bản: hiển thị và đã xác nhận](/blogs/facebook-confirmed-shadow-settings)
+- [#179 TimeSlice, ngữ cảnh cho callback bất đồng bộ](/blogs/facebook-timeslice-async-context)
+- [#180 Cắt danh sách cho thanh bên vừa màn hình](/blogs/facebook-fit-lists-to-height)
+- [#181 Số liệu một phiên tìm kiếm](/blogs/facebook-search-session-metrics)
+
+*Phần 29*
+
+- [#182 Đọc marker JPEG và đoán ảnh 360](/blogs/facebook-jpeg-markers-photosphere)
+- [#183 Store có lịch sử, quay lui và phát lại](/blogs/facebook-store-revert-replay)
+- [#184 Ghi chú đo lường có kiểu và đối tượng rỗng](/blogs/facebook-typed-annotations-null-object)
+- [#185 Trạng thái giao diện ghi vào URL và đọc ngược](/blogs/facebook-view-state-url-roundtrip)
+- [#186 Khoảng năm, tháng, ngày giữa hai ngày](/blogs/facebook-calendar-period-diff)
+- [#187 Chấm xanh online tự tắt đúng lúc](/blogs/facebook-presence-expiry-timers)
+
+*Phần 30*
+
+- [#188 Chuỗi hoạt ảnh không bị trôi](/blogs/facebook-animation-chain-lateness)
+- [#189 Đại số của hàm easing](/blogs/facebook-easing-function-algebra)
+- [#190 Đổi :) thành emoji đúng lúc](/blogs/facebook-emoticon-boundary-replace)
+- [#191 Thanh tua video kéo được](/blogs/facebook-video-scrubber-drag)
+- [#192 Khoảng ngày có preset và so sánh](/blogs/facebook-date-range-presets-compare)
+- [#193 Chạy hàm khi đủ nhiều sự kiện](/blogs/facebook-callback-dependency-arbiter)
+
+*Phần 31*
+
+- [#194 Gói đường dẫn nút theo dõi vào một chuỗi](/blogs/facebook-tracking-node-path-encoding)
+- [#195 Máy trạng thái đo độ trễ realtime](/blogs/facebook-realtime-beacon-state-machine)
+- [#196 Vùng chọn ngược trong Draft.js](/blogs/facebook-draft-directional-selection)
+- [#197 Giải mã ảnh mã hoá trong trình duyệt](/blogs/facebook-encrypted-image-decrypt)
+- [#198 Hàng đợi nhấp nháy tiêu đề tab](/blogs/facebook-title-blink-queue)
+- [#199 Cây lá của khối chữ Draft.js](/blogs/facebook-draft-block-tree-leaves)
+
+*Phần 32*
+
+- [#200 Gõ bằng bộ gõ trong Draft.js](/blogs/facebook-draft-ime-composition)
+- [#201 Vùng chọn thành hai con số](/blogs/facebook-selection-text-offsets)
+- [#202 Kho theo khoá và bộ tải gom id](/blogs/facebook-keyed-callback-manager)
+- [#203 Gửi tín hiệu bằng ảnh và iframe trống](/blogs/facebook-async-signal-nonblocking-iframe)
+- **#204 Giấu địa chỉ link trong thanh chat** (bài này)
+- [#205 Bộ lọc URI đổi tên miền](/blogs/facebook-uri-filter-hostname-rewrite)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+
+
+
+

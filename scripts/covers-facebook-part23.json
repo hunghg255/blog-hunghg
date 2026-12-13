@@ -1,0 +1,302 @@
+[
+  {
+    "file": "fb-draft-ime-composition.png",
+    "eyebrow": "FACEBOOK #200",
+    "title": "Let the IME edit the DOM, then sync",
+    "accent": "#1877f2",
+    "fileName": "imeComposition.ts",
+    "codeLines": [
+      [
+        [
+          "onCompositionEnd",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// wait 20 ms, then resolve",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "applyMutations",
+          "#7dd3fc"
+        ],
+        [
+          "(blocks, log)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "leaf",
+    "results": [
+      [
+        "offset key -> leaf",
+        "#34d399"
+      ],
+      [
+        "style kept",
+        "#34d399"
+      ],
+      [
+        "re-render once",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-selection-text-offsets.png",
+    "eyebrow": "FACEBOOK #201",
+    "title": "Turn a DOM selection into two numbers",
+    "accent": "#1877f2",
+    "fileName": "selectionOffsets.ts",
+    "codeLines": [
+      [
+        [
+          "getOffsets",
+          "#7dd3fc"
+        ],
+        [
+          "(root, sel)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// text nodes only, br = 0",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "setOffsets",
+          "#7dd3fc"
+        ],
+        [
+          "(root, { start, end })",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "selection",
+    "results": [
+      [
+        "survives re-render",
+        "#34d399"
+      ],
+      [
+        "backward kept",
+        "#34d399"
+      ],
+      [
+        "stays inside root",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-keyed-callback-manager.png",
+    "eyebrow": "FACEBOOK #202",
+    "title": "Run when all keys are ready, batch the rest",
+    "accent": "#1877f2",
+    "fileName": "keyedCallbacks.ts",
+    "codeLines": [
+      [
+        [
+          "executeOrEnqueue",
+          "#7dd3fc"
+        ],
+        [
+          "(['4','7'], fn)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// 0 = ran now, else an id",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "loader.get",
+          "#7dd3fc"
+        ],
+        [
+          "(ids, fn)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "store",
+    "results": [
+      [
+        "one request",
+        "#34d399"
+      ],
+      [
+        "null is a value",
+        "#34d399"
+      ],
+      [
+        "errors reported",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-async-signal-nonblocking-iframe.png",
+    "eyebrow": "FACEBOOK #203",
+    "title": "Send a signal with an image, after load",
+    "accent": "#1877f2",
+    "fileName": "asyncSignal.ts",
+    "codeLines": [
+      [
+        [
+          "sendSignal",
+          "#7dd3fc"
+        ],
+        [
+          "(env, '/ajax/bz', data)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// asyncSignal = 1..10000",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "frame.contentWindow",
+          "#7dd3fc"
+        ],
+        [
+          ".Image",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "signal",
+    "results": [
+      [
+        "own hosts only",
+        "#34d399"
+      ],
+      [
+        "reports once",
+        "#34d399"
+      ],
+      [
+        "no load delay",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-quiet-links-status-bar.png",
+    "eyebrow": "FACEBOOK #204",
+    "title": "Hide the link URL bubble in the chat bar",
+    "accent": "#1877f2",
+    "fileName": "quietLinks.ts",
+    "codeLines": [
+      [
+        [
+          "silenceLinks",
+          "#7dd3fc"
+        ],
+        [
+          "(dock)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// stash href on mouseover",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "wantsBrowserDefault",
+          "#7dd3fc"
+        ],
+        [
+          "(e)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "links",
+    "results": [
+      [
+        "no URL bubble",
+        "#34d399"
+      ],
+      [
+        "ctrl+click works",
+        "#34d399"
+      ],
+      [
+        "href='#' removed",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-uri-filter-hostname-rewrite.png",
+    "eyebrow": "FACEBOOK #205",
+    "title": "One bundle, many domains: filter on toString",
+    "accent": "#1877f2",
+    "fileName": "uriFilters.ts",
+    "codeLines": [
+      [
+        [
+          "installHostnameRewriter",
+          "#7dd3fc"
+        ],
+        [
+          "(reg, cfg)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// chat -> https -> domain",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "reg.toString",
+          "#7dd3fc"
+        ],
+        [
+          "('http://www.example.com')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "uri",
+    "results": [
+      [
+        "onion domain",
+        "#34d399"
+      ],
+      [
+        "https forced",
+        "#34d399"
+      ],
+      [
+        "order matters",
+        "#ff8a3d"
+      ]
+    ]
+  }
+]
