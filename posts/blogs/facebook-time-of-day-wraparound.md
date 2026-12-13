@@ -1,0 +1,642 @@
+---
+title: 'Học từ Facebook #215: Giờ trong ngày không có ngày, cộng qua nửa đêm và khoảng giờ "qua đêm"'
+description: 'Giờ mở cửa 22:00–02:00, ô chọn giờ, lịch theo giờ: thứ cần là "giờ trong ngày", không ngày, không múi giờ. TimeOfDay của Facebook giữ giờ, phút, giây; so sánh bằng số giây kể từ 0 giờ; cộng trừ bằng cách đặt lên 1/1/2016 theo UTC để Date tự tràn. Bài này đọc nó, chỉ ra fromSecondOfDay không đưa về trong ngày, rồi viết lại bằng modulo kèm cách kiểm tra khoảng giờ vắt qua nửa đêm.'
+date: '2026-12-15T11:30'
+series: facebook
+seriesOrder: 215
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-time-of-day-wraparound.png
+tags: ['facebook', 'datetime', 'time', 'value-object', 'javascript']
+---
+
+"Cửa hàng mở 22:00 tới 02:00." Câu này không có ngày, không có múi giờ, và giờ kết thúc nhỏ hơn giờ bắt đầu. Lưu bằng `Date` thì phải bịa ra một ngày; so `start <= t && t < end` thì sai với mọi giờ sau nửa đêm. Thứ cần là một kiểu "giờ trong ngày" riêng.
+
+Trong [facebook-codebase](https://github.com/hunghg255/codebase/tree/main/facebook-codebase), kiểu đó là `TimeOfDay`. Bảy module dùng nó: các ô nhập giờ (`AbstractTimeInput`, `XUITimeInput`, `AbstractDateTimePicker`), `GeoDateTimeInput`, `GeoTimeUtils`, `getTimezoneAbbreviation` và ô chọn giờ trong trình sửa giờ mở cửa của Page (`PagesTimeRangeEditorTimePicker`).
+
+> [!TIP]
+> **Tóm tắt**
+> - Giờ, phút, giây; so sánh và `valueOf` bằng số giây kể từ 0 giờ, nên `<`, `>` dùng được trực tiếp.
+> - Cộng trừ: đặt lên 1/1/2016 UTC, gọi `setUTCHours`... rồi lấy lại giờ; `Date` lo việc tràn qua nửa đêm, UTC nên không dính giờ mùa hè.
+> - `fromSecondOfDay(90000)` của bản gốc ra `25:00:00`, không đưa về trong ngày.
+> - Trình sửa giờ của Page coi `from >= to` là khoảng "qua đêm" và hiện chú thích.
+> - Viết lại: cộng bằng modulo, `secondsUntil` theo chiều kim đồng hồ, `inTimeRange` cho khoảng vắt qua nửa đêm.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/time-of-day" title="Demo time of day" loading="lazy" style="height: 720px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/time-of-day" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/timeOfDay.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/timeOfDay.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+Demo mở ở 23:30 cộng 60 phút: cả hai cách cộng (modulo và qua `Date` như bản gốc) đều ra 00:30. Hàng thứ hai là khoảng 22:00–02:00: kéo giờ gốc qua 01:00, kiểm tra kiểu vòng tròn báo `true`, so thẳng `đầu ≤ t < cuối` báo `false`. Hàng thứ ba đưa 90000 giây vào hai bản `fromSecondOfDay`: bản gốc ra `25:00:00`, bản viết lại ra `01:00:00`. Hàng cuối là giờ hiện tại ở bốn múi giờ.
+
+## Facebook làm thế nào?
+
+```js
+// TimeOfDay (rút gọn)
+class TimeOfDay {
+  constructor(hour = 0, minute = 0, second = 0) { this.hour = hour; this.minute = minute; this.second = second; }
+  toSecondOfDay() { return 3600 * this.hour + 60 * this.minute + this.second; }
+  compare(o) { return this.toSecondOfDay() - o.toSecondOfDay(); }
+  valueOf() { return this.toSecondOfDay(); }
+
+  add(d) {
+    const date = this.toUTCDateOnArbitraryDay();      // 1/1/2016, múi UTC
+    d.hour   && date.setUTCHours(date.getUTCHours() + d.hour);
+    d.minute && date.setUTCMinutes(date.getUTCMinutes() + d.minute);
+    d.second && date.setUTCSeconds(date.getUTCSeconds() + d.second);
+    return TimeOfDay.fromUTCDate(date);               // chỉ lấy giờ, phút, giây
+  }
+  subtract(d) { const n = {}; for (const k in d) n[k] = -d[k]; return this.add(n); }
+
+  ceil(unit) {
+    const f = this.floor(unit);
+    return this.equals(f) ? f : f.add({ [unit]: 1 });
+  }
+
+  static fromSecondOfDay(s) {
+    const sec = s % 60; s = (s - sec) / 60;
+    const min = s % 60; s = (s - min) / 60;
+    return TimeOfDay.create(s, min, sec);             // giờ có thể ≥ 24
+  }
+  static fromInstant(t, tz) {                          // t tính bằng giây
+    return TimeOfDay.fromUTCDate(new Date(1000 * (t + Instant.getOffset(t, tz))));
+  }
+  fromJSON(s) { return TimeOfDay.fromISOString(s); }  // trên prototype
+}
+```
+
+Trình sửa giờ mở cửa của Page lưu mỗi khoảng là hai số giây (`fromSecInDay`, `toSecInDay`), chỉ đổi sang `TimeOfDay` lúc hiển thị:
+
+```js
+// PagesTimeRangeEntryEditorView (rút gọn)
+const isOvernight = timeRange.fromSecInDay >= timeRange.toSecInDay;
+<TimePicker value={timeRange.fromSecInDay} isOvernight={isOvernight} />
+<TimePicker value={timeRange.toSecInDay}   isOvernight={isOvernight} />
+
+// PagesTimeRangeEditorTimePicker (rút gọn)
+<AbstractTimeInput value={TimeOfDay.fromSecondOfDay(props.value)}
+  aria-label={isOvernight ? 'Khoảng thời gian này bắt đầu và kết thúc vào những ngày khác nhau' : null} />
+// icon mặt trời nếu 6 giờ ≤ value < 18 giờ, không thì mặt trăng
+```
+
+## Bên trong: giờ trong ngày là một vòng tròn
+
+**Giá trị là một số giây.** Ba trường giờ, phút, giây chỉ để đọc cho dễ; mọi phép so sánh đi qua `toSecondOfDay()`. Đặt `valueOf` trả về số đó nên `a < b` trên hai `TimeOfDay` so đúng mà không cần gọi hàm. Đây là kiểu "value object": bất biến, mọi phép biến đổi trả về đối tượng mới.
+
+**Cộng trừ là phép tính modulo 86400.** Giờ trong ngày sống trên một vòng tròn 86400 giây: 23:30 + 1 giờ là 00:30, 00:10 − 20 phút là 23:50. Bản gốc không viết phép modulo mà mượn `Date`: đặt giờ lên một ngày cố định, cộng bằng `setUTCHours`, `Date` tự nhảy sang ngày 2/1 hoặc lùi về 31/12, rồi chỉ đọc lại giờ, phút, giây. Dùng UTC nên không có ngày nào dài 23 hay 25 tiếng. Kết quả giống hệt modulo; cái giá là mỗi phép cộng tạo một `Date`.
+
+**Khoảng giờ vắt qua nửa đêm.** Trên vòng tròn, "t nằm trong [đầu, cuối)" nghĩa là đi từ đầu theo chiều kim đồng hồ, tới t trước khi tới cuối. Viết thành số: `(t − đầu) mod 86400 < (cuối − đầu) mod 86400`. Một công thức, đúng cả với 09:00–17:00 lẫn 22:00–02:00. Trình sửa giờ của Page chỉ nhận ra trường hợp qua đêm (`from >= to`) để báo cho người dùng; tôi không thấy trong dump chỗ nào kiểm tra một giờ có nằm trong khoảng hay không, có lẽ việc đó làm ở máy chủ.
+
+## Viết lại
+
+::: spoiler `src/lib/timeOfDay.ts`: giờ trong ngày bất biến, cộng bằng modulo, khoảng giờ vòng tròn
+
+```ts /**
+ * Viết lại ý tưởng của `TimeOfDay` (facebook.com, ô chọn giờ, lịch Pages): một giờ trong ngày
+ * (giờ, phút, giây) không gắn với ngày hay múi giờ.
+ * - so sánh bằng số giây kể từ 0 giờ; min, max, equals...;
+ * - cộng, trừ bằng cách đặt giờ đó lên một ngày bất kỳ theo UTC (bản gốc dùng 1/1/2016) rồi để `Date`
+ *   tự tràn: 23:30 + 1 giờ = 00:30, 00:10 − 20 phút = 23:50; dùng UTC nên không dính giờ mùa hè;
+ * - set kiểm tra phạm vi; floor/ceil theo giờ, phút; chuỗi ISO `HH:mm:ss`;
+ * - đổi từ một thời điểm sang giờ trong ngày theo múi giờ: cộng độ lệch của múi giờ tại thời điểm đó.
+ * Khác bản gốc: cộng trừ bằng phép modulo trên số giây (cùng kết quả, không tạo `Date`);
+ * `fromSecondOfDay` luôn đưa về [0, 86400) (bản gốc không, 90000 giây thành 25:00:00);
+ * `fromJSON` là hàm tĩnh (bản gốc gắn vào prototype nên `TimeOfDay.fromJSON` không tồn tại).
+ */
+
+export const SECONDS_IN_DAY = 86_400;
+export type TimeUnit = 'hour' | 'minute' | 'second';
+
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+export class TimeOfDay {
+  readonly hour: number;
+  readonly minute: number;
+  readonly second: number;
+
+  constructor(hour = 0, minute = 0, second = 0) {
+    this.hour = hour;
+    this.minute = minute;
+    this.second = second;
+  }
+
+  static of(hour = 0, minute = 0, second = 0): TimeOfDay {
+    return new TimeOfDay(hour, minute, second);
+  }
+
+  toSecondOfDay(): number {
+    return 3600 * this.hour + 60 * this.minute + this.second;
+  }
+
+  static fromSecondOfDay(s: number): TimeOfDay {
+    const t = mod(Math.trunc(s), SECONDS_IN_DAY);
+    return new TimeOfDay(Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60);
+  }
+
+  /** Như bản gốc: không đưa về trong ngày. */
+  static fromSecondOfDayLikeOriginal(s: number): TimeOfDay {
+    let b = s;
+    const sec = b % 60;
+    b = (b - sec) / 60;
+    const min = b % 60;
+    b = (b - min) / 60;
+    return new TimeOfDay(b, min, sec);
+  }
+
+  compare(o: TimeOfDay): number {
+    return this.toSecondOfDay() - o.toSecondOfDay();
+  }
+  equals(o: TimeOfDay) { return this.compare(o) === 0; }
+  isBefore(o: TimeOfDay) { return this.compare(o) < 0; }
+  isAfter(o: TimeOfDay) { return this.compare(o) > 0; }
+  min(o: TimeOfDay) { return this.isBefore(o) ? this : o; }
+  max(o: TimeOfDay) { return this.isBefore(o) ? o : this; }
+  valueOf() { return this.toSecondOfDay(); }
+
+  set(f: Partial<Record<TimeUnit, number>>): TimeOfDay {
+    if (f.hour != null && !(f.hour >= 0 && f.hour <= 23)) throw new RangeError('giờ phải từ 0 tới 23');
+    if (f.minute != null && !(f.minute >= 0 && f.minute <= 59)) throw new RangeError('phút phải từ 0 tới 59');
+    if (f.second != null && !(f.second >= 0 && f.second <= 59)) throw new RangeError('giây phải từ 0 tới 59');
+    return new TimeOfDay(f.hour ?? this.hour, f.minute ?? this.minute, f.second ?? this.second);
+  }
+
+  add(f: Partial<Record<TimeUnit, number>>): TimeOfDay {
+    const d = 3600 * (f.hour ?? 0) + 60 * (f.minute ?? 0) + (f.second ?? 0);
+    return TimeOfDay.fromSecondOfDay(this.toSecondOfDay() + d);
+  }
+
+  subtract(f: Partial<Record<TimeUnit, number>>): TimeOfDay {
+    return this.add({ hour: -(f.hour ?? 0), minute: -(f.minute ?? 0), second: -(f.second ?? 0) });
+  }
+
+  /** Cách của bản gốc: đặt lên 1/1/2016 UTC, để Date tự tràn. Dùng để so trong test. */
+  addViaDate(f: Partial<Record<TimeUnit, number>>): TimeOfDay {
+    const d = new Date(Date.UTC(2016, 0, 1, this.hour, this.minute, this.second));
+    if (f.hour) d.setUTCHours(d.getUTCHours() + f.hour);
+    if (f.minute) d.setUTCMinutes(d.getUTCMinutes() + f.minute);
+    if (f.second) d.setUTCSeconds(d.getUTCSeconds() + f.second);
+    return new TimeOfDay(d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
+  }
+
+  floor(unit: TimeUnit): TimeOfDay {
+    if (unit === 'hour') return this.set({ minute: 0, second: 0 });
+    if (unit === 'minute') return this.set({ second: 0 });
+    return this;
+  }
+
+  /** ceil(23:10, 'hour') = 00:00 (tràn sang ngày sau, vì không có ngày để tràn vào). */
+  ceil(unit: TimeUnit): TimeOfDay {
+    const f = this.floor(unit);
+    return this.equals(f) ? f : f.add({ [unit]: 1 });
+  }
+
+  /** Số giây đi tới `o` theo chiều kim đồng hồ (qua nửa đêm nếu cần). */
+  secondsUntil(o: TimeOfDay): number {
+    return mod(o.toSecondOfDay() - this.toSecondOfDay(), SECONDS_IN_DAY);
+  }
+
+  toISOString(): string {
+    return `${pad2(this.hour)}:${pad2(this.minute)}:${pad2(this.second)}`;
+  }
+  toString() { return this.toISOString(); }
+  toJSON() { return this.toISOString(); }
+
+  static fromISOString(s: string): TimeOfDay {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s.trim());
+    if (!m) throw new RangeError(`không đọc được giờ: ${s}`);
+    return TimeOfDay.of(0).set({ hour: +m[1], minute: +m[2], second: m[3] ? +m[3] : 0 });
+  }
+  static fromJSON(s: string) { return TimeOfDay.fromISOString(s); }
+
+  /** Giờ trong ngày của một thời điểm (ms) tại múi giờ IANA. */
+  static fromInstant(epochMs: number, timeZone: string): TimeOfDay {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(epochMs));
+    const get = (t: string) => Number(parts.find((p) => p.type === t)!.value);
+    return new TimeOfDay(get('hour'), get('minute'), get('second'));
+  }
+}
+
+/** Khoảng giờ trong ngày, có thể vắt qua nửa đêm (22:00–02:00). Nửa mở [start, end). */
+export function inTimeRange(t: TimeOfDay, start: TimeOfDay, end: TimeOfDay): boolean {
+  if (start.equals(end)) return false;
+  return start.secondsUntil(t) < start.secondsUntil(end);
+}
+```
+
+:::
+
+## Đi qua code
+
+- **`fromSecondOfDay`** đưa mọi số giây (kể cả âm) về [0, 86400); **`fromSecondOfDayLikeOriginal`** giữ cách của bản gốc để demo và test so sánh.
+- **`add`, `subtract`** cộng số giây rồi gọi `fromSecondOfDay`; **`addViaDate`** là cách của bản gốc, chỉ để kiểm chứng hai cách cho cùng kết quả.
+- **`set`** ném `RangeError` khi ngoài phạm vi, như `invariant` của bản gốc.
+- **`ceil`** dùng lại `floor` rồi cộng một đơn vị; `ceil(23:10, 'hour')` ra 00:00.
+- **`secondsUntil`** là khoảng cách theo chiều kim đồng hồ; **`inTimeRange`** dựng trên nó.
+- **`fromInstant`** dùng `Intl.DateTimeFormat` với `hourCycle: 'h23'` thay cho bảng độ lệch múi giờ của bản gốc.
+- **`fromJSON`** là hàm tĩnh; bản gốc đặt nó trên prototype, nên muốn gọi phải có sẵn một `TimeOfDay`.
+
+## Tại sao không làm cách khác?
+
+**Dùng `Date` với một ngày giả.** Rất phổ biến (`new Date('1970-01-01T22:00')`). Nhưng ngày giả rò ra khắp nơi: so sánh `Date` so cả ngày, cộng giờ có thể sang ngày khác, và nếu tạo theo giờ địa phương thì một ngày đổi giờ mùa hè làm hỏng phép cộng. Bản gốc dùng `Date` ở bên trong nhưng không để nó lộ ra.
+
+**Lưu chuỗi `"22:00"`.** So sánh chuỗi đúng thứ tự khi đủ hai chữ số, nhưng cộng trừ phải phân tích lại mỗi lần. Chuỗi hợp cho lúc gửi đi (`toJSON`), không hợp để tính.
+
+**Lưu thẳng số giây.** Trang Page làm vậy, và đó là cách gọn nhất để lưu. `TimeOfDay` chỉ là lớp vỏ trên số đó để đọc, định dạng và tránh nhầm số giây với số khác.
+
+## Edge case và cạm bẫy
+
+- **`fromSecondOfDay` không đưa về trong ngày.** 90000 ra `25:00:00`; số âm cho ra phút âm. Trang Page chỉ đưa vào số trong [0, 86400) nên không gặp, nhưng ai dùng nó cho kết quả của một phép cộng sẽ gặp.
+- **`from == to` là gì?** Trang Page coi là qua đêm (vì `>=`), tức là cả 24 giờ hoặc rỗng tuỳ cách hiểu. Bản viết lại chọn rỗng (`inTimeRange` trả `false`); nếu cần "cả ngày" thì nên có một cờ riêng, đừng dồn vào hai giá trị bằng nhau.
+- **`fromJSON` trên prototype.** `JSON.parse` không gọi nó, và `TimeOfDay.fromJSON` là `undefined`; chỉ `new TimeOfDay().fromJSON(s)` mới chạy.
+- **Giây nhuận.** `Date` của JavaScript không có giây nhuận, nên 23:59:60 không biểu diễn được; với giờ mở cửa thì không sao.
+- **Giờ trong ngày ở ngày đổi giờ mùa hè.** 02:30 có thể không tồn tại (đồng hồ nhảy từ 02:00 sang 03:00) hoặc tồn tại hai lần. `TimeOfDay` không biết điều đó; chỉ khi ghép với một ngày và múi giờ (`toInstant`) mới phải chọn. Khoảng 22:00–02:00 tính theo giờ đồng hồ có thể dài 3 hoặc 5 tiếng thật.
+
+## Dùng trong dự án
+
+```ts
+import { inTimeRange, TimeOfDay } from './timeOfDay';
+
+const open = TimeOfDay.fromISOString('22:00');
+const close = TimeOfDay.fromISOString('02:00');
+const now = TimeOfDay.fromInstant(Date.now(), 'Asia/Ho_Chi_Minh');
+
+inTimeRange(now, open, close);            // đang mở?
+const overnight = !open.isBefore(close);  // như trang Page: hiện chú thích "qua đêm"
+const minutesLeft = Math.ceil(now.secondsUntil(close) / 60);
+
+// làm tròn lên mốc 15 phút cho ô chọn giờ
+const s = now.toSecondOfDay();
+TimeOfDay.fromSecondOfDay(Math.ceil(s / 900) * 900);
+```
+
+Hợp với giờ mở cửa, khung giờ giao hàng, lịch không làm phiền, báo thức. Khi cần "thứ Bảy 22:00 tới Chủ nhật 02:00", ghép với lịch theo ngày như [#214](/blogs/facebook-ads-daypart-schedule) và tách khoảng tại nửa đêm.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { inTimeRange, TimeOfDay } from './timeOfDay';
+
+const t = (s: string) => TimeOfDay.fromISOString(s);
+
+describe('TimeOfDay', () => {
+  it('cộng trừ vòng qua nửa đêm, khớp cách của bản gốc', () => {
+    expect(t('23:30').add({ hour: 1 }).toString()).toBe('00:30:00');
+    expect(t('00:10').subtract({ minute: 20 }).toString()).toBe('23:50:00');
+    for (const [h, m, d] of [[23, 30, 60], [0, 5, -90], [12, 0, 1500]]) {
+      const a = TimeOfDay.of(h, m);
+      expect(a.add({ minute: d }).equals(a.addViaDate({ minute: d }))).toBe(true);
+    }
+  });
+
+  it('fromSecondOfDay của bản gốc không đưa về trong ngày', () => {
+    expect(TimeOfDay.fromSecondOfDayLikeOriginal(90000).toString()).toBe('25:00:00');
+    expect(TimeOfDay.fromSecondOfDay(90000).toString()).toBe('01:00:00');
+    expect(TimeOfDay.fromSecondOfDay(-60).toString()).toBe('23:59:00');
+  });
+
+  it('ceil tràn sang 00:00', () => {
+    expect(t('23:10').ceil('hour').toString()).toBe('00:00:00');
+    expect(t('10:00').ceil('hour').toString()).toBe('10:00:00');
+  });
+
+  it('khoảng vắt qua nửa đêm', () => {
+    expect(inTimeRange(t('01:00'), t('22:00'), t('02:00'))).toBe(true);
+    expect(inTimeRange(t('02:00'), t('22:00'), t('02:00'))).toBe(false);
+    expect(inTimeRange(t('12:00'), t('22:00'), t('02:00'))).toBe(false);
+    expect(inTimeRange(t('12:00'), t('09:00'), t('17:00'))).toBe(true);
+    expect(inTimeRange(t('12:00'), t('09:00'), t('09:00'))).toBe(false);
+  });
+
+  it('set kiểm phạm vi, so sánh bằng valueOf', () => {
+    expect(() => t('10:00').set({ hour: 24 })).toThrow(RangeError);
+    expect(+t('01:00:05')).toBe(3605);
+    expect(t('09:00') < t('10:00')).toBe(true);
+  });
+
+  it('fromInstant theo múi giờ', () => {
+    const ms = Date.UTC(2026, 0, 1, 17, 0, 0);
+    expect(TimeOfDay.fromInstant(ms, 'Asia/Ho_Chi_Minh').toString()).toBe('00:00:00');
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **`Temporal.PlainTime`.** Chuẩn đang tới của JavaScript, gần như cùng ý: giờ trong ngày không ngày, không múi giờ; `add` cũng vòng qua nửa đêm; có `round` thay cho `floor`/`ceil`. Khi trình duyệt hỗ trợ đủ, nên dùng nó.
+- **`java.time.LocalTime`.** Nguồn cảm hứng rõ ràng cho tên hàm (`toSecondOfDay`, `fromSecondOfDay` ~ `ofSecondOfDay`); `ofSecondOfDay` của Java ném lỗi khi ngoài phạm vi thay vì ra 25 giờ.
+- **`<input type="time">`.** Trả về chuỗi `HH:mm` hoặc `HH:mm:ss`, đúng định dạng `fromISOString` đọc.
+- **date-fns, Day.js.** Không có kiểu giờ trong ngày riêng; người ta thường dùng `Date` với ngày giả, đúng cách bài này khuyên tránh.
+- Trong series: [#192 khoảng ngày nửa mở](/blogs/facebook-date-range-presets-compare), [#117 thời gian tương đối](/blogs/facebook-relative-timestamp), [#214 lịch theo giờ trong tuần](/blogs/facebook-ads-daypart-schedule).
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (218 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+*Phần 20*
+
+- [#128 Ảnh thu nhỏ từ video: chọn khung có JPEG dài nhất](/blogs/facebook-video-thumbnails)
+- [#129 Tự phát hiện video kẹt, không tin sự kiện waiting](/blogs/facebook-buffering-detector)
+- [#130 Một suất tải cho cả trang: hàng đợi ưu tiên cho video](/blogs/facebook-download-priority-queue)
+- [#131 Đồng hồ dùng chung: đếm thời gian xem một lần](/blogs/facebook-shared-stopwatch)
+- [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
+- [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
+
+*Phần 21*
+
+- [#134 Phím tắt theo lớp, và bộ lọc "đang gõ thì thôi"](/blogs/facebook-keyboard-shortcut-layers)
+- [#135 Regex hashtag cho mọi hệ chữ](/blogs/facebook-hashtag-unicode-regex)
+- [#136 Sự kiện giữa các tab qua localStorage](/blogs/facebook-cross-tab-events)
+- [#137 Ghép danh sách và thời lượng để dịch được](/blogs/facebook-list-duration-format)
+- [#138 Sao chép có đường lùi, Ctrl+K kiểu Emacs](/blogs/facebook-clipboard-kill-ring)
+- [#139 Bốn cái pool: object, khung hình, canvas, kích thước ảnh](/blogs/facebook-object-canvas-pools)
+
+*Phần 22*
+
+- [#140 Phát hiện chế độ tương phản cao bằng viền hai màu](/blogs/facebook-high-contrast-detect)
+- [#141 Theo dõi kích thước bằng iframe vô hình](/blogs/facebook-element-resize-iframe)
+- [#142 Textarea tự giãn bằng ô gương](/blogs/facebook-textarea-autosize-mirror)
+- [#143 Khung vùng chọn và thanh công cụ nổi](/blogs/facebook-selection-rect-toolbar)
+- [#144 Thanh tiến trình giả và dung lượng tệp](/blogs/facebook-fake-progress-file-size)
+- [#145 Backspace, xoá từ và Ctrl+T theo grapheme](/blogs/facebook-editor-word-commands)
+
+*Phần 23*
+
+- [#146 Popover ở cuối trang, Tab đi như nằm cạnh nút mở](/blogs/facebook-popover-inline-tab-order)
+- [#147 Web Push: đồng bộ mỗi lần tải trang, bấm thông báo về đúng tab](/blogs/facebook-web-push-registration)
+- [#148 Xin license DRM qua EME](/blogs/facebook-eme-drm-license)
+- [#149 Dán HTML vào editor: parse trơ, đổi thẻ thành khối](/blogs/facebook-draft-paste-html)
+- [#150 Một trình phát, nhiều chỗ hiển thị](/blogs/facebook-portable-video-places)
+- [#151 Cache tải trước video dùng một lần](/blogs/facebook-video-prefetch-cache)
+
+*Phần 24*
+
+- [#152 IntersectionObserver dự phòng, tự đo hình giao](/blogs/facebook-intersection-observer-fallback)
+- [#153 Đường dẫn hướng cho video 360 độ](/blogs/facebook-360-video-guide-path)
+- [#154 Nhiều luồng yêu cầu trên một kết nối MQTT](/blogs/facebook-request-streams-mqtt)
+- [#155 Đọc URL theo kiểu nghi ngờ trước](/blogs/facebook-safe-uri-parsing)
+- [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
+- [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+*Phần 25*
+
+- [#158 Cache cho bảng cuộn dài, chỉ xin trước một trang](/blogs/facebook-paged-list-cache)
+- [#159 Toán của carousel: căn giữa, căn đầu cuối, mũi tên tiếp](/blogs/facebook-carousel-offset-math)
+- [#160 Menu nhảy tới vùng dựng từ landmark ARIA](/blogs/facebook-landmark-nav-menu)
+- [#161 Áp lực ngược phía ghi: highWaterMark và ready](/blogs/facebook-writable-stream-backpressure)
+- [#162 Trả handle đăng ký ngay, kết nối realtime tải sau](/blogs/facebook-deferred-subscription-handle)
+- [#163 Bài đăng hiện ngay, chọn kiểu chờ theo nội dung](/blogs/facebook-optimistic-post-preview)
+
+*Phần 26*
+
+- [#164 Âm báo chỉ kêu một lần dù mở nhiều tab](/blogs/facebook-sound-tab-dedupe)
+- [#165 Timer theo trang, huỷ hết khi chuyển trang mềm](/blogs/facebook-soft-nav-page-timers)
+- [#166 Đo thao tác theo kịch bản và trigger](/blogs/facebook-perf-scenario-triggers)
+- [#167 Tự đo tỉ lệ mất log](/blogs/facebook-funnel-loss-audit)
+- [#168 Tải bảng theo từng ô, gom thành hình chữ nhật](/blogs/facebook-field-granular-loader)
+- [#169 Hàng đợi tải ảnh có thu nhỏ và thử lại](/blogs/facebook-photo-upload-queue)
+
+*Phần 27*
+
+- [#170 Một bộ lắng nghe cho cả trang, hành vi viết trong HTML](/blogs/facebook-primer-event-delegation)
+- [#171 Đo độ trễ một cú click tới khung hình kế tiếp](/blogs/facebook-event-latency-profiler)
+- [#172 Dựng URL từ mẫu có khai báo kiểu](/blogs/facebook-typed-route-builder)
+- [#173 Gắn token chống CSRF đúng miền](/blogs/facebook-csrf-token-attach)
+- [#174 Gom ngữ cảnh log theo cây DOM](/blogs/facebook-dom-log-context)
+- [#175 Định dạng ngày theo khoảng thời gian](/blogs/facebook-period-date-format)
+
+*Phần 28*
+
+- [#176 Sổ ghi thanh cố định và cuộn tới phần tử](/blogs/facebook-viewport-bounds-scroll)
+- [#177 Ghép Resource Timing với request của ứng dụng](/blogs/facebook-resource-timing-match)
+- [#178 Cài đặt hai bản: hiển thị và đã xác nhận](/blogs/facebook-confirmed-shadow-settings)
+- [#179 TimeSlice, ngữ cảnh cho callback bất đồng bộ](/blogs/facebook-timeslice-async-context)
+- [#180 Cắt danh sách cho thanh bên vừa màn hình](/blogs/facebook-fit-lists-to-height)
+- [#181 Số liệu một phiên tìm kiếm](/blogs/facebook-search-session-metrics)
+
+*Phần 29*
+
+- [#182 Đọc marker JPEG và đoán ảnh 360](/blogs/facebook-jpeg-markers-photosphere)
+- [#183 Store có lịch sử, quay lui và phát lại](/blogs/facebook-store-revert-replay)
+- [#184 Ghi chú đo lường có kiểu và đối tượng rỗng](/blogs/facebook-typed-annotations-null-object)
+- [#185 Trạng thái giao diện ghi vào URL và đọc ngược](/blogs/facebook-view-state-url-roundtrip)
+- [#186 Khoảng năm, tháng, ngày giữa hai ngày](/blogs/facebook-calendar-period-diff)
+- [#187 Chấm xanh online tự tắt đúng lúc](/blogs/facebook-presence-expiry-timers)
+
+*Phần 30*
+
+- [#188 Chuỗi hoạt ảnh không bị trôi](/blogs/facebook-animation-chain-lateness)
+- [#189 Đại số của hàm easing](/blogs/facebook-easing-function-algebra)
+- [#190 Đổi :) thành emoji đúng lúc](/blogs/facebook-emoticon-boundary-replace)
+- [#191 Thanh tua video kéo được](/blogs/facebook-video-scrubber-drag)
+- [#192 Khoảng ngày có preset và so sánh](/blogs/facebook-date-range-presets-compare)
+- [#193 Chạy hàm khi đủ nhiều sự kiện](/blogs/facebook-callback-dependency-arbiter)
+
+*Phần 31*
+
+- [#194 Gói đường dẫn nút theo dõi vào một chuỗi](/blogs/facebook-tracking-node-path-encoding)
+- [#195 Máy trạng thái đo độ trễ realtime](/blogs/facebook-realtime-beacon-state-machine)
+- [#196 Vùng chọn ngược trong Draft.js](/blogs/facebook-draft-directional-selection)
+- [#197 Giải mã ảnh mã hoá trong trình duyệt](/blogs/facebook-encrypted-image-decrypt)
+- [#198 Hàng đợi nhấp nháy tiêu đề tab](/blogs/facebook-title-blink-queue)
+- [#199 Cây lá của khối chữ Draft.js](/blogs/facebook-draft-block-tree-leaves)
+
+*Phần 32*
+
+- [#200 Gõ bằng bộ gõ trong Draft.js](/blogs/facebook-draft-ime-composition)
+- [#201 Vùng chọn thành hai con số](/blogs/facebook-selection-text-offsets)
+- [#202 Kho theo khoá và bộ tải gom id](/blogs/facebook-keyed-callback-manager)
+- [#203 Gửi tín hiệu bằng ảnh và iframe trống](/blogs/facebook-async-signal-nonblocking-iframe)
+- [#204 Giấu địa chỉ link trong thanh chat](/blogs/facebook-quiet-links-status-bar)
+- [#205 Bộ lọc URI đổi tên miền](/blogs/facebook-uri-filter-hostname-rewrite)
+
+*Phần 33*
+
+- [#206 Chia bề rộng dock chat](/blogs/facebook-dock-tabs-width-split)
+- [#207 Đổi khoá cả cây khối Draft.js](/blogs/facebook-draft-rekey-block-tree)
+- [#208 Đếm tương tác người dùng với video](/blogs/facebook-video-interaction-counter)
+- [#209 Chẩn đoán kết nối MQTT](/blogs/facebook-mqtt-connect-diagnosis)
+- [#210 Giữ chỗ đọc khi DOM đổi phía trên](/blogs/facebook-scroll-aware-dom)
+- [#211 Khung xem ảnh vừa màn hình](/blogs/facebook-photo-viewer-best-fit)
+
+*Phần 34*
+
+- [#212 Túi gom các đăng ký để huỷ một lần](/blogs/facebook-subscriptions-handler-bag)
+- [#213 Câu tìm kiếm có cấu trúc của Facebar](/blogs/facebook-facebar-structured-query)
+- [#214 Lịch chạy quảng cáo theo giờ trong tuần](/blogs/facebook-ads-daypart-schedule)
+- **#215 Giờ trong ngày vòng qua nửa đêm** (bài này)
+- [#216 Danh sách bạn xếp hạng sẵn](/blogs/facebook-ranked-buddy-list)
+- [#217 Con trỏ lật ảnh trên cửa sổ album](/blogs/facebook-photo-viewer-cursor)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+
+
+
+
