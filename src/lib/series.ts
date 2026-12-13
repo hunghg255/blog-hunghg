@@ -58,11 +58,12 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'ai',
     title: 'AI cho lập trình viên',
     description:
-      'Làm việc với AI agent khi viết code (verification, trust ladder, để agent tự merge) và đưa model AI chạy thẳng trong trình duyệt.',
+      'Làm việc với AI agent khi viết code (verification, trust ladder, để agent tự merge), đưa model AI chạy thẳng trong trình duyệt, và các kiến trúc RAG.',
     image: 'https://blog.hunghg.me/blogs/ai-series.png',
     parts: [
       { title: 'Làm việc với AI agent', from: 1, to: 2 },
       { title: 'AI ngay trong trình duyệt', from: 3, to: 3 },
+      { title: 'RAG cho ứng dụng LLM', from: 4, to: 4 },
     ],
   },
   web: {
