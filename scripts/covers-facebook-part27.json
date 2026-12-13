@@ -1,0 +1,302 @@
+[
+  {
+    "file": "fb-dst-wall-clock-gap-overlap.png",
+    "eyebrow": "FACEBOOK #224",
+    "title": "Wall-clock times that skip or repeat at DST",
+    "accent": "#1877f2",
+    "fileName": "localToInstant.ts",
+    "codeLines": [
+      [
+        [
+          "classify",
+          "#7dd3fc"
+        ],
+        [
+          "(parts, zone)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// gap, overlap or normal",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "localToInstant",
+          "#7dd3fc"
+        ],
+        [
+          "(parts, \"later\")",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "instant",
+    "results": [
+      [
+        "gap clamped",
+        "#ff8a3d"
+      ],
+      [
+        "overlap: earlier/later",
+        "#34d399"
+      ],
+      [
+        "matches Temporal",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-tree-remove-range.png",
+    "eyebrow": "FACEBOOK #225",
+    "title": "Removing a range from a Draft.js block tree",
+    "accent": "#1877f2",
+    "fileName": "treeRemoveRange.ts",
+    "codeLines": [
+      [
+        [
+          "removeRange",
+          "#7dd3fc"
+        ],
+        [
+          "(tree, sel)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// relink siblings and parents",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "checkTree",
+          "#7dd3fc"
+        ],
+        [
+          "(result)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "tree",
+    "results": [
+      [
+        "siblings relinked",
+        "#34d399"
+      ],
+      [
+        "orphaned child",
+        "#ff8a3d"
+      ],
+      [
+        "fixed version clean",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-live-rewind-window.png",
+    "eyebrow": "FACEBOOK #226",
+    "title": "The rewind window of a live video",
+    "accent": "#1877f2",
+    "fileName": "liveRewind.ts",
+    "codeLines": [
+      [
+        [
+          "seekableWindow",
+          "#7dd3fc"
+        ],
+        [
+          "(ranges)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// behind live = rewinding",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "forward",
+          "#7dd3fc"
+        ],
+        [
+          "(sec)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "player",
+    "results": [
+      [
+        "clamped to edge",
+        "#34d399"
+      ],
+      [
+        "pause sets rewind",
+        "#34d399"
+      ],
+      [
+        "scrub needs tolerance",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-on-visible-scroll-check.png",
+    "eyebrow": "FACEBOOK #227",
+    "title": "One scroll listener for many visibility marks",
+    "accent": "#1877f2",
+    "fileName": "onVisible.ts",
+    "codeLines": [
+      [
+        [
+          "registry.watch",
+          "#7dd3fc"
+        ],
+        [
+          "(el, cb)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// strict, inverse, buffer",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "reset",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "visible",
+    "results": [
+      [
+        "one listener",
+        "#34d399"
+      ],
+      [
+        "first-check flag",
+        "#ff8a3d"
+      ],
+      [
+        "listener re-attached",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-paste-decision.png",
+    "eyebrow": "FACEBOOK #228",
+    "title": "Which way a paste goes in Draft.js",
+    "accent": "#1877f2",
+    "fileName": "pasteRoute.ts",
+    "codeLines": [
+      [
+        [
+          "decidePaste",
+          "#7dd3fc"
+        ],
+        [
+          "(clipboard, editor)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// files, internal, html, text",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "isRichText",
+          "#7dd3fc"
+        ],
+        [
+          "(clipboard)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "route",
+    "results": [
+      [
+        "internal fragment",
+        "#34d399"
+      ],
+      [
+        "isImage with no files",
+        "#ff8a3d"
+      ],
+      [
+        "indexOf on undefined",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-profiling-self-time-counters.png",
+    "eyebrow": "FACEBOOK #229",
+    "title": "Self-time counters that pause their parent",
+    "accent": "#1877f2",
+    "fileName": "selfTimeCounters.ts",
+    "codeLines": [
+      [
+        [
+          "start",
+          "#7dd3fc"
+        ],
+        [
+          "(\"render\")",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// pauses the counter below",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "stop",
+          "#7dd3fc"
+        ],
+        [
+          "(token)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "totals",
+    "results": [
+      [
+        "self time per label",
+        "#34d399"
+      ],
+      [
+        "open child folded",
+        "#ff8a3d"
+      ],
+      [
+        "labels follow callbacks",
+        "#34d399"
+      ]
+    ]
+  }
+]

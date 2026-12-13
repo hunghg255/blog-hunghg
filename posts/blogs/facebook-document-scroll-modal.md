@@ -486,7 +486,7 @@ test('đóng modal thì feed về đúng chỗ', async ({ page }) => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (224 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (230 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -791,6 +791,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#221 Cầu postMessage có bản giả chạy sớm](/blogs/facebook-xd-arbiter-buffer-handshake)
 - [#222 Module tải lười giữ mức ưu tiên](/blogs/facebook-deferred-module-priority)
 - [#223 Cây đoạn thời gian từ Resource Timing](/blogs/facebook-resource-timing-segment-tree)
+
+*Phần 36*
+
+- [#224 Giờ địa phương rơi vào khoảng hụt hay chồng của DST](/blogs/facebook-dst-wall-clock-gap-overlap)
+- [#225 Xoá vùng chọn trong cây khối của Draft.js](/blogs/facebook-draft-tree-remove-range)
+- [#226 Cửa sổ tua lại của video trực tiếp](/blogs/facebook-live-rewind-window)
+- [#227 Kiểm tra phần tử hiện ra khi cuộn](/blogs/facebook-on-visible-scroll-check)
+- [#228 Một lần dán đi đường nào](/blogs/facebook-draft-paste-decision)
+- [#229 Bộ đếm thời gian tự thân](/blogs/facebook-profiling-self-time-counters)
 
 :::
 
