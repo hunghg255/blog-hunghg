@@ -810,7 +810,7 @@ describe('createChannelFsm', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (146 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (152 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -999,8 +999,18 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#144 Thanh tiến trình giả và dung lượng tệp](/blogs/facebook-fake-progress-file-size)
 - [#145 Backspace, xoá từ và Ctrl+T theo grapheme](/blogs/facebook-editor-word-commands)
 
+*Phần 23*
+
+- [#146 Popover ở cuối trang, Tab đi như nằm cạnh nút mở](/blogs/facebook-popover-inline-tab-order)
+- [#147 Web Push: đồng bộ mỗi lần tải trang, bấm thông báo về đúng tab](/blogs/facebook-web-push-registration)
+- [#148 Xin license DRM qua EME](/blogs/facebook-eme-drm-license)
+- [#149 Dán HTML vào editor: parse trơ, đổi thẻ thành khối](/blogs/facebook-draft-paste-html)
+- [#150 Một trình phát, nhiều chỗ hiển thị](/blogs/facebook-portable-video-places)
+- [#151 Cache tải trước video dùng một lần](/blogs/facebook-video-prefetch-cache)
+
 :::
 
 Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+
 
 

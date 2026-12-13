@@ -1,0 +1,11 @@
+.wp-demo h2 { font-size: 16px; margin: 0 0 8px; }
+.wp-demo .card { margin: 12px 0; }
+.wp-grid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 10px; font-size: 14px; }
+.wp-grid b { overflow-wrap: anywhere; }
+.wp-perm.granted { color: var(--ok); }
+.wp-perm.denied { color: var(--err); }
+.wp-perm.default { color: var(--warn); }
+.wp-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.wp-tab { display: flex; flex-direction: column; gap: 4px; min-width: 170px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); font-size: 14px; }
+.wp-tab.focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 30%, transparent); }
+.wp-tab code { font-size: 12px; color: var(--muted); }

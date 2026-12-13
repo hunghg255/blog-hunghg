@@ -1,0 +1,12 @@
+.pv-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin: 12px 0; }
+@media (max-width: 640px) { .pv-layout { grid-template-columns: 1fr; } }
+.pv-places { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.pv-place { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: 13px; }
+.pv-place.current { border-color: var(--accent); }
+.pv-slot { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 6px; background: repeating-linear-gradient(45deg, var(--surface-2) 0 8px, transparent 8px 16px); overflow: hidden; }
+.pv-feed .pv-slot { width: 240px; }
+.pv-mini .pv-slot { width: 150px; }
+.pv-watch .pv-slot { width: 320px; }
+.pv-video { display: block; width: 100%; height: auto; background: #000; }
+.pv-parking { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pv-naive { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px dashed var(--border); border-radius: var(--radius); font-size: 13px; }
