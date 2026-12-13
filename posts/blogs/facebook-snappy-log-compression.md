@@ -1,0 +1,553 @@
+---
+title: 'Học từ Facebook #107: Nén log trước khi gửi, Snappy viết bằng JS và CompressionStream'
+description: 'Facebook nén từng lô log bằng deflate qua CompressionStream, không có thì dùng Snappy viết bằng JavaScript, chỉ giữ bản nén khi nó nhỏ hơn, gửi nhị phân thành phần riêng của FormData. Trace hiệu năng ghi thời gian dạng delta. Và một hàm nén âm thầm trả null khi gặp ký tự ngoài ASCII.'
+date: '2026-12-13T09:02'
+series: facebook
+seriesOrder: 107
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-snappy.png
+tags: ['facebook', 'compression', 'logging', 'performance', 'web-api']
+---
+
+Bài [#7 Banzai](/blogs/facebook-batch-logger) nói về việc gom log thành lô rồi gửi bằng `sendBeacon`, và chỉ nhắc chuyện nén trong một câu. Bài này đi vào câu đó. Log hành vi (impression, click, thời gian xem) là JSON lặp đi lặp lại: cùng tên field, cùng tên trang, cùng tiền tố id. Một lô 500 event nặng khoảng 47 KB; nén xong còn 4 đến 7 KB. Trên mạng di động, đó là khác biệt giữa một request nhỏ và một request bị cắt khi người dùng đóng tab.
+
+Facebook có hai đường nén: **deflate** của trình duyệt qua `CompressionStream` khi có, và **Snappy viết bằng JavaScript thuần** khi không có. Bài này đọc cả hai, viết lại một bản Snappy nhỏ để hiểu nó làm gì, và chỉ ra một lỗi im lặng: hàm nén trace hiệu năng bỏ cuộc (trả `null`) khi chuỗi có bất kỳ ký tự nào ngoài ASCII, và trace đó bị đánh dấu "xong" mà không được gửi.
+
+> [!TIP]
+> **Tóm tắt**
+> - Có `CompressionStream('deflate')` thì nén bất đồng bộ bằng nó (kiểm tra hỗ trợ một lần, có `try/catch` vì constructor ném lỗi với định dạng lạ). Không có thì nén đồng bộ bằng **Snappy** viết bằng JS. Lỗi gì cũng gửi bản gốc, không làm mất log.
+> - Chỉ dùng bản nén khi nó **nhỏ hơn** bản gốc. Bản nén là nhị phân, nên được tách thành một **phần Blob riêng** trong `FormData` (`post_0`, `post_1`…), trong JSON chỉ giữ tên phần. Không base64, không mất thêm 33%.
+> - Snappy chỉ có hai lệnh: chép nguyên (literal) và lấy lại đoạn đã gặp (copy). Nén kém deflate (khoảng 14% so với 9% ở thử nghiệm của mình) nhưng mã ngắn và nhanh, viết bằng JS được.
+> - Trace hiệu năng ghi thời gian là **delta micro giây so với event trước**: số ngắn hơn, lặp nhiều hơn, nén tốt hơn. Nhưng hàm nén trace đổi chuỗi sang byte bằng `charCodeAt` và trả `null` nếu gặp mã > 127. Một annotation tiếng Việt là đủ để trace bị bỏ.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/log-compression-snappy" title="Demo log-compression-snappy" loading="lazy" style="height: 720px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/log-compression-snappy" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/logCompression.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/logCompression.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+### `BanzaiCompressionUtils` (bundle `4_css_colors.js`)
+
+Banzai gom log thành các "wad" (một lô cho một route). Wad nào được đánh dấu `needs_compression` thì đi qua module này. Kiểm tra hỗ trợ được bọc trong `once()`, chỉ chạy một lần:
+
+```js
+const canDeflate = once(() => {
+  if (window.CompressionStream == null || window.Response == null) return false;
+  try { new CompressionStream('deflate'); } catch { return false; }
+  return true;
+});
+```
+
+Đường bất đồng bộ, `compressWadAsync(wad, 'deflate')` (đã đọc lại cho dễ hiểu):
+
+```js
+if (!canDeflate()) return compressWadAsync(wad, 'snappy');   // rơi về Snappy đồng bộ
+const json = JSON.stringify(wad.posts);
+const body = new Response(json).body.pipeThrough(new CompressionStream('deflate'));
+return new Response(body).arrayBuffer().then((buf) => {
+  if (buf.byteLength < json.length) {
+    wad.posts = new Uint8Array(buf);
+    wad.compression = 'deflate';
+    wad.snappy_ms = Math.ceil(performance.now() - t0);   // tên field cũ, đo cả deflate
+  } else wad.compression = '';
+}).catch(() => { wad.compression = ''; });
+```
+
+Mấy điểm đáng học:
+
+- **`new Response(string).body`** là cách ngắn nhất để biến một chuỗi thành `ReadableStream` byte UTF-8; `new Response(stream).arrayBuffer()` là cách ngắn nhất để gom stream lại. Không cần tự viết reader.
+- **So kích thước trước khi nhận.** Lô quá nhỏ hoặc toàn dữ liệu ngẫu nhiên có thể nén ra to hơn. (Phép so dùng `json.length`, tức số code unit UTF-16, chứ không phải số byte UTF-8. Với log tiếng Việt, số byte lớn hơn số ký tự, nên đôi khi một bản nén có lợi vẫn bị từ chối. Lỗi nhỏ, bản viết lại so byte với byte.)
+- **Thời gian nén được gửi kèm** (`snappy_ms`) để server theo dõi chi phí trên máy người dùng.
+- Đường **đồng bộ** `compressWad(wad, 'deflate')` không dùng được stream, nên tự đổi sang Snappy.
+
+Khi gửi, `outOfBandsPosts(wads)` duyệt các wad đã nén: mỗi wad thành một `Blob` kiểu `application/octet-stream` với tên `post_0`, `post_1`…, và field `posts` của wad được thay bằng chỉ số. JSON điều khiển và các Blob đi chung một `FormData`.
+
+### `SnappyCompress` và `SnappyCompressUtil` (cùng bundle)
+
+`SnappyCompress` là một bản cài đặt định dạng Snappy của Google bằng JS thuần: chia đầu vào thành khối 64 KB, băm 4 byte bằng phép nhân với hằng số `0x1E35A7BD`, bảng băm `Uint16Array` được **cache theo kích thước** (tối đa 2¹⁴ ô) để không cấp phát lại mỗi lần nén, và một mẹo "bỏ qua": sau mỗi 32 lần dò không khớp thì bước nhảy tăng thêm 1 byte, để dữ liệu không nén được không tốn thời gian.
+
+`SnappyCompressUtil` có hai cửa vào. `compressStringToSnappyBinary` dùng `TextEncoder` (đúng với mọi ký tự) và trả `Uint8Array`. `compressStringToSnappy` thì làm thế này:
+
+```js
+compressStringToSnappy(s) {
+  const bytes = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c > 127) return null;          // không phải ASCII: bỏ cuộc
+    bytes[i] = c;
+  }
+  return btoa(binaryString(SnappyCompress.compress(bytes)));
+}
+```
+
+Có lẽ hàm này có từ trước khi `TextEncoder` phổ biến. Nó vẫn được dùng ở một chỗ quan trọng.
+
+### `FBLoomSerializer` (bundle `26.js`) và `FBLoom` (bundle `3.js`)
+
+FBLoom là bộ ghi trace hiệu năng: trong lúc một tương tác được đo (QPL marker, ví dụ "mở bảng tin"), nó gom event từ nhiều nguồn: QPL start/point/end, Resource Timing, interaction trace, tiến độ visual completion, độ dài hàng đợi của scheduler. Khi trace kết thúc, serializer ghi:
+
+```text
+{header JSON: start_time_us, end_time_us, start_uri, client_rev…}
+{}
+{dữ liệu JS Self-Profiling hoặc null}
+[1765600000123456,"QPL_START",25952257,0]
+[1520,"RESOURCE_TIMING_START","script",17,"https://…/app.js",…]
+[87,"QPL_POINT",25952257,0,"render"]
+```
+
+Mỗi dòng sau phần đầu là một mảng `[delta, type, ...field]`, với `delta` là **micro giây kể từ event trước** (event đầu tiên tính từ 0, tức là thời điểm tuyệt đối). Event nằm ngoài khoảng `[start, end]` của trace bị bỏ, mẫu của profiler cũng được lọc theo khoảng đó. Field của mỗi loại event được ghi theo thứ tự cố định, không có tên field: rẻ hơn object rất nhiều.
+
+Rồi dòng cuối cùng của serializer:
+
+```js
+return SnappyCompressUtil.compressStringToSnappy(text);
+```
+
+Và phía `FBLoom`:
+
+```js
+const trace = FBLoomSerializer.serialize(header, buffer, profilerData);
+if (trace != null) {
+  Banzai.post('loom_trace', { trace, ... }, { compress: false, callback: () => setStatus('COMPLETE') });
+  setStatus('UPLOAD_PENDING');
+} else {
+  setStatus('COMPLETE');               // null: coi như xong, không gửi, không log
+}
+```
+
+`compress: false` vì dữ liệu đã nén rồi. Nhưng nếu chuỗi trace có **một** ký tự ngoài ASCII ở bất kỳ đâu (giá trị của một QPL annotation, tên hàm hay URL chưa mã hoá trong dữ liệu profiler), `compressStringToSnappy` trả `null`, và trace bị đánh dấu `COMPLETE` mà không được gửi. Không có cảnh báo, không có bộ đếm. Từ phía server, nó trông như phiên đó không được lấy mẫu. Trace của người dùng có giao diện không phải tiếng Anh dễ bị rơi hơn, tức là dữ liệu hiệu năng lệch về một nhóm người dùng mà không ai nhận ra. Sửa chỉ cần đổi sang `compressStringToSnappyBinary` (đã có sẵn, dùng `TextEncoder`).
+
+```mermaid
+flowchart TD
+  A[lô log JSON] --> B{CompressionStream deflate?}
+  B -- có --> C[nén bất đồng bộ]
+  B -- không --> D[Snappy JS, đồng bộ]
+  C --> E{nhỏ hơn bản gốc?}
+  D --> E
+  E -- có --> F[Blob post_N trong FormData]
+  E -- không --> G[gửi JSON gốc]
+  C -- lỗi --> G
+  T[trace NDJSON, thời gian delta] --> U{toàn ASCII?}
+  U -- có --> V[Snappy + base64, gửi]
+  U -- không --> W[trả null: đánh dấu xong, không gửi]
+```
+
+## Bên trong: Snappy làm gì
+
+Snappy (Google, 2011) thuộc họ LZ77 như deflate, nhưng bỏ hẳn bước mã hoá entropy (Huffman). Đầu ra là độ dài gốc (varint) rồi một chuỗi lệnh, mỗi lệnh bắt đầu bằng một byte tag, 2 bit thấp cho biết loại:
+
+- `00` **literal**: 6 bit còn lại là `độ dài − 1` (đến 60); dài hơn thì 1 đến 4 byte độ dài theo sau. Rồi tới chính các byte đó.
+- `01` **copy, offset 1 byte**: độ dài 4 đến 11, offset 11 bit (đến 2047).
+- `10` **copy, offset 2 byte**: độ dài 1 đến 64, offset đến 65535.
+- `11` copy, offset 4 byte (không cần khi nén theo khối 64 KB).
+
+Nén là tìm đoạn 4 byte đã gặp bằng bảng băm (không tìm đoạn dài nhất như deflate, chỉ lấy ứng viên duy nhất trong ô băm), mở rộng đoạn khớp hết mức, ghi literal cho phần chưa khớp và copy cho phần khớp. Giải nén là đọc tag và chép byte, đơn giản đến mức chạy gần tốc độ `memcpy`. Một copy có `offset < length` chép lại chính phần nó vừa chép, nên `"abc"` lặp 9 lần chỉ còn một literal 3 byte và một copy 24 byte (demo phần 2 tô màu từng lệnh).
+
+Vì không có Huffman, Snappy nén kém hơn: thử với 500 event log (47.221 byte), bản Snappy viết lại ra 6.701 byte, deflate của zlib ra 4.071 byte. Đổi lại, nó chạy nhanh, mã nén chỉ vài trăm dòng, và tốc độ ổn định với mọi loại dữ liệu nhờ mẹo bỏ qua.
+
+**Thời gian delta** giúp nén vì hai lý do. Số ngắn hơn: `1765600000123456` (16 chữ số) so với `1520`. Và lặp lại nhiều hơn: các event cách nhau đều đặn cho cùng chuỗi delta, mà thuật toán LZ chỉ thấy được chuỗi lặp nguyên văn. Thử 2.000 event cách nhau ngẫu nhiên đến 20 ms: dạng tuyệt đối 91 KB (Snappy 27 KB, deflate 16 KB), dạng delta 68 KB (Snappy 22 KB, deflate 12,5 KB).
+
+## Viết lại
+
+`src/lib/logCompression.ts` gồm ba phần: Snappy (nén và giải nén có ghi lại lệnh để demo vẽ), chọn cách nén cho một lô, và trace NDJSON.
+
+Vòng lặp chính của Snappy cho một khối:
+
+```ts title=src/lib/logCompression.ts
+const hash = (v: number, shift: number) => Math.imul(v, 0x1e35a7bd) >>> shift;
+
+function compressBlock(src: Uint8Array, start: number, end: number, out: Uint8Array, op: number) {
+  const len = end - start;
+  let bits = 8;
+  while (1 << bits < len && bits < MAX_HASH_BITS) bits++;
+  const table = (tables[bits] ??= new Uint16Array(1 << bits));
+  table.fill(0);
+  const shift = 32 - bits;
+
+  let ip = start;
+  let nextEmit = start;
+  const ipLimit = end - 15; // chừa lề để load32 không đọc quá cuối
+  if (len >= 15) {
+    ip++;
+    let skip = 32;
+    while (ip < ipLimit) {
+      const h = hash(load32(src, ip), shift);
+      const candidate = start + table[h];
+      table[h] = ip - start;
+      if (candidate < ip && eq4(src, candidate, ip)) {
+        op = emitLiteral(src, nextEmit, ip - nextEmit, out, op);
+        let m = 4;
+        while (ip + m < end && src[ip + m] === src[candidate + m]) m++;
+        op = emitCopy(out, op, ip - candidate, m);
+        ip += m;
+        nextEmit = ip;
+        skip = 32;
+        if (ip < ipLimit) table[hash(load32(src, ip - 1), shift)] = ip - 1 - start;
+        continue;
+      }
+      // không khớp: bước nhảy tăng dần sau mỗi 32 lần trượt
+      ip += skip >>> 5;
+      skip++;
+    }
+  }
+  if (nextEmit < end) op = emitLiteral(src, nextEmit, end - nextEmit, out, op);
+  return op;
+}
+```
+
+::: spoiler Ghi lệnh literal và copy
+
+```ts title=src/lib/logCompression.ts
+function emitLiteral(src: Uint8Array, from: number, len: number, out: Uint8Array, op: number) {
+  if (len === 0) return op; // khớp ngay sau một lệnh copy: không có literal xen giữa
+  const n = len - 1;
+  if (n < 60) {
+    out[op++] = n << 2;
+  } else if (n < 256) {
+    out[op++] = 60 << 2;
+    out[op++] = n;
+  } else {
+    out[op++] = 61 << 2;
+    out[op++] = n & 0xff;
+    out[op++] = n >>> 8;
+  }
+  out.set(src.subarray(from, from + len), op);
+  return op + len;
+}
+
+function emitCopyOnce(out: Uint8Array, op: number, offset: number, len: number) {
+  if (len < 12 && offset < 2048) {
+    out[op++] = 1 | ((len - 4) << 2) | ((offset >>> 8) << 5);
+    out[op++] = offset & 0xff;
+  } else {
+    out[op++] = 2 | ((len - 1) << 2);
+    out[op++] = offset & 0xff;
+    out[op++] = offset >>> 8;
+  }
+  return op;
+}
+
+function emitCopy(out: Uint8Array, op: number, offset: number, len: number) {
+  // mỗi lệnh copy dài tối đa 64; tách sao cho phần cuối còn ≥ 4 byte
+  while (len >= 68) {
+    op = emitCopyOnce(out, op, offset, 64);
+    len -= 64;
+  }
+  if (len > 64) {
+    op = emitCopyOnce(out, op, offset, 60);
+    len -= 60;
+  }
+  return emitCopyOnce(out, op, offset, len);
+}
+```
+
+:::
+
+Chọn cách nén cho một lô, và gói thành `FormData`:
+
+```ts title=src/lib/logCompression.ts
+export async function packBatch(posts: unknown, prefer: 'deflate' | 'snappy' = 'deflate'): Promise<Packed> {
+  const t0 = performance.now();
+  const raw = new TextEncoder().encode(JSON.stringify(posts));
+  let body: Uint8Array = raw;
+  let encoding: Encoding = '';
+  try {
+    if (prefer === 'deflate' && supportsCompressionStream('deflate')) {
+      const z = await streamCompress(raw, 'deflate');
+      if (z.length < raw.length) [body, encoding] = [z, 'deflate'];
+    } else {
+      const s = snappyCompress(raw);
+      if (s.length < raw.length) [body, encoding] = [s, 'snappy'];
+    }
+  } catch {
+    // nén lỗi thì gửi bản gốc, không làm mất log
+  }
+  return { encoding, body, rawBytes: raw.length, ms: performance.now() - t0 };
+}
+
+export function toFormData(batches: Packed[]): FormData {
+  const fd = new FormData();
+  const meta = batches.map((b, i) => {
+    if (b.encoding === '') return { compression: '', posts: new TextDecoder().decode(b.body) };
+    fd.append(`post_${i}`, new Blob([b.body as BlobPart], { type: 'application/octet-stream' }));
+    return { compression: b.encoding, posts: `post_${i}` };
+  });
+  fd.append('q', JSON.stringify(meta));
+  return fd;
+}
+```
+
+Trace với thời gian delta:
+
+```ts title=src/lib/logCompression.ts
+export function encodeTrace(header: { start: number; end: number } & Record<string, unknown>, events: TraceEvent[], delta = true): string {
+  const startUs = Math.round(header.start * 1000);
+  const endUs = Math.round(header.end * 1000);
+  let out = JSON.stringify({ ...header, start_time_us: startUs, end_time_us: endUs }) + '\n';
+  let prev = 0;
+  for (const e of events) {
+    const us = Math.round(e.t * 1000);
+    if (us < startUs || us > endUs) continue;
+    const time = delta ? us - prev : us;
+    prev = us;
+    out += JSON.stringify([time, e.type, ...e.args]) + '\n';
+  }
+  return out;
+}
+```
+
+## Đi qua code
+
+- `tables[bits] ??= new Uint16Array(...)`: cache bảng băm theo kích thước như bản gốc, chỉ cần `fill(0)` mỗi lần. Giá trị trong bảng là vị trí **tương đối trong khối**, vừa 16 bit vì khối tối đa 64 KB.
+- `ipLimit = end − 15`: chừa lề cuối để `load32` không đọc quá mảng; 15 byte cuối luôn thành literal.
+- `if (len === 0) return op` trong `emitLiteral`: khi một đoạn khớp nối ngay sau đoạn khớp trước, không có literal xen giữa. Thiếu dòng này thì ghi ra một tag literal độ dài 0 không hợp lệ (mình mắc lỗi này ở bản đầu; bộ giải nén của chính Facebook cũng từ chối đầu ra đó).
+- `snappyUncompress(src, tokens?)` kiểm tra từng lệnh (offset 0, offset vượt quá phần đã giải, độ dài vượt biên) và ném lỗi thay vì đọc rác. Tham số `tokens` chỉ để demo vẽ.
+- `packBatch` so **byte với byte** và bọc mọi thứ trong `try`: nén là tối ưu, không bao giờ được làm mất log.
+- `encodeTrace` lọc event theo khoảng của trace **trước** khi tính delta, nên delta luôn so với event được ghi ngay trước.
+
+**Khác bản gốc:** bản gốc đọc chuỗi bằng `charCodeAt` ở hàm nén trace; bản viết lại luôn dùng `TextEncoder`. `fbCompressStringToSnappyBase64` giữ lại hành vi cũ chỉ để demo so sánh.
+
+## Tại sao không làm cách khác?
+
+- **Chỉ dùng `CompressionStream`.** Hiện nay mọi trình duyệt chính đều có (Safari từ 16.4, Firefox từ 113), nhưng một phần người dùng chưa cập nhật, và đường đồng bộ (gửi lúc đóng trang, `sendBeacon` trong `pagehide`) không đợi được Promise. Snappy JS là phương án chạy được mọi nơi, đồng bộ.
+- **Nén bằng thư viện deflate JS (pako, fflate).** Nén tốt hơn Snappy nhưng mã to hơn nhiều và chậm hơn. Với log, tốc độ và kích thước bundle quan trọng hơn vài KB.
+- **Base64 rồi nhét vào JSON.** Đơn giản nhưng mất 33%, xoá gần hết lợi ích của Snappy với lô nhỏ. Tách Blob trong `FormData` giữ nguyên byte.
+- **Để HTTP nén.** `Content-Encoding` chỉ nén **phản hồi** từ server; trình duyệt không tự nén thân request.
+
+## Edge case và cạm bẫy
+
+- **`new CompressionStream('deflate')` ném lỗi** với định dạng trình duyệt không hỗ trợ (ví dụ `deflate-raw` ở trình duyệt cũ, hay một định dạng chưa có trong chuẩn). Luôn kiểm tra trong `try`.
+- **`'deflate'` là zlib** (có header 2 byte và Adler-32 ở cuối), không phải deflate thô. Server phải giải đúng loại; Python `zlib.decompress`, Node `zlib.inflateSync` mặc định là zlib.
+- **Lô nhỏ:** dưới vài trăm byte, bản nén thường to hơn. Nhánh "chỉ nhận khi nhỏ hơn" xử lý việc này, nhưng vẫn tốn thời gian nén; có thể bỏ qua nén khi lô dưới một ngưỡng.
+- **Nén đồng bộ trên main thread:** Snappy nhanh nhưng 1 MB vẫn tốn vài ms. Giữ lô nhỏ, hoặc nén trong worker.
+- **`String.fromCharCode(...bytes)`** với mảng lớn tràn stack; `toBase64` trong bản viết lại chia khúc 32 KB.
+- **Đừng đổi chuỗi sang byte bằng `charCodeAt`.** Mọi chỗ cần byte, dùng `TextEncoder`.
+
+## Dùng trong dự án
+
+Gom log rồi gửi khi rời trang:
+
+```ts
+const queue: unknown[] = [];
+export const log = (e: unknown) => queue.push(e);
+
+async function flush() {
+  if (!queue.length) return;
+  const batch = await packBatch(queue.splice(0));
+  await fetch('/log', { method: 'POST', body: toFormData([batch]), keepalive: true });
+}
+
+// đường đồng bộ khi đóng trang: Snappy, sendBeacon
+addEventListener('pagehide', () => {
+  if (!queue.length) return;
+  const raw = new TextEncoder().encode(JSON.stringify(queue.splice(0)));
+  const s = snappyCompress(raw);
+  navigator.sendBeacon('/log?enc=snappy', s.length < raw.length ? s : raw);
+});
+```
+
+Phía server: Node có thể giải Snappy bằng package `snappy`, Go có `github.com/golang/snappy`, Python có `python-snappy` (định dạng khối, không phải định dạng "framed").
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { inflateSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { decodeTrace, encodeTrace, fbCompressStringToSnappyBase64, packBatch, snappyCompress, snappyUncompress, type SnappyToken } from './logCompression';
+
+const enc = new TextEncoder();
+
+describe('snappy', () => {
+  it('nén rồi giải nén ra đúng dữ liệu, kể cả dữ liệu ngẫu nhiên', () => {
+    for (const n of [0, 1, 14, 15, 100, 70_000, 200_000]) {
+      const a = new Uint8Array(n).map((_, i) => (i % 7 === 0 ? Math.random() * 256 : i % 13));
+      expect(snappyUncompress(snappyCompress(a))).toEqual(a);
+    }
+  });
+
+  it('chuỗi lặp thành literal + copy chồng lấn', () => {
+    const tokens: SnappyToken[] = [];
+    snappyUncompress(snappyCompress(enc.encode('abc'.repeat(9))), tokens);
+    expect(tokens).toEqual([
+      { type: 'literal', length: 3, start: 0 },
+      { type: 'copy', length: 24, offset: 3, start: 3 },
+    ]);
+  });
+
+  it('hành vi cũ: ký tự ngoài ASCII trả null', () => {
+    expect(fbCompressStringToSnappyBase64('xin chào')).toBeNull();
+    expect(fbCompressStringToSnappyBase64('xin chao')).not.toBeNull();
+  });
+});
+
+describe('packBatch và trace', () => {
+  it('deflate giải được bằng zlib', async () => {
+    const posts = Array.from({ length: 200 }, (_, i) => ({ event: 'click', page: '/feed', i }));
+    const p = await packBatch(posts);
+    expect(p.encoding).toBe('deflate');
+    expect(JSON.parse(inflateSync(p.body).toString())).toEqual(posts);
+  });
+
+  it('delta giải lại đúng thời điểm, bỏ event ngoài khoảng', () => {
+    const text = encodeTrace({ start: 10, end: 20 }, [
+      { t: 5, type: 'early', args: [] },
+      { t: 10.5, type: 'a', args: [1] },
+      { t: 12.25, type: 'b', args: [] },
+    ]);
+    expect(decodeTrace(text).events.map((e) => e.us)).toEqual([10500, 12250]);
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **Compression Streams API** (`CompressionStream`, `DecompressionStream`): hỗ trợ `gzip`, `deflate`, `deflate-raw`.
+- **`snappyjs`** (npm): Snappy thuần JS, cả nén và giải nén, cùng định dạng khối.
+- **`fflate`, `pako`**: deflate/gzip bằng JS khi không có `CompressionStream`, `fflate` nhỏ và nhanh hơn.
+- **`navigator.sendBeacon`** nhận `Blob`, `ArrayBuffer`, `FormData`; giới hạn khoảng 64 KB tổng cho các request đang treo, nên nén giúp vừa giới hạn.
+- **OpenTelemetry JS**: exporter OTLP/HTTP có tuỳ chọn `compression: 'gzip'` để nén thân request ở client.
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (110 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- **#107 Nén log: Snappy bằng JS, CompressionStream, trace delta** (bài này)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)

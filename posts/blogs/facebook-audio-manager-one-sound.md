@@ -1,0 +1,560 @@
+---
+title: 'Học từ Facebook #108: Nhiều video trên một trang, chỉ một tiếng'
+description: 'CometAudioManager của Facebook: mỗi lần tắt tiếng đều ghi lý do, lý do có độ ưu tiên, video tự phát không được giành tiếng của video người dùng chọn, bộ điều phối chỉ trả lại tiếng cho những gì chính nó đã tắt, và lựa chọn có tiếng hay không được nhớ cho video sau.'
+date: '2026-12-13T09:04'
+series: facebook
+seriesOrder: 108
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-audio-manager.png
+tags: ['facebook', 'video', 'audio', 'react', 'state-management']
+---
+
+Bảng tin có video tự phát khi cuộn tới, Reels chạy liền mạch, một video được "ghim" ở góc khi bạn cuộn đi, quảng cáo chèn giữa video, livestream trong một tab khác của cùng trang. Nếu mỗi trình phát tự quyết định có tiếng hay không, người dùng sẽ nghe hai tiếng chồng nhau, hoặc tệ hơn: bấm bật tiếng một video thì video khác tự tắt tiếng mà không ai bấm.
+
+Facebook giải chuyện này bằng một bộ điều phối âm thanh dùng chung cho cả trang, `CometAudioManager`. Không có thuật toán phức tạp: chỉ là vài luật rõ ràng về **ai được giành tiếng** và **ai được trả lại tiếng**, cộng với một chi tiết quan trọng: mọi lần tắt hay bật tiếng đều đi kèm **lý do**.
+
+> [!TIP]
+> **Tóm tắt**
+> - Mỗi lệnh `setMuted(muted, reason)` mang theo lý do: `user_initiated`, `autoplay_initiated`, `audio_manager_initiated`, `loop_initiated`… Mỗi trình phát nhớ lý do của lần tắt/bật tiếng và lần play gần nhất.
+> - Tại một thời điểm chỉ một video (hoặc một **nhóm**: video và quảng cáo chèn của nó) được phát ra tiếng. Video mới có tiếng **do người dùng** thì giành tiếng, mọi video khác bị tắt. Video có tiếng do **tự phát** thì tự tắt tiếng chính nó.
+> - Bộ điều phối chỉ bật lại tiếng cho video **mà chính nó đã tắt** (lý do `audio_manager_initiated`), và chỉ khi video đó đang dừng. Không bao giờ bật lại thứ người dùng tự tắt.
+> - Lựa chọn "muốn nghe tiếng" và âm lượng của người dùng được nhớ ở một scope chung; video xuất hiện sau khởi động theo đó. Các lệnh dồn lại trong một lượt được sắp theo độ ưu tiên của lý do, mỗi video chỉ nhận lệnh đầu tiên.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/audio-arbiter" title="Demo audio-arbiter" loading="lazy" style="height: 760px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/audio-arbiter" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/audioArbiter.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/audioArbiter.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+## Facebook làm thế nào?
+
+### `CometAudioManager.react` (bundle `2.js`)
+
+Một Provider React đặt ở gốc trang. Mỗi trình phát video đăng ký vào đó một "audio unit": `symbol` (định danh), `groupID`, trạng thái `muted`, `paused`, `volume`, hai lý do gần nhất `lastMuteReason` và `lastPlayReason`, và một `controller` có `setMuted(muted, reason)` và `setVolume(v)`. Mỗi khi trạng thái của trình phát đổi, nó báo lên manager, và manager chạy một chuỗi bước cố định.
+
+Bảng lý do có thứ tự ưu tiên (số nhỏ đứng trước):
+
+```js
+const REASON_PRIORITY = new Map([
+  ['user_initiated', 0],
+  ['tahoe_transition_phase_initiated', 1],          // chuyển sang trình phát toàn màn hình
+  ['watch_and_scroll_transition_phase_initiated', 2], // chuyển sang trình phát nổi khi cuộn
+  ['audio_manager_initiated', 3],
+  ['warning_screen_cover', 4],                       // màn che nội dung nhạy cảm
+  ['autoplay_initiated', 5],
+  ['raid_initiated', 6],
+  ['loop_initiated', 7],
+  ['product_initiated', 8],
+  ['commercial_break', 9],                           // quảng cáo chèn giữa video
+  ['other_user_initiated', 10],
+]);
+```
+
+Các bước (nhiều bước có vài biến thể, chọn bằng gatekeeper, tức là cờ thử nghiệm phía server):
+
+1. **Cập nhật bản ghi** của unit; nhận cập nhật từ unit chưa đăng ký thì báo `recoverableViolation`, không ném lỗi.
+2. **Ai đang phát ra tiếng** (`updateCurrentPlayingAudio`, hoặc bản theo nhóm).
+3. **Ghi nhớ lựa chọn** vào scope chung (`updateAudioContext`).
+4. **Trả lại tiếng** cho video bị manager tắt (`unmuteAudiosMutedByAudioManager`), hoặc **đồng bộ âm lượng** sang mọi video khác.
+5. **Thực thi hàng đợi lệnh** (`consumeAndExecuteAudioActions`).
+
+### `CometAudioManagerUtils` (cùng bundle)
+
+Bước 2, đọc lại cho dễ hiểu:
+
+```js
+function updateCurrentPlayingAudio(unit, units, audible /* Set symbol đang có tiếng */) {
+  const { symbol, muted, paused, lastMuteReason, lastPlayReason } = unit;
+  if (!muted && !paused && !audible.has(symbol)) {
+    if (audible.size > 0) {
+      if (lastMuteReason === 'user_initiated' || lastPlayReason === 'user_initiated') {
+        audible.forEach((s) => {
+          units.get(s)?.controller.setMuted(true, 'audio_manager_initiated');
+          audible.delete(s);
+        });
+        audible.add(symbol);
+      } else {
+        unit.controller.setMuted(true, 'audio_manager_initiated');   // tự phát: tự tắt tiếng mình
+      }
+    } else audible.add(symbol);
+  } else if (audible.has(symbol) && (muted || paused)) {
+    audible.delete(symbol);
+  }
+}
+```
+
+Luật nằm gọn trong một nhánh `if`: **có tiếng nhờ người dùng thì thắng, có tiếng nhờ máy thì nhường**. Có một biến thể sau gatekeeper khác, `updateCurrentPlayingAudioIgnoreLastReason`, bỏ qua lý do: video nào có tiếng sau cùng thì thắng. Có lẽ là nhánh thử nghiệm A/B để so hai cách.
+
+Bản theo nhóm (`updateCurrentPlayingAudioGroup`) làm cùng việc nhưng đơn vị là `groupID`, và thay vì tắt tiếng từng unit thì gọi `setAllowSound(false)` cho cả nhóm. Một video và quảng cáo chèn giữa nó là một nhóm: khi quảng cáo chạy, video chính dừng, tiếng chuyển từ unit này sang unit kia **trong cùng nhóm** mà không bị coi là "video khác giành tiếng".
+
+Bước 3, scope chung:
+
+```js
+function updateAudioContext({ audioLocalScope: scope, lastMuteReason, muted, previousVolume, volume }, audible) {
+  if (!scope) return;
+  if (lastMuteReason === 'user_initiated') {
+    if (muted && audible.size === 0 && !scope.muted) scope.setMuted(true);   // người dùng muốn im lặng
+    else if (!muted && scope.muted) scope.setMuted(false);                   // người dùng muốn nghe
+  }
+  if (previousVolume !== null && previousVolume !== volume) scope.setVolume(volume);
+}
+```
+
+Chỉ thao tác **của người dùng** mới đổi lựa chọn đã nhớ. Một video tự tắt tiếng vì bị nhường không làm cả trang "chuyển sang im lặng". Và người dùng tắt tiếng video này trong khi còn video khác đang có tiếng thì cũng không tính (`audible.size === 0`).
+
+Bước 4, trả lại tiếng:
+
+```js
+function unmuteAudiosMutedByAudioManager({ controller, lastMuteReason, muted, paused }) {
+  if (paused && muted && lastMuteReason === 'audio_manager_initiated') controller.setMuted(false, 'audio_manager_initiated');
+}
+```
+
+Video A đang có tiếng, người dùng bật tiếng video B, A bị manager tắt tiếng. Sau đó A dừng (cuộn khỏi màn hình). Lúc này manager bật lại tiếng cho A, để lần sau người dùng quay lại bấm play, A có tiếng như trước. Nhưng nếu người dùng **tự** tắt tiếng A, lý do là `user_initiated` và manager không động vào. Lý do chính là "chữ ký" cho biết ai chịu trách nhiệm về trạng thái hiện tại.
+
+Bước 5, hàng đợi lệnh: các bước trước không gọi `setVolume` trực tiếp mà đẩy lệnh `{ audioSymbol, type, newVolume, reason }` vào mảng. Cuối lượt:
+
+```js
+function consumeAndExecuteAudioActions(priority, actions) {
+  actions.sort((a, b) => (priority.get(a.reason) || 0) - (priority.get(b.reason) || 0));
+  const done = new Set();
+  for (const a of actions) {
+    if (!done.has(a.audioSymbol)) { execute(a); done.add(a.audioSymbol); }
+  }
+  actions.length = 0;
+}
+```
+
+Hai lệnh mâu thuẫn cho cùng một video trong một lượt (ví dụ người dùng chỉnh âm lượng, đồng thời manager đồng bộ âm lượng từ video khác): lệnh có lý do ưu tiên cao hơn chạy, lệnh kia bị bỏ.
+
+Ngoài ra, video mới đăng ký mà chưa từng có lý do nào (`lastMuteReason` rỗng) thì lấy âm lượng và trạng thái tắt tiếng **từ scope** (`persistMutedAndVolumeStateForLocalAudioScope`), và khi scope chuyển sang "có tiếng", chỉ những video **đang dừng** được bật tiếng: bật tiếng chung không làm một video đang chạy ở đâu đó bỗng kêu lên.
+
+### `AudioContextSingleton` (bundle `220.js`)
+
+Phần âm thanh tổng hợp (hiệu ứng, phân tích âm lượng) dùng chung một `AudioContext` cho cả trang, tạo lại nếu đã bị đóng, kèm cảnh báo:
+
+```js
+get() {
+  if (ctx == null) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'closed') { FBLogger('project').warn('AudioContext Singleton has been closed'); ctx = new Ctor(); }
+  return ctx;
+}
+```
+
+Trình duyệt giới hạn số `AudioContext` mỗi trang (Chrome từng giới hạn 6), và mỗi context giữ một luồng âm thanh hệ thống. Một context dùng chung là cách đúng.
+
+```mermaid
+flowchart TD
+  A[trình phát báo trạng thái mới] --> B{đang có tiếng và chưa có trong tập?}
+  B -- không --> C{đang trong tập mà đã tắt tiếng hay dừng?}
+  C -- có --> D[bỏ khỏi tập]
+  B -- có --> E{tập đang rỗng?}
+  E -- có --> F[thêm vào tập]
+  E -- không --> G{lý do gần nhất là người dùng?}
+  G -- có --> H[tắt tiếng mọi video trong tập, lý do audio_manager]
+  H --> F
+  G -- không --> I[tự tắt tiếng chính nó, lý do audio_manager]
+  D --> J[ghi nhớ lựa chọn nếu do người dùng]
+  F --> J
+  I --> J
+  J --> K[video dừng mà bị manager tắt tiếng: trả lại tiếng]
+  K --> L[sắp lệnh theo ưu tiên lý do, mỗi video một lệnh]
+```
+
+## Bên trong: tại sao cần lý do
+
+Không có lý do, bộ điều phối chỉ thấy "video A đang tắt tiếng". Nó không biết nên bật lại hay không. Có ba cách trạng thái đó xảy ra, và mỗi cách cần một phản ứng khác:
+
+| A tắt tiếng vì | Khi A dừng rồi chạy lại | Khi người dùng bật tiếng video khác |
+|---|---|---|
+| người dùng bấm tắt | giữ tắt | không liên quan |
+| manager tắt để nhường B | trả lại tiếng | không liên quan |
+| tự phát, khởi động không tiếng | theo lựa chọn đã nhớ | không liên quan |
+
+Đây là cùng một ý tưởng với "ai sở hữu trạng thái" trong state management: thay vì một boolean, lưu thêm **nguồn gốc** của giá trị, và chỉ cho phép nguồn đã đặt giá trị đó được gỡ nó. Bạn sẽ gặp lại nó ở nhiều nơi: chế độ tối do hệ thống hay do người dùng chọn, focus do bàn phím hay do chuột (`:focus-visible`), cuộn do người dùng hay do code (chỉ tự cuộn xuống khi người dùng chưa tự cuộn lên).
+
+Thứ hai, chính sách autoplay của trình duyệt: video chỉ được tự phát **có tiếng** nếu người dùng đã tương tác với trang (hoặc trang có điểm "media engagement" cao). Vì vậy video tự phát gần như luôn khởi động không tiếng, và bộ điều phối phải biết lựa chọn của người dùng để quyết định video tiếp theo có được thử bật tiếng không.
+
+## Viết lại
+
+`src/lib/audioArbiter.ts` gom các bước trên vào một class, không phụ thuộc React, có hàng đợi cho cập nhật lồng nhau:
+
+```ts title=src/lib/audioArbiter.ts
+export class AudioArbiter {
+  private units = new Map<string, Unit>();
+  private audibleGroups = new Set<string>();
+  private actions: Action[] = [];
+  private queue: AudioUnitState[] = [];
+  private running = false;
+  private readonly opts: Required<ArbiterOptions>;
+  scope = { muted: true, volume: 1 };
+
+  /** Video báo trạng thái mới. Gọi lồng nhau (controller gọi lại update) được xếp hàng, không đệ quy. */
+  update(state: AudioUnitState) {
+    this.queue.push(state);
+    if (this.running) return;
+    this.running = true;
+    try {
+      while (this.queue.length) this.process(this.queue.shift()!);
+    } finally {
+      this.running = false;
+    }
+    this.emit();
+  }
+
+  private process(next: AudioUnitState) {
+    const unit = this.units.get(next.id);
+    if (!unit) return;
+    const prev = unit.state;
+    unit.state = next;
+    this.arbitrate(next);
+    this.rememberScope(prev, next);
+    if (this.opts.restoreOnPause) this.restoreIfPaused(next);
+    this.flushActions();
+  }
+}
+```
+
+Luật giành tiếng, theo nhóm:
+
+```ts title=src/lib/audioArbiter.ts
+private arbitrate(s: AudioUnitState) {
+  const audible = !s.muted && !s.paused;
+  const g = s.groupId;
+  if (audible && !this.audibleGroups.has(g)) {
+    if (this.audibleGroups.size === 0) {
+      this.audibleGroups.add(g);
+      return;
+    }
+    const byUser = s.lastMuteReason === 'user_initiated' || s.lastPlayReason === 'user_initiated';
+    if (byUser) {
+      for (const other of this.audibleGroups) {
+        for (const u of this.units.values()) {
+          if (u.state.groupId === other && !u.state.muted) {
+            this.actions.push({ type: 'mute', id: u.state.id, muted: true, reason: 'audio_manager_initiated' });
+          }
+        }
+      }
+      this.audibleGroups.clear();
+      this.audibleGroups.add(g);
+    } else {
+      this.actions.push({ type: 'mute', id: s.id, muted: true, reason: 'audio_manager_initiated' });
+    }
+  } else if (!audible && this.audibleGroups.has(g)) {
+    const stillAudible = [...this.units.values()].some((u) => u.state.groupId === g && !u.state.muted && !u.state.paused);
+    if (!stillAudible) this.audibleGroups.delete(g);
+  }
+}
+```
+
+::: spoiler Nhớ lựa chọn, trả lại tiếng, thực thi lệnh
+
+```ts title=src/lib/audioArbiter.ts
+/** Chỉ thao tác của người dùng mới đổi scope. */
+private rememberScope(prev: AudioUnitState, s: AudioUnitState) {
+  if (!this.opts.rememberChoice) return;
+  if (s.lastMuteReason === 'user_initiated' && prev.muted !== s.muted) {
+    if (s.muted && this.audibleGroups.size === 0 && !this.scope.muted) this.scope.muted = true;
+    else if (!s.muted && this.scope.muted) this.scope.muted = false;
+  }
+  if (prev.volume !== s.volume && this.scope.volume !== s.volume) {
+    this.scope.volume = s.volume;
+    for (const u of this.units.values()) {
+      if (u.state.id !== s.id && u.state.volume !== s.volume) {
+        this.actions.push({ type: 'volume', id: u.state.id, volume: s.volume, reason: 'audio_manager_initiated' });
+      }
+    }
+  }
+}
+
+/** Video bị bộ điều phối tắt tiếng, giờ đang dừng: trả lại tiếng để lần play sau có tiếng. */
+private restoreIfPaused(s: AudioUnitState) {
+  if (s.paused && s.muted && s.lastMuteReason === 'audio_manager_initiated') {
+    this.actions.push({ type: 'mute', id: s.id, muted: false, reason: 'audio_manager_initiated' });
+  }
+}
+
+/** Sắp theo ưu tiên lý do, mỗi video (theo loại lệnh) chỉ nhận lệnh đầu tiên. */
+private flushActions() {
+  if (!this.actions.length) return;
+  const list = this.actions.splice(0).sort((a, b) => REASON_PRIORITY[a.reason] - REASON_PRIORITY[b.reason]);
+  const seen = new Set<string>();
+  for (const a of list) {
+    const key = `${a.type}:${a.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const u = this.units.get(a.id);
+    if (!u) continue;
+    if (a.type === 'mute') u.controller.setMuted(a.muted, a.reason);
+    else u.controller.setVolume(a.volume);
+  }
+}
+```
+
+:::
+
+## Đi qua code
+
+- **Hàng đợi `update`.** `controller.setMuted` của trình phát thường báo trạng thái mới ngược lên `update`. Bản gốc gọi `setMuted` của video khác ngay trong vòng `forEach` của tập đang có tiếng; nếu trình phát báo lại một cách đồng bộ thì manager bị gọi lồng trong lúc đang duyệt tập. Bản viết lại xếp cập nhật lồng nhau vào hàng và xử lý tuần tự, nên mỗi lượt thấy trạng thái nhất quán.
+- **Mọi lệnh đi qua `actions`**, kể cả lệnh tắt tiếng (bản gốc chỉ xếp hàng lệnh âm lượng). Khoá khử trùng là `loại:id`, nên một lượt có thể vừa đổi âm lượng vừa đổi tắt tiếng cho cùng một video.
+- `initialMuted()` cho trình phát mới biết nên khởi động có tiếng hay không, tương đương việc unit mới lấy trạng thái từ scope.
+- Demo dùng **Web Audio thật** (tuỳ chọn): mỗi video là một nốt nhạc phát qua `getAudioContext()` dùng chung, `gain` bằng 0 khi tắt tiếng hay dừng. Tắt bộ điều phối rồi bật tiếng hai video là nghe hai nốt chồng nhau.
+
+**Khác bản gốc:** một class thay vì Provider với nhiều ref và gatekeeper; chỉ có biến thể theo nhóm; bỏ các lý do chỉ có nghĩa trong sản phẩm của Facebook (chuyển trình phát, màn che cảnh báo, raid).
+
+## Tại sao không làm cách khác?
+
+- **"Video có tiếng sau cùng thì thắng".** Đơn giản, và Facebook cũng thử (biến thể bỏ qua lý do). Nhưng một video tự phát cuộn vào màn hình sẽ cướp tiếng của video người dùng đang nghe.
+- **Mỗi trình phát tự lắng nghe sự kiện `play` của trình phát khác.** Không có nơi nào giữ lựa chọn của người dùng, và không phân biệt được ai đã tắt tiếng ai.
+- **Một boolean `muted` toàn cục.** Không biểu diễn được "người dùng muốn nghe, nhưng video này đang nhường tiếng cho video kia".
+- **Dùng thuộc tính `muted` của `<video>` làm nguồn sự thật.** Trình duyệt có thể tự tắt tiếng (chính sách autoplay), và `volumechange` không cho biết lý do.
+
+## Edge case và cạm bẫy
+
+- **Video và quảng cáo chèn** phải cùng nhóm, nếu không quảng cáo (tự phát, `commercial_break`) sẽ tự tắt tiếng vì video chính "đang có tiếng" trong tích tắc chuyển giao.
+- **Gỡ đăng ký** phải xoá unit khỏi tập đang có tiếng; nếu không, tập không bao giờ rỗng và mọi video tự phát sau đó đều tự tắt tiếng. Bản gốc xoá nhóm khỏi các map khi nhóm không còn unit nào.
+- **Chính sách autoplay:** bật tiếng bằng code (`video.muted = false`) khi người dùng chưa tương tác có thể làm trình duyệt dừng video. Chỉ đổi scope sang "có tiếng" từ một cử chỉ thật của người dùng.
+- **Picture-in-Picture và tab ẩn:** video trong cửa sổ PiP vẫn có tiếng khi trang bị ẩn; tính nó vào tập đang có tiếng như mọi video khác.
+- **`AudioContext` bị `suspended`** cho tới khi có cử chỉ người dùng; gọi `ctx.resume()` trong handler click (demo làm vậy ở nút "Nghe tiếng thật").
+
+## Dùng trong dự án
+
+Bọc `<video>` vào bộ điều phối:
+
+```tsx
+function useArbitratedVideo(arbiter: AudioArbiter, id: string, groupId = id) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current!;
+    let state: AudioUnitState = { id, groupId, muted: arbiter.initialMuted(), paused: true, volume: arbiter.scope.volume, lastMuteReason: null, lastPlayReason: null };
+    v.muted = state.muted;
+    const reg = arbiter.register(state, {
+      setMuted: (m, r) => { state = { ...state, muted: m, lastMuteReason: r }; v.muted = m; arbiter.update(state); },
+      setVolume: (vol) => { state = { ...state, volume: vol }; v.volume = vol; arbiter.update(state); },
+    });
+    const report = (patch: Partial<AudioUnitState>) => { state = { ...state, ...patch }; arbiter.update(state); };
+    const onPlay = () => report({ paused: false, lastPlayReason: navigator.userActivation?.isActive ? 'user_initiated' : 'autoplay_initiated' });
+    const onPause = () => report({ paused: true });
+    v.addEventListener('play', onPlay);
+    v.addEventListener('pause', onPause);
+    return () => { v.removeEventListener('play', onPlay); v.removeEventListener('pause', onPause); reg.dispose(); };
+  }, [arbiter, id, groupId]);
+  return ref;
+}
+```
+
+`navigator.userActivation.isActive` cho biết sự kiện có xảy ra ngay sau một cử chỉ của người dùng hay không, một cách khá tốt để đoán lý do khi không tự điều khiển được nút play. Nút tắt tiếng của bạn thì gọi `report({ muted, lastMuteReason: 'user_initiated' })`.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { AudioArbiter, type AudioUnitState, type Reason } from './audioArbiter';
+
+function setup() {
+  const a = new AudioArbiter();
+  const st: Record<string, AudioUnitState> = {};
+  const add = (id: string, groupId = 'g' + id) => {
+    st[id] = { id, groupId, muted: a.initialMuted(), paused: true, volume: 1, lastMuteReason: null, lastPlayReason: null };
+    a.register(st[id], {
+      setMuted: (m: boolean, r: Reason) => { st[id] = { ...st[id], muted: m, lastMuteReason: r }; a.update(st[id]); },
+      setVolume: (v: number) => { st[id] = { ...st[id], volume: v }; a.update(st[id]); },
+    });
+  };
+  const act = (id: string, p: Partial<AudioUnitState>) => { st[id] = { ...st[id], ...p }; a.update(st[id]); };
+  return { a, st, add, act };
+}
+
+describe('AudioArbiter', () => {
+  it('tự phát không giành tiếng, người dùng thì giành', () => {
+    const { st, add, act } = setup();
+    add('A'); add('B');
+    act('A', { paused: false, muted: false, lastMuteReason: 'user_initiated' });
+    act('B', { paused: false, muted: false, lastPlayReason: 'autoplay_initiated' });
+    expect([st.A.muted, st.B.muted]).toEqual([false, true]);
+    act('B', { muted: false, lastMuteReason: 'user_initiated' });
+    expect([st.A.muted, st.B.muted]).toEqual([true, false]);
+    expect(st.A.lastMuteReason).toBe('audio_manager_initiated');
+  });
+
+  it('chỉ trả lại tiếng mình đã tắt', () => {
+    const { st, add, act } = setup();
+    add('A'); add('B');
+    act('A', { paused: false, muted: false, lastMuteReason: 'user_initiated' });
+    act('B', { paused: false, muted: false, lastMuteReason: 'user_initiated' });
+    act('A', { paused: true });
+    expect(st.A.muted).toBe(false);                 // bị manager tắt, dừng rồi thì được trả
+    act('B', { muted: true, lastMuteReason: 'user_initiated' });
+    act('B', { paused: true });
+    expect(st.B.muted).toBe(true);                  // người dùng tự tắt thì giữ nguyên
+  });
+
+  it('nhớ lựa chọn cho video sau', () => {
+    const { a, st, add, act } = setup();
+    add('A');
+    act('A', { paused: false, muted: false, lastMuteReason: 'user_initiated' });
+    add('C');
+    expect(st.C.muted).toBe(false);
+    expect(a.scope.muted).toBe(false);
+  });
+
+  it('cùng nhóm không giành tiếng của nhau', () => {
+    const { st, add, act } = setup();
+    add('V', 'g1'); add('Ad', 'g1');
+    act('V', { paused: false, muted: false, lastMuteReason: 'user_initiated' });
+    act('Ad', { paused: false, muted: false, lastPlayReason: 'autoplay_initiated' });
+    expect(st.Ad.muted).toBe(false);
+  });
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **Media Session API** (`navigator.mediaSession`): cho hệ điều hành biết media nào đang phát để hiện nút điều khiển; không điều phối giữa các phần tử trong trang.
+- **Chính sách autoplay** của Chrome, Safari, Firefox: chỉ cho tự phát có tiếng sau tương tác; `navigator.getAutoplayPolicy()` (Firefox, đang được đề xuất cho các trình duyệt khác) cho biết trước có được không.
+- **`navigator.audioSession`** (Safari): khai báo loại âm thanh của trang (`playback`, `transient`, `ambient`) để hệ điều hành biết có nên ngắt nhạc nền.
+- **Trình phát như Video.js, Plyr**: quản lý một trình phát; điều phối nhiều trình phát là việc của ứng dụng.
+- **Instagram, TikTok trên web** dùng quy tắc tương tự: lựa chọn bật tiếng được nhớ khi cuộn sang video tiếp theo.
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (110 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- **#108 Nhiều video, một tiếng: tắt tiếng có lý do** (bài này)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)

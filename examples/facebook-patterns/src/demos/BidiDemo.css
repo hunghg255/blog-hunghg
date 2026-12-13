@@ -1,0 +1,14 @@
+.bidi-demo section { display: grid; gap: 10px; }
+.bidi-demo .bidi-input, .bidi-demo .bidi-one { width: 100%; box-sizing: border-box; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: 15px/1.5 ui-monospace, monospace; }
+.bidi-demo .bidi-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.bidi-demo .bidi-col h3 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.bidi-demo .bidi-para { display: flex; gap: 6px; align-items: baseline; padding: 4px 6px; border-radius: 6px; border: 1px solid transparent; }
+.bidi-demo .bidi-para.changed { border-color: var(--warn); }
+.bidi-demo .bidi-tag { font: 11px ui-monospace, monospace; color: var(--muted); background: var(--surface-2); border-radius: 4px; padding: 0 4px; flex: none; }
+.bidi-demo .bidi-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bidi-demo .bidi-table th, .bidi-demo .bidi-table td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.bidi-demo .bidi-table tr.diff td { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.bidi-demo .bidi-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.bidi-demo .bidi-badge { font: 12px ui-monospace, monospace; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.bidi-demo .bidi-badge.rtl { border-color: var(--warn); }
+.bidi-demo .bidi-badge.ltr { border-color: var(--ok); }

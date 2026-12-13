@@ -1,0 +1,414 @@
+[
+  {
+    "file": "fb-bidi.png",
+    "eyebrow": "FACEBOOK #106",
+    "title": "Bidi: direction per paragraph",
+    "accent": "#1877f2",
+    "fileName": "bidi.ts",
+    "codeLines": [
+      [
+        [
+          "last",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "resolveDir",
+          "#fcd34d"
+        ],
+        [
+          "(text, ",
+          "#b9b9c6"
+        ],
+        [
+          "last",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "firstStrong",
+          "#fcd34d"
+        ],
+        [
+          "('",
+          "#b9b9c6"
+        ],
+        [
+          "123 שלום",
+          "#a5e075"
+        ],
+        [
+          "')",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "/[\\p{Script=Arabic}]/",
+          "#a5e075"
+        ],
+        [
+          "u",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "return ",
+          "#f472b6"
+        ],
+        [
+          "prev",
+          "#ff8a3d"
+        ],
+        [
+          " // same map",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "direction",
+    "results": [
+      [
+        "neutral inherits prev",
+        "#34d399"
+      ],
+      [
+        "memo-friendly map",
+        "#34d399"
+      ],
+      [
+        "astral letters skipped",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-snappy.png",
+    "eyebrow": "FACEBOOK #107",
+    "title": "Compress logs before sending",
+    "accent": "#1877f2",
+    "fileName": "logCompression.ts",
+    "codeLines": [
+      [
+        [
+          "new ",
+          "#f472b6"
+        ],
+        [
+          "CompressionStream",
+          "#fcd34d"
+        ],
+        [
+          "('",
+          "#b9b9c6"
+        ],
+        [
+          "deflate",
+          "#a5e075"
+        ],
+        [
+          "')",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "snappyCompress",
+          "#fcd34d"
+        ],
+        [
+          "(bytes)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "[",
+          "#b9b9c6"
+        ],
+        [
+          "1520",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "\"QPL_POINT\"",
+          "#a5e075"
+        ],
+        [
+          "]",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if ",
+          "#f472b6"
+        ],
+        [
+          "(c > ",
+          "#b9b9c6"
+        ],
+        [
+          "127",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "return null",
+          "#f472b6"
+        ]
+      ]
+    ],
+    "resultName": "payload",
+    "results": [
+      [
+        "47 KB → 4 KB deflate",
+        "#34d399"
+      ],
+      [
+        "delta timestamps",
+        "#34d399"
+      ],
+      [
+        "non-ASCII trace dropped",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-audio-manager.png",
+    "eyebrow": "FACEBOOK #108",
+    "title": "Many videos, one sound",
+    "accent": "#1877f2",
+    "fileName": "audioArbiter.ts",
+    "codeLines": [
+      [
+        [
+          "setMuted",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "true",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "'audio_manager'",
+          "#a5e075"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if ",
+          "#f472b6"
+        ],
+        [
+          "(reason === ",
+          "#b9b9c6"
+        ],
+        [
+          "'user_initiated'",
+          "#a5e075"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "  mute",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "others",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "else ",
+          "#f472b6"
+        ],
+        [
+          "mute",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "self",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "audio",
+    "results": [
+      [
+        "one audible group",
+        "#34d399"
+      ],
+      [
+        "restore only own mutes",
+        "#34d399"
+      ],
+      [
+        "remember user choice",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-idle-callback.png",
+    "eyebrow": "FACEBOOK #109",
+    "title": "requestIdleCallback polyfill",
+    "accent": "#1877f2",
+    "fileName": "idleCallback.ts",
+    "codeLines": [
+      [
+        [
+          "budget",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "1000",
+          "#ff8a3d"
+        ],
+        [
+          " / ",
+          "#b9b9c6"
+        ],
+        [
+          "60",
+          "#ff8a3d"
+        ],
+        [
+          " - ",
+          "#b9b9c6"
+        ],
+        [
+          "2",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "requestAnimationFrame",
+          "#fcd34d"
+        ],
+        [
+          "(run)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "port",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "postMessage",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "null",
+          "#f472b6"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "queue",
+          "#7dd3fc"
+        ],
+        [
+          "[",
+          "#b9b9c6"
+        ],
+        [
+          "id",
+          "#7dd3fc"
+        ],
+        [
+          "] = ",
+          "#b9b9c6"
+        ],
+        [
+          "null",
+          "#f472b6"
+        ]
+      ]
+    ],
+    "resultName": "idle",
+    "results": [
+      [
+        "runs after paint",
+        "#34d399"
+      ],
+      [
+        "budget from refresh rate",
+        "#34d399"
+      ],
+      [
+        "60 Hz before paint",
+        "#f2466b"
+      ]
+    ]
+  }
+]
