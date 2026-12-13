@@ -273,7 +273,7 @@ describe('StorageMutex', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (218 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (224 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -569,6 +569,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#215 Giờ trong ngày vòng qua nửa đêm](/blogs/facebook-time-of-day-wraparound)
 - [#216 Danh sách bạn xếp hạng sẵn](/blogs/facebook-ranked-buddy-list)
 - [#217 Con trỏ lật ảnh trên cửa sổ album](/blogs/facebook-photo-viewer-cursor)
+
+*Phần 35*
+
+- [#218 Một request, nhiều phản hồi](/blogs/facebook-multi-response-transport)
+- [#219 Giới hạn góc nhìn ảnh 360 không trọn vòng](/blogs/facebook-partial-panorama-limits)
+- [#220 Ghi nhiều style qua cssText](/blogs/facebook-style-apply-shorthand)
+- [#221 Cầu postMessage có bản giả chạy sớm](/blogs/facebook-xd-arbiter-buffer-handshake)
+- [#222 Module tải lười giữ mức ưu tiên](/blogs/facebook-deferred-module-priority)
+- [#223 Cây đoạn thời gian từ Resource Timing](/blogs/facebook-resource-timing-segment-tree)
 
 :::
 
