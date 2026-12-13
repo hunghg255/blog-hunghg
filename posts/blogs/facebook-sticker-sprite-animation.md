@@ -348,7 +348,7 @@ describe('stickerSprite', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (206 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (212 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -626,6 +626,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#203 Gửi tín hiệu bằng ảnh và iframe trống](/blogs/facebook-async-signal-nonblocking-iframe)
 - [#204 Giấu địa chỉ link trong thanh chat](/blogs/facebook-quiet-links-status-bar)
 - [#205 Bộ lọc URI đổi tên miền](/blogs/facebook-uri-filter-hostname-rewrite)
+
+*Phần 33*
+
+- [#206 Chia bề rộng dock chat](/blogs/facebook-dock-tabs-width-split)
+- [#207 Đổi khoá cả cây khối Draft.js](/blogs/facebook-draft-rekey-block-tree)
+- [#208 Đếm tương tác người dùng với video](/blogs/facebook-video-interaction-counter)
+- [#209 Chẩn đoán kết nối MQTT](/blogs/facebook-mqtt-connect-diagnosis)
+- [#210 Giữ chỗ đọc khi DOM đổi phía trên](/blogs/facebook-scroll-aware-dom)
+- [#211 Khung xem ảnh vừa màn hình](/blogs/facebook-photo-viewer-best-fit)
 
 :::
 

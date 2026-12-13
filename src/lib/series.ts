@@ -20,7 +20,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'facebook',
     title: 'Học từ mã nguồn Facebook',
     description:
-      'Đọc bundle JavaScript của facebook.com, rút ra 205 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
+      'Đọc bundle JavaScript của facebook.com, rút ra 211 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
     image: 'https://blog.hunghg.me/blogs/fb-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -56,6 +56,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 30: chuỗi hoạt ảnh bù độ trễ để không bị trôi, đại số của hàm easing, đổi mặt cười thành emoji đúng ranh giới và đúng lúc, thanh tua video giữ vị trí khi kéo, khoảng ngày có preset và kỳ so sánh, chạy hàm khi đủ nhiều sự kiện', from: 188, to: 193 },
       { title: 'Phần 31: đường dẫn theo dõi, đo độ trễ realtime, vùng chọn ngược, ảnh mã hoá, nhấp nháy tiêu đề và cây lá của khối chữ', from: 194, to: 199 },
       { title: 'Phần 32: gõ bằng bộ gõ, vùng chọn thành số, kho theo khoá, tín hiệu bằng ảnh, giấu địa chỉ link và bộ lọc tên miền', from: 200, to: 205 },
+      { title: 'Phần 33: chia bề rộng dock chat, đổi khoá cây khối, đếm tương tác video, chẩn đoán MQTT, giữ chỗ đọc và khung xem ảnh', from: 206, to: 211 },
     ],
   },
   'system-design': {
