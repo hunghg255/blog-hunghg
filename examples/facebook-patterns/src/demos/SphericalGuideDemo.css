@@ -1,0 +1,10 @@
+.sgd-view { position: relative; overflow: hidden; max-width: 100%; margin: 12px 0; border: 2px solid var(--accent); border-radius: var(--radius); background: var(--surface); cursor: grab; touch-action: none; user-select: none; }
+.sgd-view.sgd-free { border-color: var(--warn); }
+.sgd-view:active { cursor: grabbing; }
+.sgd-strip { position: absolute; left: 0; top: 0; width: 2880px; height: 360px; background: repeating-linear-gradient(90deg, var(--surface-2) 0 2px, transparent 2px 60px), linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), var(--surface) 50%, color-mix(in srgb, var(--ok) 18%, var(--surface))); will-change: transform; }
+.sgd-mark { position: absolute; transform: translate(-50%, -50%); padding: 6px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; white-space: nowrap; }
+.sgd-badge { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: var(--bg); font-size: 12px; color: var(--muted); }
+.sgd-seek { position: relative; display: flex; align-items: center; gap: 10px; max-width: 520px; font-variant-numeric: tabular-nums; }
+.sgd-seek input { flex: 1; }
+.sgd-ticks { position: absolute; left: 58px; right: 0; top: -6px; height: 6px; pointer-events: none; }
+.sgd-ticks i { position: absolute; width: 2px; height: 6px; background: var(--accent); }

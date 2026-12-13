@@ -1,0 +1,525 @@
+---
+title: 'Học từ Facebook #155: Đọc URL theo kiểu nghi ngờ trước, những chuỗi trông vô hại mà trình duyệt hiểu thành host khác'
+description: 'Mọi URL đi qua lớp URI của Facebook đều được tách bằng regex của RFC 3986 rồi kiểm tra theo một thứ tự cố định: scheme có trong danh sách không, host có ký tự trông giống "/" "?" "#" không, có userinfo không, có dấu "\" khi không có host không, có "//" bị chèn tab ở giữa không. Mỗi phép kiểm tra chặn một cách mà trình duyệt và người đọc hiểu cùng một chuỗi theo hai kiểu khác nhau. Bài này đọc URIAbstractBase, URIRFC3986 và URISchemes, so từng mẫu với new URL() của trình duyệt, và viết lại thành một hàm kiểm tra chuyển hướng an toàn.'
+date: '2026-12-14T02:30'
+series: facebook
+seriesOrder: 155
+author: hunghg255
+image: https://blog.hunghg.me/blogs/fb-safe-uri-parsing.png
+tags: ['facebook', 'security', 'url', 'open-redirect', 'parsing']
+---
+
+Một trang đăng nhập nhận tham số `?next=` để đưa người dùng về trang họ đang xem. Nếu không kiểm tra, kẻ xấu gửi đường link `facebook.com/login?next=https://evil.example`, người dùng đăng nhập xong thì bị đưa sang trang giả. Đó là **open redirect**. Kiểm tra "bắt đầu bằng `/`" thì `//evil.example` lọt qua. Kiểm tra thêm "không bắt đầu bằng `//`" thì `/\t/evil.example` hay `/\evil.example` lọt qua, vì trình duyệt bỏ tab và coi `\` như `/`.
+
+Vấn đề gốc là **người kiểm tra và trình duyệt đọc cùng một chuỗi theo hai cách**. Facebook giải quyết bằng một lớp URI dùng ở khắp nơi: tách chuỗi bằng một regex cố định, rồi từ chối mọi dạng mà hai cách đọc có thể lệch nhau. Bài này đọc lớp đó và viết lại.
+
+> [!TIP]
+> **Tóm tắt**
+> - **Tách bằng regex của RFC 3986** (phụ lục B), sửa hai chỗ: không cho `\` vào phần authority, và có nhánh riêng cho địa chỉ IPv6 trong ngoặc vuông.
+> - **Kiểm tra theo thứ tự**: scheme có trong danh sách cho phép; host không có ký tự lạ (kể cả `／` `？` `＃` toàn chiều rộng); query giải mã được; không có userinfo (`a@b`); không có `\` khi không có host; không có dạng trông như `//` hay scheme bị che; có host thì path phải bắt đầu bằng `/`.
+> - **Danh sách scheme dài** (`http`, `https`, `mailto`, `tel`, `fb`, `fb-messenger`, `intent`, `itms-apps`, `whatsapp`…) nhưng không có `javascript:`.
+> - **Đặt host cũng kiểm tra**: hàm đổi tên miền ném lỗi khi gặp ký tự không an toàn; đổi scheme ngoài danh sách là vi phạm bất biến.
+> - **Hơi quá tay**: chuỗi tương đối như `?next=https://x` bị từ chối vì có `:` trước dấu `/` đầu tiên, dù trình duyệt đọc nó vô hại.
+
+<iframe class="demo-frame" src="/demos/facebook-patterns/index.html?theme=dark#/safe-uri" title="Demo safe-uri" loading="lazy" style="height: 1050px"></iframe>
+
+<p class="demo-links">▶ <a href="/demos/facebook-patterns/index.html#/safe-uri" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns?file=src/lib/safeUri.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/facebook-patterns/src/lib/safeUri.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
+
+Gõ một URL hoặc bấm một dòng trong bảng mẫu. Demo cho thấy bộ kiểm tra nhận hay từ chối (và lý do đầu tiên), các phần đã tách được, và cột "trình duyệt hiểu là" tính bằng `new URL(chuỗi, 'https://www.facebook.com/home')`. Cột cuối là kết quả của `isSafeRedirect` với danh sách host bạn nhập. Những dòng đáng xem nhất là các chuỗi trông như đường dẫn nội bộ mà trình duyệt đưa sang host khác.
+
+## Facebook làm thế nào?
+
+### Tách chuỗi
+
+`URIRFC3986` là một regex dựa trên phụ lục B của RFC 3986, regex "đọc bất kỳ chuỗi nào" mà chuẩn đưa ra. Nó tách scheme, authority (gồm userinfo, host, port), path, query, fragment. Facebook đổi hai chỗ:
+
+- Phần authority không nhận `\`. Trình duyệt coi `\` như `/` trong URL `http(s)`, nên `https://www.facebook.com\@evil.example` với trình duyệt là host `www.facebook.com` và path `/@evil.example`. Regex gốc của RFC sẽ coi `www.facebook.com\` là userinfo và `evil.example` là host. Không cho `\` vào authority là cách đặt ranh giới authority đúng chỗ trình duyệt đặt.
+- Host có thể là địa chỉ IPv6 trong ngoặc vuông, nên dấu `:` bên trong không bị hiểu là bắt đầu port.
+
+### Kiểm tra theo thứ tự
+
+`URIAbstractBase.parse` nhận kết quả tách rồi kiểm tra lần lượt. Ở chế độ "không ném lỗi", phép kiểm tra đầu tiên thất bại làm cả chuỗi bị coi là không hợp lệ:
+
+1. **Scheme** phải có trong danh sách của `URISchemes`. Không có scheme (đường dẫn tương đối) thì qua.
+2. **Host** không được có ký tự trong một tập cố định: ký tự điều khiển, gần hết dấu câu ASCII (trừ `-`, `.`, `:`, `[`, `]`, `_`), các mã "không phải ký tự" của Unicode, và những ký tự **trông giống** `/`, `?`, `#`: `／` `？` `＃` toàn chiều rộng, `﹖` `﹟` cỡ nhỏ, `⁇` `⁈`.
+3. **Query** phải giải mã được; `%E0%A4%A` hỏng thì từ chối.
+4. **Userinfo**: có phần `user@` trong authority thì từ chối. `https://www.facebook.com@evil.example` với trình duyệt là host `evil.example`, còn mắt người đọc thấy "facebook.com" đứng đầu.
+5. **Dấu `\`** trong path khi không có host thì từ chối: `/\evil.example` với trình duyệt là `//evil.example`.
+6. **Trông như protocol-relative**: không có scheme mà chuỗi khớp `^(?:[^/]*:|[\x00-\x1f]*\/[\x00-\x1f]*\/)`, tức có `:` trước dấu `/` đầu tiên (scheme bị che, như `java\tscript:`), hoặc hai dấu `/` có ký tự điều khiển chen vào. Trình duyệt bỏ tab và xuống dòng khỏi URL, nên `/\t/evil.example` thành `//evil.example`.
+7. **Có host thì path phải bắt đầu bằng `/`**: `https://x.com\\@evil.com` sau khi tách có host `x.com` và path bắt đầu bằng `\`.
+
+### Danh sách scheme
+
+`URISchemes` có một danh sách dài: ngoài `http`, `https`, `mailto`, `tel`, `sms` là các scheme để mở ứng dụng (`fb`, `fb-messenger`, `fbrpc`, `intent`, `itms-apps`, `market`, `whatsapp`, `skype`, `oculus` và nhiều nữa), `blob`, `data` cho tệp tạo trong trang, và cả `file`, `ftp`, `webcal`, `chrome-extension`. Hàm kiểm tra so không phân biệt hoa thường và coi scheme rỗng là hợp lệ. Không có `javascript`, `vbscript`. Đây là danh sách **cho phép**, nên scheme mới phải được thêm có chủ đích.
+
+### Sửa URL cũng kiểm tra
+
+Đối tượng URI có các hàm đổi từng phần. `setDomain` kiểm tra host mới với cùng tập ký tự ở bước 2 và ném lỗi nếu không an toàn; `setProtocol` với scheme ngoài danh sách là vi phạm bất biến. Một URI hợp lệ không thể bị biến thành không hợp lệ bằng cách sửa từng phần.
+
+## Bên trong: so với trình duyệt
+
+Thử từng mẫu với `new URL()` trong Node (dùng cùng thuật toán WHATWG URL như trình duyệt), trang gốc `https://www.facebook.com/home`:
+
+| Chuỗi | Trình duyệt hiểu là | Facebook |
+| --- | --- | --- |
+| `//evil.example/login` | host `evil.example` | từ chối (trông như protocol-relative) |
+| `/\t/evil.example` | host `evil.example` | từ chối |
+| `/\evil.example` | host `evil.example` | từ chối (dấu `\`) |
+| `https://www.facebook.com@evil.example/login` | host `evil.example` | từ chối (userinfo) |
+| `https://www.facebook.com\@evil.example` | host `www.facebook.com`, path `/@evil.example` | từ chối (path không bắt đầu bằng `/`) |
+| `https://evil.example／x.facebook.com` | URL không hợp lệ | từ chối (ký tự host) |
+| `?next=https://evil.example` | cùng trang, chỉ đổi query | từ chối (có `:` trước `/` đầu tiên) |
+
+Hai dòng đáng bàn:
+
+- `https://evil.example／x.facebook.com`: trình duyệt hiện đại báo URL không hợp lệ, vì khi chuẩn hoá tên miền theo IDNA, `／` toàn chiều rộng được ánh xạ thành `/`, ký tự bị cấm trong host. Nếu một bộ kiểm tra chỉ so đuôi chuỗi (`endsWith('.facebook.com')`) thì nó nhận chuỗi này; thứ cứu người dùng là trình duyệt. Facebook không trông vào việc trình duyệt nào cũng từ chối, và chặn ngay từ tập ký tự.
+- `?next=https://evil.example`: đây là một URL tương đối chỉ có query, hoàn toàn vô hại. Bộ kiểm tra từ chối vì nó có `:` trước dấu `/` đầu tiên. Đổi lại là một quy tắc rất đơn giản và không bao giờ nhận nhầm. Với một hàm kiểm tra chuyển hướng, sai theo hướng này là chấp nhận được.
+
+## Viết lại
+
+::: spoiler `src/lib/safeUri.ts`: regex RFC 3986, danh sách scheme, tập ký tự host, kiểm tra theo thứ tự, chuyển hướng an toàn
+
+```ts /**
+ * Đọc URL "nghi ngờ trước": tách theo regex của RFC 3986, rồi từ chối những dạng
+ * mà trình duyệt hiểu khác với người đọc: scheme lạ (javascript:), userinfo
+ * (a@b), host có ký tự trông giống "/" "?" "#", dấu "\" khi không có host,
+ * và "//" bị chèn tab hay xuống dòng ở giữa.
+ * Ý tưởng từ URIAbstractBase, URIRFC3986 và URISchemes của Facebook.
+ * Đây là bản viết lại, không phải mã của Meta.
+ */
+
+export interface UriParts {
+  scheme: string | null;
+  authority: string | null;
+  userinfo: string | null;
+  host: string | null;
+  port: number | null;
+  path: string;
+  query: string | null;
+  fragment: string | null;
+  /** Có scheme mà không có "//host", như mailto:x hay tel:123. */
+  isGeneric: boolean;
+}
+
+/** Regex tách URL theo phụ lục B của RFC 3986, thêm nhánh cho IPv6 trong ngoặc vuông và không cho "\" vào authority. */
+const RFC3986 = /^([^:/?#]+:)?(\/\/([^\\/?#@]*@)?(\[[A-Fa-f0-9:.]+\]|[^\\/?#:]*)(:[0-9]*)?)?([^?#]*)(\?[^#]*)?(#.*)?/;
+
+export function parseRfc3986(input: string): UriParts | null {
+  if (input.trim() === '') return null;
+  const m = RFC3986.exec(input);
+  if (!m) return null;
+  const scheme = m[1] ? m[1].slice(0, -1) : null;
+  const authority = m[2] ? m[2].slice(2) : null;
+  const portText = m[5] ? m[5].slice(1) : '';
+  return {
+    scheme,
+    authority,
+    userinfo: m[3] ? m[3].slice(0, -1) : null,
+    host: m[2] ? m[4] : null,
+    port: portText ? parseInt(portText, 10) : null,
+    path: m[6] ?? '',
+    query: m[7] ? m[7].slice(1) : null,
+    fragment: m[8] ? m[8].slice(1) : null,
+    isGeneric: authority === null && !!scheme,
+  };
+}
+
+/** Danh sách scheme được phép, ngắn hơn nhiều so với của Facebook (họ có cả fb-messenger, itms-apps...). Không có javascript, vbscript. */
+export const DEFAULT_SCHEMES = ['http', 'https', 'mailto', 'tel', 'sms', 'blob', 'data', 'wss'] as const;
+
+export function isAllowedScheme(scheme: string | null, allowed: readonly string[] = DEFAULT_SCHEMES): boolean {
+  return scheme == null || scheme === '' || allowed.includes(scheme.toLowerCase());
+}
+
+/**
+ * Ký tự không được có trong host: ký tự điều khiển, dấu câu ASCII trừ "-" "." ":" "[" "]" "_",
+ * các mã "không phải ký tự" của Unicode, và những ký tự trông như "/" "?" "#"
+ * (＃ ／ ？ ﹖ ﹟ ⁇ ⁈). Trình duyệt chuẩn hoá tên miền theo IDNA, nên "／" có thể thành "/".
+ * Cùng tập ký tự với regex của Facebook.
+ */
+export const UNSAFE_HOST = /[\x00-\x2c\x2f\x3b-\x40\x5c\x5e\x60\x7b-\x7f﷐-﷯￰-￿⁇⁈﹖﹟＃／？]/;
+
+/**
+ * Không có scheme mà chuỗi lại trông như có: "[^/]*:" trước dấu "/" đầu tiên,
+ * hoặc hai dấu "/" bị chèn ký tự điều khiển ("/\t/evil.com"). Trình duyệt bỏ tab
+ * và xuống dòng khỏi URL, nên chuỗi đó thành "//evil.com".
+ */
+const LOOKS_PROTOCOL_RELATIVE = /^(?:[^/]*:|[\x00-\x1f]*\/[\x00-\x1f]*\/)/;
+
+export type Reason =
+  | 'empty'
+  | 'scheme'
+  | 'host-chars'
+  | 'query'
+  | 'userinfo'
+  | 'backslash'
+  | 'protocol-relative'
+  | 'path-without-slash';
+
+export const REASON_TEXT: Record<Reason, string> = {
+  empty: 'chuỗi rỗng',
+  scheme: 'scheme không nằm trong danh sách cho phép',
+  'host-chars': 'host có ký tự không an toàn',
+  query: 'query không giải mã được',
+  userinfo: 'có userinfo (phần trước @)',
+  backslash: 'không có host mà path có dấu \\',
+  'protocol-relative': 'trông như URL bắt đầu bằng // hoặc có scheme bị che',
+  'path-without-slash': 'có host mà path không bắt đầu bằng /',
+};
+
+/** Đọc query kiểu a=1&b=2, ném lỗi nếu có %xx hỏng (như bộ đọc query của Facebook). */
+export function parseQuery(query: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!query) return out;
+  for (const pair of query.split('&')) {
+    if (!pair) continue;
+    const eq = pair.indexOf('=');
+    const key = decodeURIComponent((eq < 0 ? pair : pair.slice(0, eq)).replace(/\+/g, ' '));
+    out[key] = eq < 0 ? '' : decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' '));
+  }
+  return out;
+}
+
+export type CheckResult = { ok: true; uri: UriParts; query: Record<string, string> } | { ok: false; reason: Reason };
+
+/**
+ * Kiểm tra theo đúng thứ tự của URIAbstractBase.parse ở chế độ không ném lỗi.
+ * Trả về lý do đầu tiên khiến chuỗi bị từ chối.
+ */
+export function checkUri(raw: string, schemes: readonly string[] = DEFAULT_SCHEMES): CheckResult {
+  const input = raw.trim();
+  if (input === '') return { ok: false, reason: 'empty' };
+  const uri = parseRfc3986(input) ?? { scheme: null, authority: null, userinfo: null, host: null, port: null, path: '', query: null, fragment: null, isGeneric: false };
+  if (!isAllowedScheme(uri.scheme, schemes)) return { ok: false, reason: 'scheme' };
+  if (UNSAFE_HOST.test(uri.host ?? '')) return { ok: false, reason: 'host-chars' };
+  let query: Record<string, string>;
+  try {
+    query = parseQuery(uri.query ?? '');
+  } catch {
+    return { ok: false, reason: 'query' };
+  }
+  if (uri.userinfo !== null) return { ok: false, reason: 'userinfo' };
+  if (!uri.host && uri.path.includes('\\')) return { ok: false, reason: 'backslash' };
+  if (!uri.scheme && LOOKS_PROTOCOL_RELATIVE.test(input)) return { ok: false, reason: 'protocol-relative' };
+  if (uri.host && uri.path && !uri.path.startsWith('/')) return { ok: false, reason: 'path-without-slash' };
+  return { ok: true, uri, query };
+}
+
+export function tryParseUri(raw: string, schemes?: readonly string[]): UriParts | null {
+  const r = checkUri(raw, schemes);
+  return r.ok ? r.uri : null;
+}
+
+/**
+ * Dùng cho ?next=... sau khi đăng nhập: chỉ nhận đường dẫn tương đối bắt đầu bằng "/"
+ * (không phải "//"), hoặc URL http(s) có host nằm trong danh sách.
+ */
+export function isSafeRedirect(raw: string, allowedHosts: readonly string[]): boolean {
+  const r = checkUri(raw, ['http', 'https']);
+  if (!r.ok) return false;
+  const { uri } = r;
+  if (!uri.scheme && uri.authority === null) return uri.path.startsWith('/') || uri.path === '';
+  const host = (uri.host ?? '').toLowerCase();
+  return allowedHosts.some((h) => host === h || host.endsWith(`.${h}`));
+}```
+
+:::
+
+## Đi qua code
+
+- **`parseRfc3986(input)`** dùng regex của Facebook (không `\` trong authority, nhánh IPv6) và trả các phần đã tách, cộng cờ `isGeneric` cho dạng `mailto:x` không có `//`.
+- **`DEFAULT_SCHEMES`** ngắn hơn nhiều so với bản gốc, chỉ giữ các scheme web phổ biến. **`isAllowedScheme`** so không phân biệt hoa thường; không có scheme thì qua.
+- **`UNSAFE_HOST`** là cùng tập ký tự với bản gốc.
+- **`parseQuery`** giải mã `a=1&b=2` bằng `decodeURIComponent`, ném lỗi với `%` hỏng.
+- **`checkUri(raw, schemes)`** chạy bảy phép kiểm tra theo đúng thứ tự trên và trả lý do đầu tiên (`scheme`, `host-chars`, `query`, `userinfo`, `backslash`, `protocol-relative`, `path-without-slash`). **`REASON_TEXT`** là câu giải thích cho từng lý do.
+- **`tryParseUri`** trả các phần hoặc `null`, như chế độ không ném lỗi.
+- **`isSafeRedirect(raw, allowedHosts)`** chỉ cho `http`, `https`; nhận đường dẫn tương đối bắt đầu bằng `/` (dạng `//` đã bị chặn ở bước 6), hoặc URL tuyệt đối có host đúng bằng một host trong danh sách hay là tên miền con của nó.
+
+## Tại sao không làm cách khác?
+
+- **Chỉ dùng `new URL()` rồi so `url.host`.** Đây là cách tốt nhất khi bạn có `new URL` và biết trang gốc: lấy đúng cách hiểu của trình duyệt. Nhưng code chạy trên máy chủ (hay trên trình duyệt cũ) có thể dùng bộ đọc URL khác với trình duyệt của người dùng. Từ chối mọi dạng mơ hồ thì không cần hai bộ đọc đồng ý với nhau.
+- **Regex "URL hợp lệ".** Không có regex nào bắt được mọi biến thể trình duyệt chấp nhận. Cách của Facebook ngược lại: tách bằng regex đơn giản, rồi **từ chối** các dạng có vấn đề. Danh sách từ chối ngắn và có lý do cho từng mục.
+- **Danh sách chặn scheme** (`javascript`, `data`, `vbscript`). Luôn có biến thể (`JaVaScRiPt:`, `java\tscript:`, scheme mới). Danh sách cho phép không có vấn đề này.
+- **So chuỗi `endsWith('.facebook.com')`.** Không thấy userinfo, không thấy ký tự toàn chiều rộng, không thấy `\`.
+
+## Edge case và cạm bẫy
+
+- **Khoảng trắng đầu cuối.** Trình duyệt bỏ khoảng trắng và ký tự điều khiển ở hai đầu URL. Bản viết lại `trim()` trước khi kiểm tra; quên bước này thì `" javascript:..."` có thể lọt qua phép tách scheme.
+- **Hoa thường của scheme và host.** `HTTPS://` và `WWW.FACEBOOK.COM` là hợp lệ; so sánh sau khi đổi về chữ thường.
+- **Tên miền con.** `evil-facebook.com` kết thúc bằng `facebook.com` nhưng không phải tên miền con. So `host === h || host.endsWith('.' + h)`.
+- **Punycode.** Tên miền quốc tế có thể nhìn giống tên miền thật (`faceb00k`, ký tự Cyrillic). Bộ kiểm tra ký tự không chặn được đồng hình; danh sách host cho phép mới chặn được.
+- **Mã hoá hai lần.** `%2F%2Fevil.example` sau một lần giải mã thành `//evil.example`. Nếu ở đâu đó trong chuỗi xử lý giải mã thêm một lần, kiểm tra lại sau lần giải mã cuối.
+- **Chuyển hướng phía máy chủ.** Header `Location` được trình duyệt đọc theo cùng thuật toán, nên mọi điều ở trên áp dụng cho chuyển hướng 302 như cho `location.href`.
+
+## Dùng trong dự án
+
+```ts
+import { checkUri, isSafeRedirect, REASON_TEXT } from './safeUri';
+
+// Sau khi đăng nhập:
+const next = new URLSearchParams(location.search).get('next') ?? '/';
+location.assign(isSafeRedirect(next, ['example.com']) ? next : '/');
+
+// Trước khi render một link do người dùng nhập:
+const r = checkUri(userInput);
+if (!r.ok) showError(`Link không hợp lệ: ${REASON_TEXT[r.reason]}`);
+else renderLink(userInput);
+```
+
+Trên máy chủ, làm cả hai: `checkUri` để từ chối dạng mơ hồ, rồi `new URL(next, origin)` và so `url.origin` với origin của bạn, để có cách hiểu giống trình duyệt.
+
+## Kiểm thử
+
+::: spoiler Ví dụ test (bản phác, không có trong repo)
+
+```ts
+import { checkUri, isSafeRedirect } from './safeUri';
+
+const reason = (s: string) => {
+  const r = checkUri(s);
+  return r.ok ? 'ok' : r.reason;
+};
+
+test('các dạng dẫn sang host khác', () => {
+  expect(reason('//evil.example')).toBe('protocol-relative');
+  expect(reason('/\t/evil.example')).toBe('protocol-relative');
+  expect(reason('/\\evil.example')).toBe('backslash');
+  expect(reason('https://www.facebook.com@evil.example')).toBe('userinfo');
+  expect(reason('https://evil.example／x.facebook.com')).toBe('host-chars');
+  expect(reason('javascript:alert(1)')).toBe('scheme');
+});
+
+test('chuyển hướng', () => {
+  expect(isSafeRedirect('/groups/1', ['facebook.com'])).toBe(true);
+  expect(isSafeRedirect('https://m.facebook.com/x', ['facebook.com'])).toBe(true);
+  expect(isSafeRedirect('https://evil-facebook.com', ['facebook.com'])).toBe(false);
+  expect(isSafeRedirect('?next=https://evil.example', ['facebook.com'])).toBe(false);
+});
+```
+
+:::
+
+## So với thư viện và chuẩn web
+
+- **WHATWG URL Standard** là thuật toán trình duyệt dùng; `new URL()` và `URL.canParse()` cho đúng cách hiểu đó. Đặc tả nói rõ trình duyệt bỏ tab, xuống dòng và coi `\` như `/` với các scheme đặc biệt, là nguồn gốc của hầu hết mẫu ở trên.
+- **RFC 3986** phụ lục B là regex tách mà Facebook dựa vào; nó cố ý chấp nhận mọi chuỗi, việc kiểm tra là phần của ứng dụng.
+- **OWASP** có một trang hướng dẫn về "Unvalidated Redirects and Forwards" khuyên dùng danh sách cho phép và đường dẫn tương đối, đúng như `isSafeRedirect`.
+- **DOMPurify** và các thư viện làm sạch HTML có phép kiểm tra URL riêng cho `href` (chặn `javascript:` và các biến thể); dùng chúng khi URL đi vào HTML.
+- Trong series: [#73](/blogs/facebook-autolink-safe-truncate) (tự nhận URL trong văn bản), [#77](/blogs/facebook-referrer-linkshim-url-scrub) (linkshim và xoá token trên URL).
+
+---
+
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (158 bài, đọc theo thứ tự).
+
+::: spoiler Xem nhanh danh sách bài trong series
+
+*Phần 1*
+
+- [Mở đầu: cách đọc code minify của Facebook](/blogs/learn-from-facebook-source-code)
+- [#1 Dùng chung IntersectionObserver + infinite scroll](/blogs/facebook-shared-intersection-observer)
+- [#2 useViewportDuration: đo thời gian thực sự được xem](/blogs/facebook-use-viewport-duration)
+- [#3 Preload code + data khi hover](/blogs/facebook-preload-on-hover)
+- [#4 Toast manager với external store](/blogs/facebook-toast-manager)
+- [#5 Network status + heartbeat backoff](/blogs/facebook-network-status-heartbeat)
+- [#6 ErrorGuard: bắt lỗi theo ngữ cảnh](/blogs/facebook-error-guard)
+- [#7 Banzai: gom log theo lô + sendBeacon](/blogs/facebook-batch-logger)
+- [#8 Focus trap + Esc theo layer](/blogs/facebook-focus-trap)
+
+*Phần 2*
+
+- [#9 Mẹo calc(… * 9999): container query, line-clamp, mũi tên carousel bằng CSS](/blogs/facebook-css-9999-trick)
+- [#10 Thanh cuộn tuỳ biến bằng CSS 3D](/blogs/facebook-css-3d-scrollbar)
+- [#11 Modal cuộn bằng window, giữ vị trí trang nền](/blogs/facebook-document-scroll-modal)
+- [#12 Popover, tooltip group và hovercard](/blogs/facebook-popover-tooltip)
+- [#13 Primitive Pressable + focus-visible](/blogs/facebook-pressable)
+- [#14 Tab "Xem thêm" + sticky header bằng IntersectionObserver](/blogs/facebook-priority-tabs-sticky-header)
+- [#15 Avatar khoét mask, gradient Messenger, skeleton steps()](/blogs/facebook-visual-tricks)
+- [#16 Khung chat không giật](/blogs/facebook-chat-scroller)
+- [#17 Thuật toán chọn bố cục collage ảnh](/blogs/facebook-photo-collage-layout)
+- [#18 Keep-alive tab trong SPA](/blogs/facebook-keep-alive-tabs)
+- [#19 Tự đo Visual Completion & interaction tracing](/blogs/facebook-visual-completion)
+- [#20 Router SPA bền bỉ & tải chunk có retry](/blogs/facebook-spa-router-resilient-loading)
+
+*Phần 3*
+
+- [#21 Smart Compose: gợi ý chữ mờ khi gõ](/blogs/facebook-smart-compose-ghost-text)
+- [#22 MQTT ngay trong trình duyệt, tự chuyển sang long-poll](/blogs/facebook-mqtt-in-browser)
+- [#23 Đo thời gian dùng bằng bitmap 64 giây](/blogs/facebook-time-spent-bitmap)
+- [#24 Bảng reaction nhấn giữ rồi trượt](/blogs/facebook-reaction-press-slide)
+- [#25 Tìm kiếm gấp dấu, phiên âm và highlight đầu từ](/blogs/facebook-search-diacritics-tokenize)
+- [#26 Ring buffer biết trace nào đã mất log](/blogs/facebook-trace-ring-buffer)
+- [#27 Engine animation JS: một vòng rAF và solver cubic-bezier](/blogs/facebook-keyframes-loop-cubic-bezier)
+- [#28 Bootloader: bitmap tài nguyên đã tải, chỉ reload khi cần](/blogs/facebook-bootloader-bitmap-consistency)
+- [#29 Nhận biết click do screen reader tạo ra](/blogs/facebook-virtual-cursor-detection)
+- [#30 Tải trước feed theo chất lượng mạng, đoán hạng thiết bị](/blogs/facebook-network-aware-prefetch)
+- [#31 Hàng đợi gửi tin chat giữ đúng thứ tự](/blogs/facebook-ordered-send-queue)
+- [#32 Gộp lời gọi API trong cùng một tick](/blogs/facebook-api-batcher)
+- [#33 Resize ảnh trong pool Web Worker](/blogs/facebook-jpeg-resize-worker-pool)
+- [#34 Crop ảnh theo nhiều khuôn mặt](/blogs/facebook-face-aware-crop)
+- [#35 Kéo-thả sắp xếp và vùng thả file không nhấp nháy](/blogs/facebook-flicker-free-drag-drop)
+- [#36 Tiện ích UI: fade-out, sticky event, hàm huỷ được](/blogs/facebook-ui-utility-hooks)
+- [#37 Hạ tầng nhỏ: cookie, hash lỗi, prefetch khi chuột dừng](/blogs/facebook-small-infra-cookie-hash-idle)
+
+*Phần 4–6*
+
+- [#38 Đồng bộ tin nhắn: phát hiện lỗ seqID và fetch bù theo tầng](/blogs/facebook-messenger-sync-seqid-gaps)
+- [#39 OTID: ID tin nhắn kiểu Snowflake sinh ở client](/blogs/facebook-otid-client-snowflake)
+- [#40 QPL: lấy mẫu từ lúc bắt đầu, đo RTT gửi tin đầu-cuối](/blogs/facebook-qpl-send-rtt)
+- [#41 Bộ điều phối request bảy chế độ gộp và chống trùng](/blogs/facebook-request-dispatcher-modes)
+- [#42 Thread list theo mốc thời gian, cookie presence có version](/blogs/facebook-threadlist-ranged-presence)
+- [#43 Composer dạng plugin: reducer, dirty checker, chuỗi kiểm tra](/blogs/facebook-plugin-composer)
+- [#44 Thanh toán bất đồng bộ: subscribe trước, poll dự phòng](/blogs/facebook-async-checkout)
+- [#45 Validate số thẻ: sửa lỗi gõ, dải BIN, Luhn](/blogs/facebook-card-validation)
+- [#46 Lịch chọn khoảng ngày: bo góc dải chọn, phím đủ bộ, RTL](/blogs/facebook-range-calendar-a11y)
+- [#47 Giờ mở cửa theo tuần: qua đêm, gộp khoảng, phần bù](/blogs/facebook-weekly-hours-intervals)
+- [#48 Tiến độ đăng realtime: giữ event chờ snapshot, watchdog](/blogs/facebook-realtime-publish-snapshot)
+- [#49 Tiền tệ theo đơn vị nhỏ nhất và ô nhập tiền](/blogs/facebook-currency-minor-units)
+- [#50 Sửa hàng loạt Empty/Uniform/Mixed, seen/read bằng 2 bit](/blogs/facebook-bulk-edit-seen-bits)
+- [#51 Phát hiện script lạ hook vào hàm native](/blogs/facebook-native-hook-detection)
+- [#52 localStorage tự dọn khi đầy quota](/blogs/facebook-quota-aware-storage)
+- [#53 Cache tuyến do server phân giải, chờ sẵn promise](/blogs/facebook-route-cache-prefetch)
+- [#54 Lưới phím mũi tên 2D và focus không làm cuộn trang](/blogs/facebook-focus-table-grid)
+- [#55 Tách emoji bằng máy trạng thái](/blogs/facebook-emoji-segmentation)
+- [#56 Đọc trước ghi sau trong một frame, con tự biết vị trí](/blogs/facebook-read-then-write-dom)
+- [#57 Hàng đợi lệnh cho video và stream sắp lại chunk](/blogs/facebook-video-command-queue)
+
+*Phần 7–10*
+
+- [#58 Ước lượng băng thông EWMA: loại outlier, nhớ qua phiên](/blogs/facebook-bandwidth-ewma-estimator)
+- [#59 ABR theo độ tự tin phát và cắt bậc bitrate theo MOS](/blogs/facebook-abr-playback-confidence)
+- [#60 Prefetch segment dự đoán từ manifest, parse hộp sidx](/blogs/facebook-dash-predicted-segments)
+- [#61 Đọc metadata MP4/MOV ngay trên client](/blogs/facebook-mp4-metadata-client)
+- [#62 Upload tiếp tục được: offset, hash dedupe, phát hiện treo](/blogs/facebook-resumable-upload)
+- [#63 Fenwick tree: chọn ngẫu nhiên có trọng số và offset dòng](/blogs/facebook-fenwick-weighted-random)
+- [#64 Vạch trục số và trục thời gian "đẹp"](/blogs/facebook-nice-axis-ticks)
+- [#65 Damerau-Levenshtein theo dải chéo và tự sửa tên gõ sai](/blogs/facebook-damerau-levenshtein)
+- [#66 PRNG có seed, shuffle tái lập và lấy mẫu trace](/blogs/facebook-seeded-prng-sampling)
+- [#67 Cặp min/max-heap tái dùng vị trí trong danh sách ảo](/blogs/facebook-dual-heap-buffer-set)
+- [#68 Memo nhiều đối số bằng Map/WeakMap và interning object](/blogs/facebook-multikey-memo-interning)
+- [#69 Thống kê cửa sổ trượt và đại số khoảng thời gian](/blogs/facebook-moving-stat-intervals)
+- [#70 Int64 từ hai số 32-bit, decode UTF, offset theo code point](/blogs/facebook-int64-utf-codepoints)
+- [#71 Engine múi giờ IANA trên client, phát hiện lệch giờ](/blogs/facebook-client-iana-timezone)
+- [#72 Tự cài semver range](/blogs/facebook-semver-range)
+- [#73 Auto-link URL, cắt chữ an toàn, giới hạn LaTeX](/blogs/facebook-autolink-safe-truncate)
+- [#74 Parser query kiểu PHP chống prototype pollution](/blogs/facebook-php-query-serializer)
+- [#75 Popover tự lật theo phần tràn nhỏ nhất](/blogs/facebook-popover-auto-flip)
+- [#76 Tiền tố for(;;) chống JSON hijacking, đọc stream](/blogs/facebook-csrf-prefix-streaming)
+- [#77 Chống lộ Referer, linkshim, xoá token trên URL](/blogs/facebook-referrer-linkshim-url-scrub)
+- [#78 setImmediate bằng postMessage, gom delta chuột theo frame](/blogs/facebook-setimmediate-mouse-batching)
+- [#79 Phát hiện crash qua heartbeat, dò proxy cache hỏng](/blogs/facebook-crash-heartbeat-proxy-check)
+- [#80 DPR vào cookie cho ảnh @2x, che khoá trong log](/blogs/facebook-dpr-cookie-secret-redaction)
+- [#81 Flux waitFor tự viết và proxy có đệm](/blogs/facebook-flux-dispatch-buffered-proxy)
+- [#82 Crop đúng tỉ lệ, xoay sticker bằng ma trận](/blogs/facebook-image-crop-rotation-geometry)
+
+*Phần 11–15*
+
+- [#83 Chia subdomain giữa các tab bằng lease, long-poll theo bảng trạng thái](/blogs/facebook-tab-subdomain-lease-longpoll)
+- [#84 MQTT QoS1: giữ publish chờ ack, gửi lại khi kết nối lại](/blogs/facebook-mqtt-qos1-republish)
+- [#85 Cache Promise gộp request, cache lỗi ngắn, đua dữ liệu nhúng sẵn](/blogs/facebook-promise-cache-preload-race)
+- [#86 Lịch retry: backoff có trần, Fibonacci, báo lỗi CDN mỗi N ngày](/blogs/facebook-retry-backoff-schedules)
+- [#87 Giữ nguyên tham chiếu nhánh dữ liệu không đổi](/blogs/facebook-relay-recycle-nodes)
+- [#88 Store optimistic: copy-on-write, rollback rồi áp lại](/blogs/facebook-relay-optimistic-store)
+- [#89 Chỉ mục subscription theo record, hàng đợi task theo chiều sâu](/blogs/facebook-relay-subscription-index)
+- [#90 Phân trang connection: cursor khớp đầu, edge không trùng](/blogs/facebook-relay-connection-pagination)
+- [#91 Profiler kiểu middleware và memo selector có lấy mẫu kiểm tra](/blogs/facebook-profiler-middleware-memo-check)
+- [#92 Đọc EBML/WebM Cues để tìm byte range của segment](/blogs/facebook-webm-ebml-cues)
+- [#93 Stream HTTP Range tạm dừng được, tải tiếp đúng byte](/blogs/facebook-pausable-range-stream)
+- [#94 Bảng khoảng thời gian gắn nhãn và nhảy qua lỗ buffer](/blogs/facebook-tagged-time-ranges-gaps)
+- [#95 Gom chunk cho SourceBuffer, đồng bộ video bằng playbackRate](/blogs/facebook-sourcebuffer-video-sync)
+- [#96 Gom tin nhắn thành cụm, vạch ngày và avatar đã xem](/blogs/facebook-message-grouping)
+- [#97 Bao nhiêu tab chat vừa màn hình, chuỗi luật mở tab](/blogs/facebook-chat-tab-policy)
+- [#98 Phím tắt Markdown trong editor, Backspace để hoàn tác](/blogs/facebook-markdown-shortcuts-editor)
+- [#99 Offset theo code point hay UTF-16: bốn bug cùng một gốc](/blogs/facebook-codepoint-offset-bugs)
+- [#100 Typeahead không nhảy: cache tiền tố, chặn reflow, khoá hover](/blogs/facebook-typeahead-stable-results)
+- [#101 Hit-test trên canvas bằng phát lại path, nét đứt và cung Bézier](/blogs/facebook-canvas-hit-regions)
+- [#102 Vòng tròn theo mét trên bản đồ Mercator](/blogs/facebook-mercator-meter-circles)
+- [#103 Dò tính năng trình duyệt: ảnh EXIF 2×1, getter bẫy, scrollbar](/blogs/facebook-feature-probe-tricks)
+- [#104 Bug định dạng số và kiểm tra dữ liệu theo locale](/blogs/facebook-locale-validation-bugs)
+- [#105 Dispose cho đúng: idle callback, splice(-1), xoá nhầm key](/blogs/facebook-dispose-leak-bugs)
+
+*Phần 16*
+
+- [#106 Hướng chữ cho từng đoạn: ký tự mạnh, thừa hướng, chữ ngoài BMP](/blogs/facebook-bidi-paragraph-direction)
+- [#107 Nén log: Snappy bằng JS, CompressionStream, trace delta](/blogs/facebook-snappy-log-compression)
+- [#108 Nhiều video, một tiếng: tắt tiếng có lý do](/blogs/facebook-audio-manager-one-sound)
+- [#109 requestIdleCallback tự viết: chạy sau khi vẽ](/blogs/facebook-request-idle-callback-polyfill)
+
+*Phần 17*
+
+- [#110 Sticker động: sprite sheet, chống lem viền, phát hiện WebP động](/blogs/facebook-sticker-sprite-animation)
+- [#111 Hot Like: giữ để to dần, ba nấc, và một cuộc đua khi thả tay](/blogs/facebook-hot-like-hold)
+- [#112 Bảng chọn sticker: nhớ tab, danh sách gần đây, lỗi trong từng ô](/blogs/facebook-sticker-picker)
+- [#113 Video nào được tự phát: chuỗi luật và phép so sánh có vùng hoà](/blogs/facebook-video-autoplay-rules)
+- [#114 Chuẩn hoá cuộn chuột: ba đời sự kiện, một lỗi dấu, gom theo khung hình](/blogs/facebook-normalize-wheel)
+- [#115 @keyframes sinh lúc chạy: ghi nhớ luật, chạy lại bằng reflow](/blogs/facebook-runtime-keyframes)
+
+*Phần 18*
+
+- [#116 Mention không cần @: chuỗi chiến lược và regex chỉ hiểu A-Z](/blogs/facebook-mention-strategies)
+- [#117 "5 phút trước" cho cả trang: một bộ hẹn giờ, giờ của server](/blogs/facebook-relative-timestamp)
+- [#118 LRU có hạn dùng bằng một bit: cơ hội thứ hai](/blogs/facebook-expiring-lru-cache)
+- [#119 Định dạng tin nhắn Messenger: regex có biên, bong bóng code](/blogs/facebook-messenger-formatting)
+- [#120 Khoá giữa các tab bằng localStorage: ghi, đợi, đọc lại](/blogs/facebook-storage-mutex)
+- [#121 Màu da và giới tính emoji: vị trí của FE0F](/blogs/facebook-emoji-skin-tone)
+
+*Phần 19*
+
+- [#122 "Đang nhập..." trong chat: bộ hẹn giờ lười, một giây chờ](/blogs/facebook-typing-indicator)
+- [#123 Hàng đợi sống trong RAM, xuống localStorage khi tab ẩn](/blogs/facebook-persisted-queue)
+- [#124 Rút gọn số "1,2K": kiểm tra tràn khi làm tròn](/blogs/facebook-compact-number)
+- [#125 Chặn bão log: một dòng cảnh báo thay cho ngàn dòng](/blogs/facebook-log-suppressor)
+- [#126 Sắp xếp tự nhiên: Ad 2 trước Ad 10](/blogs/facebook-natural-sort)
+- [#127 Đoán văn bản có phải markdown bằng regex rẻ](/blogs/facebook-markdown-detect)
+
+*Phần 20*
+
+- [#128 Ảnh thu nhỏ từ video: chọn khung có JPEG dài nhất](/blogs/facebook-video-thumbnails)
+- [#129 Tự phát hiện video kẹt, không tin sự kiện waiting](/blogs/facebook-buffering-detector)
+- [#130 Một suất tải cho cả trang: hàng đợi ưu tiên cho video](/blogs/facebook-download-priority-queue)
+- [#131 Đồng hồ dùng chung: đếm thời gian xem một lần](/blogs/facebook-shared-stopwatch)
+- [#132 Chỉ mục ngược cho ô tìm bạn bè, giao bằng bộ đếm](/blogs/facebook-local-typeahead-index)
+- [#133 Gộp lời gọi, backoff √2 và thử lại có điều kiện dừng](/blogs/facebook-promise-rate-limit-retry)
+
+*Phần 21*
+
+- [#134 Phím tắt theo lớp, và bộ lọc "đang gõ thì thôi"](/blogs/facebook-keyboard-shortcut-layers)
+- [#135 Regex hashtag cho mọi hệ chữ](/blogs/facebook-hashtag-unicode-regex)
+- [#136 Sự kiện giữa các tab qua localStorage](/blogs/facebook-cross-tab-events)
+- [#137 Ghép danh sách và thời lượng để dịch được](/blogs/facebook-list-duration-format)
+- [#138 Sao chép có đường lùi, Ctrl+K kiểu Emacs](/blogs/facebook-clipboard-kill-ring)
+- [#139 Bốn cái pool: object, khung hình, canvas, kích thước ảnh](/blogs/facebook-object-canvas-pools)
+
+*Phần 22*
+
+- [#140 Phát hiện chế độ tương phản cao bằng viền hai màu](/blogs/facebook-high-contrast-detect)
+- [#141 Theo dõi kích thước bằng iframe vô hình](/blogs/facebook-element-resize-iframe)
+- [#142 Textarea tự giãn bằng ô gương](/blogs/facebook-textarea-autosize-mirror)
+- [#143 Khung vùng chọn và thanh công cụ nổi](/blogs/facebook-selection-rect-toolbar)
+- [#144 Thanh tiến trình giả và dung lượng tệp](/blogs/facebook-fake-progress-file-size)
+- [#145 Backspace, xoá từ và Ctrl+T theo grapheme](/blogs/facebook-editor-word-commands)
+
+*Phần 23*
+
+- [#146 Popover ở cuối trang, Tab đi như nằm cạnh nút mở](/blogs/facebook-popover-inline-tab-order)
+- [#147 Web Push: đồng bộ mỗi lần tải trang, bấm thông báo về đúng tab](/blogs/facebook-web-push-registration)
+- [#148 Xin license DRM qua EME](/blogs/facebook-eme-drm-license)
+- [#149 Dán HTML vào editor: parse trơ, đổi thẻ thành khối](/blogs/facebook-draft-paste-html)
+- [#150 Một trình phát, nhiều chỗ hiển thị](/blogs/facebook-portable-video-places)
+- [#151 Cache tải trước video dùng một lần](/blogs/facebook-video-prefetch-cache)
+
+*Phần 24*
+
+- [#152 IntersectionObserver dự phòng, tự đo hình giao](/blogs/facebook-intersection-observer-fallback)
+- [#153 Đường dẫn hướng cho video 360 độ](/blogs/facebook-360-video-guide-path)
+- [#154 Nhiều luồng yêu cầu trên một kết nối MQTT](/blogs/facebook-request-streams-mqtt)
+- **#155 Đọc URL theo kiểu nghi ngờ trước** (bài này)
+- [#156 Xoá chữ quanh @nhắc tên: ba kiểu thay đổi của thực thể](/blogs/facebook-draft-entity-mutability)
+- [#157 Lấy localStorage cho chắc, để máy chủ quyết định dọn gì](/blogs/facebook-safe-web-storage)
+
+:::
+
+Code + demo: [`examples/facebook-patterns`](https://github.com/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns) · [Mở trên StackBlitz](https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/facebook-patterns)
+
+
+
+

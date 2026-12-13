@@ -1,0 +1,5 @@
+.wsd-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin: 8px 0 12px; }
+.wsd-bar span { display: block; height: 100%; background: var(--accent); transition: width 0.2s; }
+.wsd-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+.wsd-table th, .wsd-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.wsd-table .muted { color: var(--muted); }
