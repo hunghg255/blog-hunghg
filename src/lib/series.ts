@@ -75,6 +75,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 49: thả cả thư mục vào trang, cảnh báo Self-XSS trong console, chuỗi đã dịch giả làm chuỗi, che mờ cả trang trừ một phần tử, cấu hình tooltip từ data-* và lịch sử ngôn ngữ trong cookie', from: 302, to: 307 },
       { title: 'Phần 50: callback đúng một lần cho request CORS, ghi nhận khi phần tử hiện trọn vẹn, menu mở khi rê chuột, đóng popover khi khung cuộn trôi đi, menu chọn một và chọn nhiều, giữ con trỏ khi đổi sang soạn thảo khối', from: 308, to: 313 },
       { title: 'Phần 51: huỷ vùng trang kéo theo mọi vùng bên trong, bật tắt behavior theo lớp, nghe nhiều store mà tính lại một lần, thông báo desktop thay nhau theo tag, nháp ô soạn bài giữ tệp đang tải, số bình luận đổi ngay mà chuỗi hiển thị không lệch', from: 314, to: 319 },
+      { title: 'Phần 52: ghép ô soạn thành chuỗi và range mention không lệch, bộ nhớ snapshot cho debugger time travel, điều khiển toàn màn hình cho trình phát video, giới hạn HD, UHD và ngưỡng MOS cho rendition, kiểm link, email và số trong form bán hàng, nút B sáng hay tắt và kiểu chờ của Draft.js', from: 320, to: 325 },
     ],
   },
   'system-design': {

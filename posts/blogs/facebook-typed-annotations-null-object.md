@@ -420,7 +420,7 @@ describe('annotations', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (320 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (326 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -869,6 +869,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#317 Thông báo desktop thay nhau theo tag](/blogs/facebook-notification-tag-replace)
 - [#318 Nháp ô soạn bài giữ tệp đang tải](/blogs/facebook-composer-draft-resume)
 - [#319 Số bình luận và chuỗi hiển thị](/blogs/facebook-comment-count-display)
+
+*Phần 52*
+
+- [#320 Ghép ô soạn thành chuỗi và range mention](/blogs/facebook-draft-text-entities)
+- [#321 Bộ nhớ snapshot cho debugger time travel](/blogs/facebook-debug-snapshot-ring)
+- [#322 Điều khiển toàn màn hình cho trình phát video](/blogs/facebook-fullscreen-controller)
+- [#323 Giới hạn HD, UHD và ngưỡng MOS](/blogs/facebook-rendition-restrictions)
+- [#324 Kiểm link, email và số trong form bán hàng](/blogs/facebook-commerce-string-checks)
+- [#325 Nút B sáng hay tắt và kiểu chờ](/blogs/facebook-current-inline-style)
 
 :::
 

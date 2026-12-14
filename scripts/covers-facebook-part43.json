@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-draft-text-entities.png",
+    "eyebrow": "FACEBOOK #320",
+    "title": "Editor text and mention ranges",
+    "accent": "#1877f2",
+    "fileName": "draftToText.ts",
+    "codeLines": [
+      [
+        [
+          "toText",
+          "#7dd3fc"
+        ],
+        [
+          "(blocks, transformers)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// offsets measured on the joined string",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "ranges",
+    "results": [
+      [
+        "only the first \"@[\" escaped",
+        "#ff8a3d"
+      ],
+      [
+        "emoji shifts later ranges",
+        "#ff8a3d"
+      ],
+      [
+        "every range on its mention",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-debug-snapshot-ring.png",
+    "eyebrow": "FACEBOOK #321",
+    "title": "Snapshot memory for a time-travel debugger",
+    "accent": "#1877f2",
+    "fileName": "snapshotRing.ts",
+    "codeLines": [
+      [
+        [
+          "ring.resize",
+          "#7dd3fc"
+        ],
+        [
+          "(3)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// keep the newest N snapshots",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "resize",
+    "results": [
+      [
+        "length += drops newest",
+        "#ff8a3d"
+      ],
+      [
+        "holes at the end",
+        "#ff8a3d"
+      ],
+      [
+        "newest N kept, no holes",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-fullscreen-controller.png",
+    "eyebrow": "FACEBOOK #322",
+    "title": "Fullscreen control for a video player",
+    "accent": "#1877f2",
+    "fileName": "fullscreenController.ts",
+    "codeLines": [
+      [
+        [
+          "controller.set",
+          "#7dd3fc"
+        ],
+        [
+          "(true)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// one event name, Promise<boolean>",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "fullscreen",
+    "results": [
+      [
+        "isSupported always false",
+        "#ff8a3d"
+      ],
+      [
+        "listener fires twice",
+        "#ff8a3d"
+      ],
+      [
+        "one change, one call",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-rendition-restrictions.png",
+    "eyebrow": "FACEBOOK #323",
+    "title": "HD, UHD and MOS limits on renditions",
+    "accent": "#1877f2",
+    "fileName": "renditionFilters.ts",
+    "codeLines": [
+      [
+        [
+          "applyAll",
+          "#7dd3fc"
+        ],
+        [
+          "(ladder, restrictions)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// fall back to the best, not the last",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "restrict",
+    "results": [
+      [
+        "last item depends on order",
+        "#ff8a3d"
+      ],
+      [
+        "no MOS leaves one rendition",
+        "#ff8a3d"
+      ],
+      [
+        "clear fallback, ABR kept",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-commerce-string-checks.png",
+    "eyebrow": "FACEBOOK #324",
+    "title": "Checking links, emails and numbers",
+    "accent": "#1877f2",
+    "fileName": "commerceStrings.ts",
+    "codeLines": [
+      [
+        [
+          "isValidUrl",
+          "#7dd3fc"
+        ],
+        [
+          "('https://shop.vn/a%20b')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// new URL + per-label host check",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "validate",
+    "results": [
+      [
+        "%20 rejected",
+        "#ff8a3d"
+      ],
+      [
+        "a..b.com accepted",
+        "#ff8a3d"
+      ],
+      [
+        "punycode, trimmed, safe ints",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-current-inline-style.png",
+    "eyebrow": "FACEBOOK #325",
+    "title": "Is the Bold button on?",
+    "accent": "#1877f2",
+    "fileName": "currentInlineStyle.ts",
+    "codeLines": [
+      [
+        [
+          "currentStyle",
+          "#7dd3fc"
+        ],
+        [
+          "(editorState)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// char before caret, override survives Enter",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "toolbar",
+    "results": [
+      [
+        "first char decides range",
+        "#ff8a3d"
+      ],
+      [
+        "mixed shows as on",
+        "#ff8a3d"
+      ],
+      [
+        "all / some / none",
+        "#34d399"
+      ]
+    ]
+  }
+]
