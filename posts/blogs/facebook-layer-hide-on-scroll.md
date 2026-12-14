@@ -315,7 +315,7 @@ describe('layerScrollHide', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (314 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (320 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -755,6 +755,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - **#311 Đóng popover khi khung cuộn trôi đi** (bài này)
 - [#312 Menu chọn một và chọn nhiều](/blogs/facebook-selectable-menu-modes)
 - [#313 Giữ con trỏ khi đổi sang soạn thảo khối](/blogs/facebook-caret-flat-to-blocks)
+
+*Phần 51*
+
+- [#314 Huỷ vùng trang kéo theo vùng bên trong](/blogs/facebook-pagelet-destroy-tree)
+- [#315 Bật tắt behavior theo lớp](/blogs/facebook-behavior-subclass-id)
+- [#316 Nghe nhiều store, tính lại một lần](/blogs/facebook-store-coalesce-recalc)
+- [#317 Thông báo desktop thay nhau theo tag](/blogs/facebook-notification-tag-replace)
+- [#318 Nháp ô soạn bài giữ tệp đang tải](/blogs/facebook-composer-draft-resume)
+- [#319 Số bình luận và chuỗi hiển thị](/blogs/facebook-comment-count-display)
 
 :::
 

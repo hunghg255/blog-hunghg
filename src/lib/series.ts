@@ -74,6 +74,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 48: đóng băng sâu và cập nhật sâu, toạ độ có hệ viewport/document, placeholder vẫn hiện khi focus, chọn lại cùng tệp, chặn bôi đen chữ theo vùng và khoá tỉ lệ với điểm ảnh thật', from: 296, to: 301 },
       { title: 'Phần 49: thả cả thư mục vào trang, cảnh báo Self-XSS trong console, chuỗi đã dịch giả làm chuỗi, che mờ cả trang trừ một phần tử, cấu hình tooltip từ data-* và lịch sử ngôn ngữ trong cookie', from: 302, to: 307 },
       { title: 'Phần 50: callback đúng một lần cho request CORS, ghi nhận khi phần tử hiện trọn vẹn, menu mở khi rê chuột, đóng popover khi khung cuộn trôi đi, menu chọn một và chọn nhiều, giữ con trỏ khi đổi sang soạn thảo khối', from: 308, to: 313 },
+      { title: 'Phần 51: huỷ vùng trang kéo theo mọi vùng bên trong, bật tắt behavior theo lớp, nghe nhiều store mà tính lại một lần, thông báo desktop thay nhau theo tag, nháp ô soạn bài giữ tệp đang tải, số bình luận đổi ngay mà chuỗi hiển thị không lệch', from: 314, to: 319 },
     ],
   },
   'system-design': {
