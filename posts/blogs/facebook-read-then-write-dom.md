@@ -519,7 +519,7 @@ describe('createDomBatcher', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (284 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (290 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -914,6 +914,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#281 Câu trả lời mẫu có ô điền](/blogs/facebook-saved-reply-tokens)
 - [#282 Đổi store thành Promise](/blogs/facebook-store-to-promise)
 - [#283 Ghép hàm so sánh](/blogs/facebook-comparator-factories)
+
+*Phần 46*
+
+- [#284 Kéo hay bấm theo ngưỡng](/blogs/facebook-drag-click-threshold)
+- [#285 Thời lượng không dùng tháng trung bình](/blogs/facebook-duration-average-month)
+- [#286 Xoay ảnh 360 theo cuộn](/blogs/facebook-360-scroll-parallax)
+- [#287 Tên trong dòng đã thu hồi tin nhắn](/blogs/facebook-unsent-message-label)
+- [#288 Mốc thời gian phụ đề](/blogs/facebook-caption-timestamps)
+- [#289 Di chuyển khối trong cây Draft.js](/blogs/facebook-draft-move-block)
 
 :::
 
