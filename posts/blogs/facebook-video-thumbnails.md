@@ -483,7 +483,7 @@ describe('video thumbnails', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (278 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (284 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -869,6 +869,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#275 Cắt chữ không cắt đôi range](/blogs/facebook-partition-text-ranges)
 - [#276 Ô nhập mốc thời gian](/blogs/facebook-clock-timestamp-input)
 - [#277 Hook state lưu localStorage](/blogs/facebook-stored-state-hook)
+
+*Phần 45*
+
+- [#278 Trộn bình luận theo giây video](/blogs/facebook-merge-comments-video-time)
+- [#279 Video tự lặp có giới hạn](/blogs/facebook-video-loop-limit)
+- [#280 Cập nhật chờ thread về](/blogs/facebook-delayed-thread-updates)
+- [#281 Câu trả lời mẫu có ô điền](/blogs/facebook-saved-reply-tokens)
+- [#282 Đổi store thành Promise](/blogs/facebook-store-to-promise)
+- [#283 Ghép hàm so sánh](/blogs/facebook-comparator-factories)
 
 :::
 

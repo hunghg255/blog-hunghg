@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-merge-comments-video-time.png",
+    "eyebrow": "FACEBOOK #278",
+    "title": "Merge comment pages by video second",
+    "accent": "#1877f2",
+    "fileName": "mergeByTimestamp.ts",
+    "codeLines": [
+      [
+        [
+          "mergeByTime",
+          "#7dd3fc"
+        ],
+        [
+          "(page1, page2)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// two pointers, dedupe by id",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "merged",
+    "results": [
+      [
+        "no-time comment: lost mid, kept at tail",
+        "#ff8a3d"
+      ],
+      [
+        "same second: left first",
+        "#34d399"
+      ],
+      [
+        "out-of-order input counted",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-video-loop-limit.png",
+    "eyebrow": "FACEBOOK #279",
+    "title": "Video loops with a play limit",
+    "accent": "#1877f2",
+    "fileName": "videoLoop.ts",
+    "codeLines": [
+      [
+        [
+          "new LoopController",
+          "#7dd3fc"
+        ],
+        [
+          "({ maxPlays: 3 })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// plays 3 times in total",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "loop",
+    "results": [
+      [
+        "max 0 → loops forever",
+        "#ff8a3d"
+      ],
+      [
+        "isLooping derived from count",
+        "#34d399"
+      ],
+      [
+        "option registry for plugins",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-delayed-thread-updates.png",
+    "eyebrow": "FACEBOOK #280",
+    "title": "Hold updates until the thread loads",
+    "accent": "#1877f2",
+    "fileName": "delayedDispatch.ts",
+    "codeLines": [
+      [
+        [
+          "delayed.handle",
+          "#7dd3fc"
+        ],
+        [
+          "(update)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// queue per thread, flush in order",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "order",
+    "results": [
+      [
+        "shared queue: #3 before #1",
+        "#ff8a3d"
+      ],
+      [
+        "one fetch per thread",
+        "#34d399"
+      ],
+      [
+        "fetch failed: drop and log",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-saved-reply-tokens.png",
+    "eyebrow": "FACEBOOK #281",
+    "title": "Saved replies with {{name}} fields",
+    "accent": "#1877f2",
+    "fileName": "replyTokens.ts",
+    "codeLines": [
+      [
+        [
+          "fillTokens",
+          "#7dd3fc"
+        ],
+        [
+          "(text, values)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// one pass, values inserted verbatim",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "sent",
+    "results": [
+      [
+        "$$5 becomes $5 with replace",
+        "#ff8a3d"
+      ],
+      [
+        "{{constructor}} → undefined",
+        "#ff8a3d"
+      ],
+      [
+        "missing keys reported",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-store-to-promise.png",
+    "eyebrow": "FACEBOOK #282",
+    "title": "Turn a Flux store into a Promise",
+    "accent": "#1877f2",
+    "fileName": "storePromise.ts",
+    "codeLines": [
+      [
+        [
+          "whenLoaded",
+          "#7dd3fc"
+        ],
+        [
+          "(store, read)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// subscribe first, then read",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "promise",
+    "results": [
+      [
+        "done but empty: hangs forever",
+        "#ff8a3d"
+      ],
+      [
+        "abort and timeout",
+        "#34d399"
+      ],
+      [
+        "no listener left behind",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-comparator-factories.png",
+    "eyebrow": "FACEBOOK #283",
+    "title": "Compose sort comparators",
+    "accent": "#1877f2",
+    "fileName": "comparators.ts",
+    "codeLines": [
+      [
+        [
+          "nullsLast",
+          "#7dd3fc"
+        ],
+        [
+          "(textCompare, 'desc')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// empty cells stay last",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "sort",
+    "results": [
+      [
+        "cmp(null, null) returned 1",
+        "#ff8a3d"
+      ],
+      [
+        "item2 before item10",
+        "#34d399"
+      ],
+      [
+        "three sort rules checked",
+        "#34d399"
+      ]
+    ]
+  }
+]
