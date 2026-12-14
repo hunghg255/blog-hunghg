@@ -386,7 +386,7 @@ Test thứ hai là kịch bản "bấm tắt rồi bật nhanh, cái đầu lỗ
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (254 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (260 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -736,6 +736,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#251 Đọc URL theo bảng kiểu của route](/blogs/facebook-typed-route-parse)
 - [#252 Cổng chuyển dần sang endpoint mới](/blogs/facebook-endpoint-migration-gate)
 - [#253 Tìm emoji theo từ đồng nghĩa](/blogs/facebook-emoji-synonym-search)
+
+*Phần 41*
+
+- [#254 Tua lại trạng thái debug của video](/blogs/facebook-debug-history-time-travel)
+- [#255 Lọc lỗi theo cửa sổ và gắn trọng số](/blogs/facebook-error-sampling-weight)
+- [#256 Video dự phòng khi tab không hoạt động](/blogs/facebook-video-fallback-inactive-tab)
+- [#257 Chọn số vạch trục cho nhãn không trùng](/blogs/facebook-tick-label-collision)
+- [#258 LRU xoá trong O(1) bằng số thế hệ](/blogs/facebook-lru-generation-clear)
+- [#259 Cắt chữ nhiều nút bằng tìm nhị phân](/blogs/facebook-binary-search-ellipsis)
 
 :::
 

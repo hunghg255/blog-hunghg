@@ -20,7 +20,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'facebook',
     title: 'Học từ mã nguồn Facebook',
     description:
-      'Đọc bundle JavaScript của facebook.com, rút ra 253 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
+      'Đọc bundle JavaScript của facebook.com, rút ra 259 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
     image: 'https://blog.hunghg.me/blogs/fb-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -64,6 +64,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 38: đồng hồ "x phút trước" hẹn đúng lần đổi chữ, cổng quyết định báo tin nhắn, chuỗi nguồn dự phòng cho request Relay, chính sách thử lại của Graph API, trang bình luận có cờ ẩn hiện và id cuộc trò chuyện có kiểu', from: 236, to: 241 },
       { title: 'Phần 39: số đỏ trên biểu tượng thông báo và lịch sử số đếm, so hai ảnh chụp danh sách bình luận, tìm trong cuộc trò chuyện với tin lính canh, cửa sổ cuộc gọi bắt tay bằng hai nonce, bộ chọn ngày điền dần và dàn phẳng interaction trace', from: 242, to: 247 },
       { title: 'Phần 40: log luồng đăng bài có video, tóm tắt cuộc gọi qua lần tải lại, timeout theo tốc độ khi gửi từng phần, đọc URL theo bảng kiểu của route, cổng chuyển dần sang endpoint mới và tìm emoji theo từ đồng nghĩa', from: 248, to: 253 },
+      { title: 'Phần 41: tua lại trạng thái debug của video, lọc lỗi theo cửa sổ và gắn trọng số, video dự phòng khi tab không hoạt động, chọn số vạch trục cho nhãn không trùng, LRU xoá trong O(1) bằng số thế hệ và cắt chữ nhiều nút bằng tìm nhị phân', from: 254, to: 259 },
     ],
   },
   'system-design': {
