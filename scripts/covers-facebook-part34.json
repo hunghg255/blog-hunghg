@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-webgl-canvas-pool.png",
+    "eyebrow": "FACEBOOK #266",
+    "title": "A capped pool of WebGL canvases",
+    "accent": "#1877f2",
+    "fileName": "glCanvasPool.ts",
+    "codeLines": [
+      [
+        [
+          "pool.get",
+          "#7dd3fc"
+        ],
+        [
+          "(id, { beforeLost })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "full: hand over oldest",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "contexts",
+    "results": [
+      [
+        "one context per canvas",
+        "#ff8a3d"
+      ],
+      [
+        "limit per group",
+        "#34d399"
+      ],
+      [
+        "reuse instead of create",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-code-use-monitor.png",
+    "eyebrow": "FACEBOOK #267",
+    "title": "Finding who still calls legacy code",
+    "accent": "#1877f2",
+    "fileName": "codeUseMonitor.ts",
+    "codeLines": [
+      [
+        [
+          "monitor",
+          "#7dd3fc"
+        ],
+        [
+          "('legacy_api', data)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "owners from fiber.return",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "record",
+    "results": [
+      [
+        "raw values leak",
+        "#ff8a3d"
+      ],
+      [
+        "shape only: {a=...}",
+        "#34d399"
+      ],
+      [
+        "sampled, deduped",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-async-dom-commands.png",
+    "eyebrow": "FACEBOOK #268",
+    "title": "DOM commands sent with the response",
+    "accent": "#1877f2",
+    "fileName": "asyncDom.ts",
+    "codeLines": [
+      [
+        [
+          "invokeDomOps",
+          "#7dd3fc"
+        ],
+        [
+          "(ops, relativeTo)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "[cmd, selector, rel, content]",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "ops",
+    "results": [
+      [
+        "eval from server",
+        "#ff8a3d"
+      ],
+      [
+        "scoped to clicked node",
+        "#34d399"
+      ],
+      [
+        "skip missing, keep going",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-route-specificity-sort.png",
+    "eyebrow": "FACEBOOK #269",
+    "title": "Route table sorted by specificity",
+    "accent": "#1877f2",
+    "fileName": "routeSpecificity.ts",
+    "codeLines": [
+      [
+        [
+          "compareRouteExpressions",
+          "#7dd3fc"
+        ],
+        [
+          "(a, b)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "literal < \\d < regex",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "match",
+    "results": [
+      [
+        "declaration order bugs",
+        "#ff8a3d"
+      ],
+      [
+        "most specific first",
+        "#34d399"
+      ],
+      [
+        "binary insert",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-fbt-token-punctuation.png",
+    "eyebrow": "FACEBOOK #270",
+    "title": "Tokens without doubled punctuation",
+    "accent": "#1877f2",
+    "fileName": "substituteTokens.ts",
+    "codeLines": [
+      [
+        [
+          "substituteTokens",
+          "#7dd3fc"
+        ],
+        [
+          "(tpl, args)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "{name}. + 'Yahoo!'",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "text",
+    "results": [
+      [
+        "'Yahoo!.'",
+        "#ff8a3d"
+      ],
+      [
+        "'Yahoo!'",
+        "#34d399"
+      ],
+      [
+        "elements via \\u0017",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-props-stringifier-key.png",
+    "eyebrow": "FACEBOOK #271",
+    "title": "A cache key from props",
+    "accent": "#1877f2",
+    "fileName": "propsStringifier.ts",
+    "codeLines": [
+      [
+        [
+          "makeStringifier",
+          "#7dd3fc"
+        ],
+        [
+          "(hashProps)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "arrays by content",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "key",
+    "results": [
+      [
+        "'1' == 1, NaN missed",
+        "#ff8a3d"
+      ],
+      [
+        "objects by identity",
+        "#34d399"
+      ],
+      [
+        "LRU or WeakMap",
+        "#34d399"
+      ]
+    ]
+  }
+]

@@ -446,7 +446,7 @@ describe('resourceTiming', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (266 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (272 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -814,6 +814,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#263 Đếm khung rớt của animation](/blogs/facebook-animation-frame-drop-log)
 - [#264 Gộp sâu với chiến lược mảng](/blogs/facebook-merge-deep-strategies)
 - [#265 Dispatcher đăng ký store tường minh](/blogs/facebook-explicit-store-registration)
+
+*Phần 43*
+
+- [#266 Pool canvas WebGL có giới hạn](/blogs/facebook-webgl-canvas-pool)
+- [#267 Theo dõi nơi còn gọi code cũ](/blogs/facebook-code-use-monitor)
+- [#268 Lệnh DOM gửi kèm response](/blogs/facebook-async-dom-commands)
+- [#269 Bảng route sắp theo độ cụ thể](/blogs/facebook-route-specificity-sort)
+- [#270 Thay token không lặp dấu câu](/blogs/facebook-fbt-token-punctuation)
+- [#271 Khoá cache từ props](/blogs/facebook-props-stringifier-key)
 
 :::
 
