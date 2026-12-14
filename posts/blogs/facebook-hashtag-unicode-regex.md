@@ -316,7 +316,7 @@ describe('hashtag', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (248 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (254 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -657,6 +657,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#245 Cửa sổ cuộc gọi bắt tay bằng hai nonce](/blogs/facebook-call-popup-nonce-handshake)
 - [#246 Bộ chọn ngày điền dần và phép kẹp theo tầng](/blogs/facebook-partial-date-picker-clamp)
 - [#247 Dàn phẳng interaction trace cho profiler](/blogs/facebook-interaction-trace-flatten)
+
+*Phần 40*
+
+- [#248 Log luồng đăng bài có video](/blogs/facebook-video-post-flow-funnel)
+- [#249 Tóm tắt cuộc gọi qua lần tải lại](/blogs/facebook-call-summary-persist)
+- [#250 Timeout theo tốc độ khi gửi từng phần](/blogs/facebook-upload-chunk-adaptive-timeout)
+- [#251 Đọc URL theo bảng kiểu của route](/blogs/facebook-typed-route-parse)
+- [#252 Cổng chuyển dần sang endpoint mới](/blogs/facebook-endpoint-migration-gate)
+- [#253 Tìm emoji theo từ đồng nghĩa](/blogs/facebook-emoji-synonym-search)
 
 :::
 
