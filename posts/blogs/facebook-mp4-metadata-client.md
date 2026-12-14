@@ -911,7 +911,7 @@ describe('validateUpload', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (290 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (296 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -1315,6 +1315,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#287 Tên trong dòng đã thu hồi tin nhắn](/blogs/facebook-unsent-message-label)
 - [#288 Mốc thời gian phụ đề](/blogs/facebook-caption-timestamps)
 - [#289 Di chuyển khối trong cây Draft.js](/blogs/facebook-draft-move-block)
+
+*Phần 47*
+
+- [#290 EventEmitter khi đang phát](/blogs/facebook-emitter-reentry)
+- [#291 Giờ hẹn theo múi giờ của tiệm](/blogs/facebook-shop-time-label)
+- [#292 Ô hạn dùng thẻ MM/YY](/blogs/facebook-card-expiry-input)
+- [#293 Đọc trường JSON theo đường dẫn](/blogs/facebook-path-field-parser)
+- [#294 So hai vùng nhắm quảng cáo](/blogs/facebook-location-spec-equal)
+- [#295 Tự đọc chuỗi ISO 8601](/blogs/facebook-iso-date-parse)
 
 :::
 

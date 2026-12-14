@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-emitter-reentry.png",
+    "eyebrow": "FACEBOOK #290",
+    "title": "EventEmitter while emitting",
+    "accent": "#1877f2",
+    "fileName": "emitterReentry.ts",
+    "codeLines": [
+      [
+        [
+          "createEmitter",
+          "#7dd3fc"
+        ],
+        [
+          "({ onError })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// active flag + current stack",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "emit",
+    "results": [
+      [
+        "removeAll mid-emit: rest still ran",
+        "#ff8a3d"
+      ],
+      [
+        "nested emit: current listener kept",
+        "#34d399"
+      ],
+      [
+        "stale remove() hits nothing",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-shop-time-label.png",
+    "eyebrow": "FACEBOOK #291",
+    "title": "Appointment time in the shop zone",
+    "accent": "#1877f2",
+    "fileName": "shopTimeLabel.ts",
+    "codeLines": [
+      [
+        [
+          "appointmentLabel",
+          "#7dd3fc"
+        ],
+        [
+          "(ms, { shopZone })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// day + clock + offset, one zone",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "label",
+    "results": [
+      [
+        "\"Ngày mai, 22:00 (CST)\"",
+        "#ff8a3d"
+      ],
+      [
+        "\"Ngày mai, 09:00 (UTC-6)\"",
+        "#34d399"
+      ],
+      [
+        "next quarter: 10:00 -> 10:15",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-card-expiry-input.png",
+    "eyebrow": "FACEBOOK #292",
+    "title": "MM/YY you can still delete",
+    "accent": "#1877f2",
+    "fileName": "cardExpiry.ts",
+    "codeLines": [
+      [
+        [
+          "formatExpiry",
+          "#7dd3fc"
+        ],
+        [
+          "(raw, { deleting })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// \"4/27\" -> \"04/27\", not \"42/7\"",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "expiry",
+    "results": [
+      [
+        "\"04/\" + Backspace: stuck",
+        "#ff8a3d"
+      ],
+      [
+        "\"13\" -> \"01/3\"",
+        "#34d399"
+      ],
+      [
+        "tax id: \"|\" no longer a separator",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-path-field-parser.png",
+    "eyebrow": "FACEBOOK #293",
+    "title": "Read JSON fields by path",
+    "accent": "#1877f2",
+    "fileName": "fieldParser.ts",
+    "codeLines": [
+      [
+        [
+          "p.nullable.array",
+          "#7dd3fc"
+        ],
+        [
+          "(data, ['counts'], num)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// MISSING is not false",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "fields",
+    "results": [
+      [
+        "filter(Boolean) dropped the 0",
+        "#ff8a3d"
+      ],
+      [
+        "[0, 0, 3] kept",
+        "#34d399"
+      ],
+      [
+        "skipped item reported at tabs[1]",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-location-spec-equal.png",
+    "eyebrow": "FACEBOOK #294",
+    "title": "Did the ad audience change?",
+    "accent": "#1877f2",
+    "fileName": "locationSpecEqual.ts",
+    "codeLines": [
+      [
+        [
+          "diffLocationSpecs",
+          "#7dd3fc"
+        ],
+        [
+          "(saved, draft)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// meters, pins as a multiset",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "diff",
+    "results": [
+      [
+        "2nd pin 55 m away: Save stays off",
+        "#ff8a3d"
+      ],
+      [
+        "custom_locations changed",
+        "#34d399"
+      ],
+      [
+        "\"10\" equals \"10 mile\"",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-iso-date-parse.png",
+    "eyebrow": "FACEBOOK #295",
+    "title": "Parse ISO 8601 strictly",
+    "accent": "#1877f2",
+    "fileName": "isoDateParse.ts",
+    "codeLines": [
+      [
+        [
+          "parseIsoDate",
+          "#7dd3fc"
+        ],
+        [
+          "('…01.13Z')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// no float, no guessed zone",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "date",
+    "results": [
+      [
+        ".13 s read as 129 ms",
+        "#ff8a3d"
+      ],
+      [
+        "\"2026-1-5\" -> null",
+        "#34d399"
+      ],
+      [
+        "no offset -> null unless assumed",
+        "#34d399"
+      ]
+    ]
+  }
+]

@@ -20,7 +20,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'facebook',
     title: 'Học từ mã nguồn Facebook',
     description:
-      'Đọc bundle JavaScript của facebook.com, rút ra 289 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
+      'Đọc bundle JavaScript của facebook.com, rút ra 295 kỹ thuật frontend và viết lại bằng React + TypeScript, mỗi bài có demo chạy ngay trong bài.',
     image: 'https://blog.hunghg.me/blogs/fb-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -70,6 +70,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 44: hai hàm so sâu, debounce chạy đầu, JSON-RPC hai chiều với iframe, cắt chữ không cắt đôi range, ô nhập mốc thời gian và hook state lưu localStorage', from: 272, to: 277 },
       { title: 'Phần 45: trộn bình luận theo giây video, video tự lặp có giới hạn, cập nhật chờ thread về, câu trả lời mẫu có ô điền, đổi store thành Promise và ghép hàm so sánh', from: 278, to: 283 },
       { title: 'Phần 46: kéo hay bấm theo ngưỡng, thời lượng không dùng tháng trung bình, xoay ảnh 360 theo cuộn, tên trong dòng đã thu hồi tin nhắn, mốc thời gian phụ đề và di chuyển khối trong cây Draft.js', from: 284, to: 289 },
+      { title: 'Phần 47: EventEmitter khi đang phát, giờ hẹn theo múi giờ của tiệm, ô hạn dùng thẻ MM/YY, đọc trường JSON theo đường dẫn, so hai vùng nhắm quảng cáo và tự đọc chuỗi ISO 8601', from: 290, to: 295 },
     ],
   },
   'system-design': {
