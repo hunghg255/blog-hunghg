@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-deep-freeze.png",
+    "eyebrow": "FACEBOOK #296",
+    "title": "Deep freeze and deep set",
+    "accent": "#1877f2",
+    "fileName": "deepFreeze.ts",
+    "codeLines": [
+      [
+        [
+          "deepFreeze",
+          "#7dd3fc"
+        ],
+        [
+          "(state, report)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// WeakSet + skip typed arrays",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "freeze",
+    "results": [
+      [
+        "cycle: legacy RangeError",
+        "#ff8a3d"
+      ],
+      [
+        "Uint8Array skipped, not thrown",
+        "#34d399"
+      ],
+      [
+        "setDeep shares unchanged branches",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-dom-point.png",
+    "eyebrow": "FACEBOOK #297",
+    "title": "Points that know their space",
+    "accent": "#1877f2",
+    "fileName": "domPoint.ts",
+    "codeLines": [
+      [
+        [
+          "toSpace",
+          "#7dd3fc"
+        ],
+        [
+          "(p, 'viewport', scroll)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// point - point = vec, same space only",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "between",
+    "results": [
+      [
+        "size + pos lost its space",
+        "#ff8a3d"
+      ],
+      [
+        "mouse - button off by scrollY",
+        "#ff8a3d"
+      ],
+      [
+        "'viewpoint' now throws",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-sticky-placeholder.png",
+    "eyebrow": "FACEBOOK #298",
+    "title": "Placeholder that stays on focus",
+    "accent": "#1877f2",
+    "fileName": "stickyPlaceholder.ts",
+    "codeLines": [
+      [
+        [
+          ".sticky-ph",
+          "#7dd3fc"
+        ],
+        [
+          ":placeholder-shown",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// no key listeners at all",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "stale",
+    "results": [
+      [
+        "cut via menu: legacy wrong",
+        "#ff8a3d"
+      ],
+      [
+        "JS set value: input event wrong",
+        "#ff8a3d"
+      ],
+      [
+        "CSS: always right",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-file-picker-reselect.png",
+    "eyebrow": "FACEBOOK #299",
+    "title": "Pick the same file again",
+    "accent": "#1877f2",
+    "fileName": "filePicker.ts",
+    "codeLines": [
+      [
+        [
+          "attachFilePicker",
+          "#7dd3fc"
+        ],
+        [
+          "(input, handlers)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// snapshot files, then value = ''",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "change",
+    "results": [
+      [
+        "keep: re-pick fires nothing",
+        "#ff8a3d"
+      ],
+      [
+        "clone: 4 inputs, listeners lost",
+        "#ff8a3d"
+      ],
+      [
+        "clear value: 3 changes, 1 input",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-no-select-zones.png",
+    "eyebrow": "FACEBOOK #300",
+    "title": "No-select zones",
+    "accent": "#1877f2",
+    "fileName": "noSelectZones.ts",
+    "codeLines": [
+      [
+        [
+          "SelectionGuard",
+          "#7dd3fc"
+        ],
+        [
+          ".explain(target)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// nearest ancestor decides",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "shouldBlock",
+    "results": [
+      [
+        "contenteditable: legacy blocks",
+        "#ff8a3d"
+      ],
+      [
+        "double release: count 1, not 0",
+        "#34d399"
+      ],
+      [
+        "crosses shadow root via host",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-aspect-lock-size.png",
+    "eyebrow": "FACEBOOK #301",
+    "title": "Aspect lock and device pixels",
+    "accent": "#1877f2",
+    "fileName": "aspectLock.ts",
+    "codeLines": [
+      [
+        [
+          "resolveSize",
+          "#7dd3fc"
+        ],
+        [
+          "(intrinsic, overrides, dpr)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// round, not floor; flag distortion",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "physical",
+    "results": [
+      [
+        "300x200 @1.5: 99 vs 100 rows",
+        "#ff8a3d"
+      ],
+      [
+        "height 0: width collapses to 0",
+        "#ff8a3d"
+      ],
+      [
+        "both sides set: distorted = true",
+        "#34d399"
+      ]
+    ]
+  }
+]

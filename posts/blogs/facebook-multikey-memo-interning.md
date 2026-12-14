@@ -555,7 +555,7 @@ describe('createBatchLoader', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (296 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (302 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -968,6 +968,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#293 Đọc trường JSON theo đường dẫn](/blogs/facebook-path-field-parser)
 - [#294 So hai vùng nhắm quảng cáo](/blogs/facebook-location-spec-equal)
 - [#295 Tự đọc chuỗi ISO 8601](/blogs/facebook-iso-date-parse)
+
+*Phần 48*
+
+- [#296 Đóng băng sâu và cập nhật sâu](/blogs/facebook-deep-freeze)
+- [#297 Toạ độ có hệ viewport, document](/blogs/facebook-dom-point)
+- [#298 Placeholder vẫn hiện khi đã focus](/blogs/facebook-sticky-placeholder)
+- [#299 Ô chọn tệp: chọn lại cùng tệp](/blogs/facebook-file-picker-reselect)
+- [#300 Chặn bôi đen chữ theo vùng](/blogs/facebook-no-select-zones)
+- [#301 Khoá tỉ lệ rộng/cao và điểm ảnh thật](/blogs/facebook-aspect-lock-size)
 
 :::
 
