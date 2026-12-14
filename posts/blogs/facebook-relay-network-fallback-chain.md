@@ -487,7 +487,7 @@ describe('createFetchChain', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (308 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (314 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -918,6 +918,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#305 Che mờ cả trang trừ một phần tử](/blogs/facebook-spotlight-four-blinds)
 - [#306 Cấu hình tooltip từ data-* và kho](/blogs/facebook-tooltip-data-attrs)
 - [#307 Lịch sử ngôn ngữ trong cookie](/blogs/facebook-locale-history-cookie)
+
+*Phần 50*
+
+- [#308 Callback đúng một lần cho request CORS](/blogs/facebook-cors-request-once)
+- [#309 Ghi nhận khi phần tử hiện trọn vẹn](/blogs/facebook-full-view-two-corners)
+- [#310 Menu mở khi rê chuột, nuốt click 250ms](/blogs/facebook-hover-menu-click-guard)
+- [#311 Đóng popover khi khung cuộn trôi đi](/blogs/facebook-layer-hide-on-scroll)
+- [#312 Menu chọn một và chọn nhiều](/blogs/facebook-selectable-menu-modes)
+- [#313 Giữ con trỏ khi đổi sang soạn thảo khối](/blogs/facebook-caret-flat-to-blocks)
 
 :::
 
