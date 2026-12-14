@@ -635,7 +635,7 @@ describe('parseSidx', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (302 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (308 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -1057,6 +1057,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#299 Ô chọn tệp: chọn lại cùng tệp](/blogs/facebook-file-picker-reselect)
 - [#300 Chặn bôi đen chữ theo vùng](/blogs/facebook-no-select-zones)
 - [#301 Khoá tỉ lệ rộng/cao và điểm ảnh thật](/blogs/facebook-aspect-lock-size)
+
+*Phần 49*
+
+- [#302 Thả cả thư mục vào trang](/blogs/facebook-folder-drop-recursive)
+- [#303 Cảnh báo Self-XSS trong console](/blogs/facebook-self-xss-console-warning)
+- [#304 Chuỗi đã dịch giả làm chuỗi](/blogs/facebook-fbt-result-string)
+- [#305 Che mờ cả trang trừ một phần tử](/blogs/facebook-spotlight-four-blinds)
+- [#306 Cấu hình tooltip từ data-* và kho](/blogs/facebook-tooltip-data-attrs)
+- [#307 Lịch sử ngôn ngữ trong cookie](/blogs/facebook-locale-history-cookie)
 
 :::
 

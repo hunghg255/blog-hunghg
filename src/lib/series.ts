@@ -72,6 +72,7 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 46: kéo hay bấm theo ngưỡng, thời lượng không dùng tháng trung bình, xoay ảnh 360 theo cuộn, tên trong dòng đã thu hồi tin nhắn, mốc thời gian phụ đề và di chuyển khối trong cây Draft.js', from: 284, to: 289 },
       { title: 'Phần 47: EventEmitter khi đang phát, giờ hẹn theo múi giờ của tiệm, ô hạn dùng thẻ MM/YY, đọc trường JSON theo đường dẫn, so hai vùng nhắm quảng cáo và tự đọc chuỗi ISO 8601', from: 290, to: 295 },
       { title: 'Phần 48: đóng băng sâu và cập nhật sâu, toạ độ có hệ viewport/document, placeholder vẫn hiện khi focus, chọn lại cùng tệp, chặn bôi đen chữ theo vùng và khoá tỉ lệ với điểm ảnh thật', from: 296, to: 301 },
+      { title: 'Phần 49: thả cả thư mục vào trang, cảnh báo Self-XSS trong console, chuỗi đã dịch giả làm chuỗi, che mờ cả trang trừ một phần tử, cấu hình tooltip từ data-* và lịch sử ngôn ngữ trong cookie', from: 302, to: 307 },
     ],
   },
   'system-design': {
