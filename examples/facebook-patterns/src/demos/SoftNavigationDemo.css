@@ -1,0 +1,5 @@
+.snd-browser { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; margin: 10px 0; }
+.snd-address { padding: 6px 10px; font-family: ui-monospace, monospace; font-size: 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); word-break: break-all; }
+.snd-links { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.snd-content { padding: 12px 10px; min-height: 70px; }
+.snd-banner { margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 18%, var(--surface)); font-size: 13px; }

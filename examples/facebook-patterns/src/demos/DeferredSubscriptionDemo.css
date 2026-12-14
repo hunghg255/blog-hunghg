@@ -1,0 +1,4 @@
+.dsd-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+.dsd-table th, .dsd-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.dsd-table .muted { color: var(--muted); }
+.dsd-table .bad { color: var(--err); font-weight: 600; }

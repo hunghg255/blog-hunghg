@@ -1,0 +1,350 @@
+[
+  {
+    "file": "fb-intersection-observer-fallback.png",
+    "eyebrow": "FACEBOOK #152",
+    "title": "IntersectionObserver fallback",
+    "accent": "#1877f2",
+    "fileName": "intersectionFallback.ts",
+    "codeLines": [
+      [
+        [
+          "addEventListener",
+          "#7dd3fc"
+        ],
+        [
+          "('scroll', check, ",
+          "#b9b9c6"
+        ],
+        [
+          "true",
+          "#fcd34d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "throttle",
+          "#fcd34d"
+        ],
+        [
+          "(measure, 100)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "clipThroughAncestors",
+          "#fcd34d"
+        ],
+        [
+          "(rect, chain)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "entries",
+    "results": [
+      [
+        "ratio 0.5 (clipped by parent)",
+        "#34d399"
+      ],
+      [
+        "display:none → lost",
+        "#34d399"
+      ],
+      [
+        "thresholds .sort() as strings",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-360-video-guide-path.png",
+    "eyebrow": "FACEBOOK #153",
+    "title": "Guide path for 360° video",
+    "accent": "#1877f2",
+    "fileName": "sphericalGuide.ts",
+    "codeLines": [
+      [
+        [
+          "hold",
+          "#7dd3fc"
+        ],
+        [
+          " until next - 2000ms",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "easeInOut",
+          "#fcd34d"
+        ],
+        [
+          "(p)  ",
+          "#b9b9c6"
+        ],
+        [
+          "// cos",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "normalizeDeltaYaw",
+          "#fcd34d"
+        ],
+        [
+          "(-340) = 20",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "view",
+    "results": [
+      [
+        "hold, then turn in 2 s",
+        "#34d399"
+      ],
+      [
+        "resume: 4 branches",
+        "#34d399"
+      ],
+      [
+        "keys < 2 s apart: jump",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-request-streams-mqtt.png",
+    "eyebrow": "FACEBOOK #154",
+    "title": "Many streams over one MQTT link",
+    "accent": "#1877f2",
+    "fileName": "requestStreams.ts",
+    "codeLines": [
+      [
+        [
+          "publish",
+          "#7dd3fc"
+        ],
+        [
+          "('/br_sr', batch, { qos: 1 })",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if",
+          "#ff8a3d"
+        ],
+        [
+          " (bytes > 511 KiB) ",
+          "#b9b9c6"
+        ],
+        [
+          "split",
+          "#fcd34d"
+        ],
+        [
+          "(half)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "retry",
+          "#fcd34d"
+        ],
+        [
+          " after retryDelayMs ?? 1000",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "socket",
+    "results": [
+      [
+        "queued while offline",
+        "#34d399"
+      ],
+      [
+        "re-subscribe on reconnect",
+        "#34d399"
+      ],
+      [
+        "oversized frame drops the rest",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-safe-uri-parsing.png",
+    "eyebrow": "FACEBOOK #155",
+    "title": "Parse URLs with suspicion",
+    "accent": "#1877f2",
+    "fileName": "safeUri.ts",
+    "codeLines": [
+      [
+        [
+          "checkUri",
+          "#fcd34d"
+        ],
+        [
+          "('/\\t/evil.example')",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "UNSAFE_HOST",
+          "#7dd3fc"
+        ],
+        [
+          " = /[／？＃…]/",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "isSafeRedirect",
+          "#fcd34d"
+        ],
+        [
+          "(next, hosts)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "verdict",
+    "results": [
+      [
+        "// and /\\ rejected",
+        "#34d399"
+      ],
+      [
+        "user@host rejected",
+        "#34d399"
+      ],
+      [
+        "?next=https:… rejected too",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-entity-mutability.png",
+    "eyebrow": "FACEBOOK #156",
+    "title": "Entity mutability in Draft.js",
+    "accent": "#1877f2",
+    "fileName": "entityRemoval.ts",
+    "codeLines": [
+      [
+        [
+          "SEGMENTED",
+          "#7dd3fc"
+        ],
+        [
+          "  // word by word",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "IMMUTABLE",
+          "#7dd3fc"
+        ],
+        [
+          "  // whole entity",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "removeEntitiesAtEdges",
+          "#fcd34d"
+        ],
+        [
+          "(sel)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "backspace",
+    "results": [
+      [
+        "\"Nguyễn Văn An\" → \"Nguyễn Văn\"",
+        "#34d399"
+      ],
+      [
+        "cut at edge → plain text",
+        "#34d399"
+      ],
+      [
+        "typing after mention: plain",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-safe-web-storage.png",
+    "eyebrow": "FACEBOOK #157",
+    "title": "localStorage, the careful way",
+    "accent": "#1877f2",
+    "fileName": "webStorage.ts",
+    "codeLines": [
+      [
+        [
+          "if",
+          "#ff8a3d"
+        ],
+        [
+          " (!consent()) ",
+          "#b9b9c6"
+        ],
+        [
+          "return null",
+          "#7dd3fc"
+        ]
+      ],
+      [
+        [
+          "probeWrite",
+          "#fcd34d"
+        ],
+        [
+          "('__test__' + now)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "setItemGuarded",
+          "#fcd34d"
+        ],
+        [
+          "(s, key, value)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "storage",
+    "results": [
+      [
+        "quota error lists top keys",
+        "#34d399"
+      ],
+      [
+        "server decides cleanup",
+        "#34d399"
+      ],
+      [
+        "read/write share one cache",
+        "#f2466b"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,302 @@
+[
+  {
+    "file": "fb-multi-response-transport.png",
+    "eyebrow": "FACEBOOK #218",
+    "title": "One request, many streamed responses",
+    "accent": "#1877f2",
+    "fileName": "multiResponse.ts",
+    "codeLines": [
+      [
+        [
+          "splitStream",
+          "#7dd3fc"
+        ],
+        [
+          "(chunks, DELIM)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// is_first / is_last per block",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "fallbackToIframe",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "stream",
+    "results": [
+      [
+        "blocks parsed",
+        "#34d399"
+      ],
+      [
+        "first/last flagged",
+        "#34d399"
+      ],
+      [
+        "iframe fallback",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-partial-panorama-limits.png",
+    "eyebrow": "FACEBOOK #219",
+    "title": "Clamp the view of a partial 360 photo",
+    "accent": "#1877f2",
+    "fileName": "panoLimits.ts",
+    "codeLines": [
+      [
+        [
+          "limits",
+          "#7dd3fc"
+        ],
+        [
+          "(croppedArea, fullPano)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// yaw and pitch from real pixels",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "clamp",
+          "#7dd3fc"
+        ],
+        [
+          "(view, limits)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "clamp",
+    "results": [
+      [
+        "yaw bounded",
+        "#34d399"
+      ],
+      [
+        "pitch bounded",
+        "#34d399"
+      ],
+      [
+        "original math differs",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-style-apply-shorthand.png",
+    "eyebrow": "FACEBOOK #220",
+    "title": "Write many styles in one cssText",
+    "accent": "#1877f2",
+    "fileName": "styleApply.ts",
+    "codeLines": [
+      [
+        [
+          "applyStyles",
+          "#7dd3fc"
+        ],
+        [
+          "(el, { marginTop: 8 })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// one write instead of many",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "serializeCss",
+          "#7dd3fc"
+        ],
+        [
+          "(styles)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "cssText",
+    "results": [
+      [
+        "single write",
+        "#34d399"
+      ],
+      [
+        "names hyphenated",
+        "#34d399"
+      ],
+      [
+        "number 0 dropped",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-xd-arbiter-buffer-handshake.png",
+    "eyebrow": "FACEBOOK #221",
+    "title": "A stub postMessage bridge that runs early",
+    "accent": "#1877f2",
+    "fileName": "xdArbiter.ts",
+    "codeLines": [
+      [
+        [
+          "buffer.push",
+          "#7dd3fc"
+        ],
+        [
+          "(msg)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// real bridge adopts the queue",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "arbiter.adopt",
+          "#7dd3fc"
+        ],
+        [
+          "(buffer)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "handshake",
+    "results": [
+      [
+        "messages queued",
+        "#34d399"
+      ],
+      [
+        "origin checked",
+        "#34d399"
+      ],
+      [
+        "dead queue in original",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-deferred-module-priority.png",
+    "eyebrow": "FACEBOOK #222",
+    "title": "Lazy modules that keep their priority",
+    "accent": "#1877f2",
+    "fileName": "deferredModule.ts",
+    "codeLines": [
+      [
+        [
+          "requireDeferred",
+          "#7dd3fc"
+        ],
+        [
+          "(id)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// one shared ref per id",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "ref.onReady",
+          "#7dd3fc"
+        ],
+        [
+          "(cb)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "deferred",
+    "results": [
+      [
+        "ref cached",
+        "#34d399"
+      ],
+      [
+        "priority kept",
+        "#34d399"
+      ],
+      [
+        "remove does not cancel",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-resource-timing-segment-tree.png",
+    "eyebrow": "FACEBOOK #223",
+    "title": "A segment tree from Resource Timing marks",
+    "accent": "#1877f2",
+    "fileName": "timingSegments.ts",
+    "codeLines": [
+      [
+        [
+          "buildSegments",
+          "#7dd3fc"
+        ],
+        [
+          "(marks, config)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// nearest or previous mark",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "flatten",
+          "#7dd3fc"
+        ],
+        [
+          "(roots)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "segments",
+    "results": [
+      [
+        "tree built",
+        "#34d399"
+      ],
+      [
+        "rules applied",
+        "#34d399"
+      ],
+      [
+        "shared config mutated",
+        "#ff8a3d"
+      ]
+    ]
+  }
+]

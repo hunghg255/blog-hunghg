@@ -1,0 +1,302 @@
+[
+  {
+    "file": "fb-subscriptions-handler-bag.png",
+    "eyebrow": "FACEBOOK #212",
+    "title": "One bag to release every subscription",
+    "accent": "#1877f2",
+    "fileName": "subscriptionBag.ts",
+    "codeLines": [
+      [
+        [
+          "bag.add",
+          "#7dd3fc"
+        ],
+        [
+          "(listen(win, 'resize'))",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// added after release: dispose now",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "bag.release",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "release",
+    "results": [
+      [
+        "all disposed",
+        "#34d399"
+      ],
+      [
+        "late adds handled",
+        "#34d399"
+      ],
+      [
+        "errors aggregated",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-facebar-structured-query.png",
+    "eyebrow": "FACEBOOK #213",
+    "title": "Structured search queries with entities",
+    "accent": "#1877f2",
+    "fileName": "structuredQuery.ts",
+    "codeLines": [
+      [
+        [
+          "StructuredQuery.fromStruct",
+          "#7dd3fc"
+        ],
+        [
+          "(parts)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// text + entity fragments",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "q.hash",
+          "#7dd3fc"
+        ],
+        [
+          "({ withUid })",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "query",
+    "results": [
+      [
+        "typed fragments",
+        "#34d399"
+      ],
+      [
+        "trim and pad",
+        "#34d399"
+      ],
+      [
+        "hash collides",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-ads-daypart-schedule.png",
+    "eyebrow": "FACEBOOK #214",
+    "title": "Weekly ad schedules from a 7x24 grid",
+    "accent": "#1877f2",
+    "fileName": "dayparts.ts",
+    "codeLines": [
+      [
+        [
+          "mergePerDay",
+          "#7dd3fc"
+        ],
+        [
+          "(parts)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// merge touching intervals",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "normalizeDayparts",
+          "#7dd3fc"
+        ],
+        [
+          "(parts, 'maximal')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "schedule",
+    "results": [
+      [
+        "40 cells to 1 entry",
+        "#34d399"
+      ],
+      [
+        "days grouped",
+        "#34d399"
+      ],
+      [
+        "original not maximal",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-time-of-day-wraparound.png",
+    "eyebrow": "FACEBOOK #215",
+    "title": "Time of day that wraps past midnight",
+    "accent": "#1877f2",
+    "fileName": "timeOfDay.ts",
+    "codeLines": [
+      [
+        [
+          "t.add",
+          "#7dd3fc"
+        ],
+        [
+          "({ hour: 1 })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// 23:30 + 1h = 00:30",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "inTimeRange",
+          "#7dd3fc"
+        ],
+        [
+          "(t, '22:00', '02:00')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "time",
+    "results": [
+      [
+        "modulo add",
+        "#34d399"
+      ],
+      [
+        "overnight ranges",
+        "#34d399"
+      ],
+      [
+        "25:00:00 bug",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-ranked-buddy-list.png",
+    "eyebrow": "FACEBOOK #216",
+    "title": "Server-ranked buddies with a validity check",
+    "accent": "#1877f2",
+    "fileName": "rankedBuddies.ts",
+    "codeLines": [
+      [
+        [
+          "buildRanking",
+          "#7dd3fc"
+        ],
+        [
+          "(entries, status)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// rank holds while status unchanged",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "sidebarList",
+          "#7dd3fc"
+        ],
+        [
+          "(entries, limit)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "ranking",
+    "results": [
+      [
+        "stale ranks dropped",
+        "#34d399"
+      ],
+      [
+        "blocked skipped",
+        "#34d399"
+      ],
+      [
+        "search interleaves",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-photo-viewer-cursor.png",
+    "eyebrow": "FACEBOOK #217",
+    "title": "A photo cursor over an album window",
+    "accent": "#1877f2",
+    "fileName": "photoCursor.ts",
+    "codeLines": [
+      [
+        [
+          "cursor.forward",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// look ahead 4, step 1 past edge",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "fetch",
+          "#7dd3fc"
+        ],
+        [
+          "('forward', last, 4)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "cursor",
+    "results": [
+      [
+        "preload ahead",
+        "#34d399"
+      ],
+      [
+        "fetch from edge",
+        "#34d399"
+      ],
+      [
+        "duplicate fetches",
+        "#ff8a3d"
+      ]
+    ]
+  }
+]

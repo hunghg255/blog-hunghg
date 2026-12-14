@@ -1,0 +1,502 @@
+[
+  {
+    "file": "fb-high-contrast-detect.png",
+    "eyebrow": "FACEBOOK #140",
+    "title": "High contrast, detected",
+    "accent": "#1877f2",
+    "fileName": "highContrast.ts",
+    "codeLines": [
+      [
+        [
+          "border-color",
+          "#7dd3fc"
+        ],
+        [
+          ": red green",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "top",
+          "#7dd3fc"
+        ],
+        [
+          " === ",
+          "#b9b9c6"
+        ],
+        [
+          "right",
+          "#7dd3fc"
+        ],
+        [
+          " && ",
+          "#b9b9c6"
+        ],
+        [
+          "bg",
+          "#7dd3fc"
+        ],
+        [
+          " === ",
+          "#b9b9c6"
+        ],
+        [
+          "'none'",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "matchMedia",
+          "#fcd34d"
+        ],
+        [
+          "('(forced-colors: active)')",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "forced colors",
+    "results": [
+      [
+        "media query + change event",
+        "#34d399"
+      ],
+      [
+        "legacy: measured once at load",
+        "#f2466b"
+      ],
+      [
+        "Chromium keeps url() images",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-element-resize-iframe.png",
+    "eyebrow": "FACEBOOK #141",
+    "title": "Resize events from an iframe",
+    "accent": "#1877f2",
+    "fileName": "elementResize.ts",
+    "codeLines": [
+      [
+        [
+          "iframe",
+          "#7dd3fc"
+        ],
+        [
+          ".contentWindow",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "  .",
+          "#b9b9c6"
+        ],
+        [
+          "addEventListener",
+          "#fcd34d"
+        ],
+        [
+          "('resize', ",
+          "#b9b9c6"
+        ],
+        [
+          "fire",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "fire",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "coalesceToFrame",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "notify",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "resize",
+    "results": [
+      [
+        "one callback per frame",
+        "#34d399"
+      ],
+      [
+        "position: static throws",
+        "#ff8a3d"
+      ],
+      [
+        "legacy: iframe.document is undefined",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-textarea-autosize-mirror.png",
+    "eyebrow": "FACEBOOK #142",
+    "title": "A textarea that grows",
+    "accent": "#1877f2",
+    "fileName": "textareaAutosize.ts",
+    "codeLines": [
+      [
+        [
+          "mirror",
+          "#7dd3fc"
+        ],
+        [
+          ".value = ",
+          "#b9b9c6"
+        ],
+        [
+          "text",
+          "#7dd3fc"
+        ],
+        [
+          " + '...'",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "h",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "max",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "min",
+          "#7dd3fc"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "mirror",
+          "#7dd3fc"
+        ],
+        [
+          ".scrollHeight)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "field-sizing",
+          "#7dd3fc"
+        ],
+        [
+          ": content",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "autosize",
+    "results": [
+      [
+        "copies 18 text styles",
+        "#34d399"
+      ],
+      [
+        "legacy: 6 styles, letter-spacing ignored",
+        "#f2466b"
+      ],
+      [
+        "legacy: autogrowWithPlacedholder",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-selection-rect-toolbar.png",
+    "eyebrow": "FACEBOOK #143",
+    "title": "Where is the selection?",
+    "accent": "#1877f2",
+    "fileName": "selectionRects.ts",
+    "codeLines": [
+      [
+        [
+          "rects",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "range",
+          "#7dd3fc"
+        ],
+        [
+          ".getClientRects()",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "skip",
+          "#fcd34d"
+        ],
+        [
+          " width === 0",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "placeToolbar",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "box",
+          "#7dd3fc"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "size",
+          "#7dd3fc"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "viewport",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "toolbar",
+    "results": [
+      [
+        "zero-width rect dropped",
+        "#34d399"
+      ],
+      [
+        "all zeros means no selection",
+        "#34d399"
+      ],
+      [
+        "flip below near the top",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-fake-progress-file-size.png",
+    "eyebrow": "FACEBOOK #144",
+    "title": "Fake progress, real bugs",
+    "accent": "#1877f2",
+    "fileName": "fakeProgress.ts",
+    "codeLines": [
+      [
+        [
+          "p",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "0.98",
+          "#ff8a3d"
+        ],
+        [
+          " * (1 - ",
+          "#b9b9c6"
+        ],
+        [
+          "exp",
+          "#fcd34d"
+        ],
+        [
+          "(-t / 2T))",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "formatFileSize",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "0.5",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "formatFileSize",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "1023.999 * 1024",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "progress",
+    "results": [
+      [
+        "t = T: 38.6%",
+        "#34d399"
+      ],
+      [
+        "legacy: TypeError below 1 byte",
+        "#f2466b"
+      ],
+      [
+        "legacy: '1024 KB'",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-editor-word-commands.png",
+    "eyebrow": "FACEBOOK #145",
+    "title": "Backspace by grapheme",
+    "accent": "#1877f2",
+    "fileName": "editorWordCommands.ts",
+    "codeLines": [
+      [
+        [
+          "Intl",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "Segmenter",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "'grapheme'",
+          "#fcd34d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "backspace",
+          "#fcd34d"
+        ],
+        [
+          "('a",
+          "#b9b9c6"
+        ],
+        [
+          "family emoji",
+          "#ff8a3d"
+        ],
+        [
+          "')",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "transpose",
+          "#fcd34d"
+        ],
+        [
+          "('a",
+          "#b9b9c6"
+        ],
+        [
+          "emoji",
+          "#ff8a3d"
+        ],
+        [
+          "', end)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "word commands",
+    "results": [
+      [
+        "one press, one grapheme",
+        "#34d399"
+      ],
+      [
+        "legacy: family deleted in 5 presses",
+        "#f2466b"
+      ],
+      [
+        "legacy: Ctrl+T splits surrogates",
+        "#f2466b"
+      ]
+    ]
+  }
+]

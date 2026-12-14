@@ -1,0 +1,10 @@
+.ld-box { padding: 14px; margin-bottom: 12px; }
+.ld-box h2 { margin: 0 0 8px; font-size: 16px; }
+.ld-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.ld-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.ld-chip { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 3px 10px; font: inherit; cursor: pointer; }
+.ld-input { font: inherit; padding: 6px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 140px; }
+.ld-out { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 12px 0 0; }
+.ld-out dt { color: var(--muted); }
+.ld-out dd { margin: 0; }
+.ld-mono { font-family: ui-monospace, monospace; }

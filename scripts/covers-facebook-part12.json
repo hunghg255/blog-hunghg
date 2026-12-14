@@ -1,0 +1,474 @@
+[
+  {
+    "file": "fb-keyboard-shortcut-layers.png",
+    "eyebrow": "FACEBOOK #134",
+    "title": "Shortcut layers",
+    "accent": "#1877f2",
+    "fileName": "keyboardShortcuts.ts",
+    "codeLines": [
+      [
+        [
+          "pushLayer",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "register",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "'j'",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "next",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "typing",
+          "#7dd3fc"
+        ],
+        [
+          " && ",
+          "#b9b9c6"
+        ],
+        [
+          "!",
+          "#b9b9c6"
+        ],
+        [
+          "SAFE",
+          "#ff8a3d"
+        ],
+        [
+          " → skip",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "layers",
+    "results": [
+      [
+        "modal open: j paused",
+        "#34d399"
+      ],
+      [
+        "popLayer restores j",
+        "#34d399"
+      ],
+      [
+        "IME 229 ignored",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-hashtag-unicode-regex.png",
+    "eyebrow": "FACEBOOK #135",
+    "title": "Unicode hashtags",
+    "accent": "#1877f2",
+    "fileName": "hashtags.ts",
+    "codeLines": [
+      [
+        [
+          "/#[",
+          "#b9b9c6"
+        ],
+        [
+          "\\p{L}\\p{M}\\p{Nd}_",
+          "#7dd3fc"
+        ],
+        [
+          "]+/gu",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "(?<![&/",
+          "#b9b9c6"
+        ],
+        [
+          "\\p{L}",
+          "#7dd3fc"
+        ],
+        [
+          "]\\p{M}*)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "fromCharCode",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "173824",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "matches",
+    "results": [
+      [
+        "#Hà_Nội, #café",
+        "#34d399"
+      ],
+      [
+        "a#b, &#39; skipped",
+        "#34d399"
+      ],
+      [
+        "legacy: CJK ext B → none",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-cross-tab-events.png",
+    "eyebrow": "FACEBOOK #136",
+    "title": "Cross-tab events",
+    "accent": "#1877f2",
+    "fileName": "crossTabEvents.ts",
+    "codeLines": [
+      [
+        [
+          "localStorage",
+          "#7dd3fc"
+        ],
+        [
+          ".setItem(",
+          "#b9b9c6"
+        ],
+        [
+          "key",
+          "#7dd3fc"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "json",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "addEventListener",
+          "#fcd34d"
+        ],
+        [
+          "('storage')",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "{ __t, ",
+          "#b9b9c6"
+        ],
+        [
+          "__s",
+          "#7dd3fc"
+        ],
+        [
+          ", __v }",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "tab B",
+    "results": [
+      [
+        "same ms twice: 1 received",
+        "#f2466b"
+      ],
+      [
+        "with seq: 2 received",
+        "#34d399"
+      ],
+      [
+        "'typing:start' kept",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-list-duration-format.png",
+    "eyebrow": "FACEBOOK #137",
+    "title": "Lists & durations",
+    "accent": "#1877f2",
+    "fileName": "listDuration.ts",
+    "codeLines": [
+      [
+        [
+          "'{a} và {b}'",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "formatListParts",
+          "#fcd34d"
+        ],
+        [
+          "([",
+          "#b9b9c6"
+        ],
+        [
+          "<a/>",
+          "#7dd3fc"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "<a/>",
+          "#7dd3fc"
+        ],
+        [
+          "])",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "formatShort",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "125.04",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "output",
+    "results": [
+      [
+        "Lan, Minh và Hoa",
+        "#34d399"
+      ],
+      [
+        "1 giờ và 2 phút",
+        "#34d399"
+      ],
+      [
+        "2:05.040000000000006",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-clipboard-kill-ring.png",
+    "eyebrow": "FACEBOOK #138",
+    "title": "Copy & kill ring",
+    "accent": "#1877f2",
+    "fileName": "clipboard.ts",
+    "codeLines": [
+      [
+        [
+          "await",
+          "#b9b9c6"
+        ],
+        [
+          " writeText",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "url",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "catch",
+          "#b9b9c6"
+        ],
+        [
+          " → ",
+          "#b9b9c6"
+        ],
+        [
+          "execCommand",
+          "#fcd34d"
+        ],
+        [
+          "('copy')",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "Ctrl+K",
+          "#7dd3fc"
+        ],
+        [
+          " cut · ",
+          "#b9b9c6"
+        ],
+        [
+          "Ctrl+Y",
+          "#7dd3fc"
+        ],
+        [
+          " yank",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "copy",
+    "results": [
+      [
+        "writeText rejected → fallback",
+        "#34d399"
+      ],
+      [
+        "no scroll, focus restored",
+        "#34d399"
+      ],
+      [
+        "legacy: error surfaced",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-object-canvas-pools.png",
+    "eyebrow": "FACEBOOK #139",
+    "title": "Four tiny pools",
+    "accent": "#1877f2",
+    "fileName": "pools.ts",
+    "codeLines": [
+      [
+        [
+          "pool",
+          "#7dd3fc"
+        ],
+        [
+          ".get() / ",
+          "#b9b9c6"
+        ],
+        [
+          "put",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "x",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "hidden",
+          "#7dd3fc"
+        ],
+        [
+          " ? ",
+          "#b9b9c6"
+        ],
+        [
+          "setTimeout",
+          "#fcd34d"
+        ],
+        [
+          " : ",
+          "#b9b9c6"
+        ],
+        [
+          "rAF",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "cache",
+          "#7dd3fc"
+        ],
+        [
+          ".get(",
+          "#b9b9c6"
+        ],
+        [
+          "src",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "pools",
+    "results": [
+      [
+        "3 asks, 1 image load",
+        "#34d399"
+      ],
+      [
+        "legacy: 404 cached as 0×0",
+        "#f2466b"
+      ],
+      [
+        "LRU keeps max entries",
+        "#34d399"
+      ]
+    ]
+  }
+]

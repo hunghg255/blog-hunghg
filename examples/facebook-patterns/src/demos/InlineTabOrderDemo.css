@@ -1,0 +1,11 @@
+.ito-demo { position: relative; }
+.ito-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.ito-row a { color: var(--accent); }
+.ito-filler { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 90px; margin: 12px 0; padding: 12px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); font-size: 14px; }
+.ito-trail { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 34px; padding: 8px; border-radius: var(--radius); background: var(--surface); font-size: 13px; }
+.ito-trail span:not(.muted) { padding: 3px 8px; border-radius: 999px; background: var(--surface-2); }
+.ito-trail span:not(.muted) + span::before { content: '→ '; color: var(--muted); }
+.ito-trail .muted { color: var(--muted); }
+.ito-layer { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 6px; min-width: 180px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
+.ito-layer .btn { text-align: left; }
+.ito-layer .btn:focus-visible, .ito-row :focus-visible, .ito-filler .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

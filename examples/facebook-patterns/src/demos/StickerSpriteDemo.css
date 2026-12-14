@@ -1,0 +1,11 @@
+.ss-demo section { display: grid; gap: 12px; }
+.ss-demo .ss-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.ss-demo figure { margin: 0; display: grid; gap: 6px; justify-items: center; text-align: center; max-width: 180px; }
+.ss-demo figcaption { font-size: 13px; color: var(--muted); }
+.ss-demo .ss-sticker { background-repeat: no-repeat; border-radius: 8px; outline-offset: 3px; background-color: var(--surface); }
+.ss-demo .ss-sticker.running { box-shadow: 0 0 0 2px var(--accent); }
+.ss-demo .ss-scroll { height: 220px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: grid; gap: 140px; justify-items: start; }
+.ss-demo .ss-spacer { height: 160px; color: var(--muted); }
+.ss-demo .ss-zoombox { zoom: 4; padding: 2px; background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--surface) 0 50%) 0 0 / 8px 8px; border-radius: 2px; }
+.ss-demo .ss-plain { background-repeat: no-repeat; }
+.ss-demo select, .ss-demo input[type='range'] { vertical-align: middle; }

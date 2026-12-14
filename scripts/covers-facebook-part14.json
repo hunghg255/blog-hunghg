@@ -1,0 +1,338 @@
+[
+  {
+    "file": "fb-popover-inline-tab-order.png",
+    "eyebrow": "FACEBOOK #146",
+    "title": "Tab order for a portaled popover",
+    "accent": "#1877f2",
+    "fileName": "inlineTabOrder.ts",
+    "codeLines": [
+      [
+        [
+          "tabindex",
+          "#7dd3fc"
+        ],
+        [
+          " = -1  ",
+          "#b9b9c6"
+        ],
+        [
+          "// muted",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "aria-owns",
+          "#7dd3fc"
+        ],
+        [
+          " += layer.id",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "virtualTabOrder",
+          "#fcd34d"
+        ],
+        [
+          "(page, trigger, layer)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "keyboard",
+    "results": [
+      [
+        "Tab: trigger → layer → next",
+        "#34d399"
+      ],
+      [
+        "no trap, can Tab out",
+        "#34d399"
+      ],
+      [
+        "default: layer at page end",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-web-push-registration.png",
+    "eyebrow": "FACEBOOK #147",
+    "title": "Web Push that stays in sync",
+    "accent": "#1877f2",
+    "fileName": "webPush.ts",
+    "codeLines": [
+      [
+        [
+          "getSubscription",
+          "#fcd34d"
+        ],
+        [
+          "() on every load",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "decideOnLoad",
+          "#fcd34d"
+        ],
+        [
+          "(perm, sub, server)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "MessageChannel",
+          "#7dd3fc"
+        ],
+        [
+          " → ack / refuse",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "push",
+    "results": [
+      [
+        "resend · resubscribe · disable",
+        "#34d399"
+      ],
+      [
+        "dirty tab refuses redirect",
+        "#34d399"
+      ],
+      [
+        "flag never reset on success",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-eme-drm-license.png",
+    "eyebrow": "FACEBOOK #148",
+    "title": "Ask for a DRM license with EME",
+    "accent": "#1877f2",
+    "fileName": "emeLicense.ts",
+    "codeLines": [
+      [
+        [
+          "requestMediaKeySystemAccess",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "session",
+          "#7dd3fc"
+        ],
+        [
+          ".on('message') → POST",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "session",
+          "#7dd3fc"
+        ],
+        [
+          ".update(license)",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "license",
+    "results": [
+      [
+        "cookie or access_token",
+        "#34d399"
+      ],
+      [
+        "JSON or raw base64 reply",
+        "#34d399"
+      ],
+      [
+        "fromCharCode.apply overflows",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-paste-html.png",
+    "eyebrow": "FACEBOOK #149",
+    "title": "Paste HTML, parse it inert",
+    "accent": "#1877f2",
+    "fileName": "pasteHtml.ts",
+    "codeLines": [
+      [
+        [
+          "createHTMLDocument",
+          "#fcd34d"
+        ],
+        [
+          "('')",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "<b style=",
+          "#7dd3fc"
+        ],
+        [
+          "\"font-weight:normal\"",
+          "#fcd34d"
+        ],
+        [
+          ">",
+          "#7dd3fc"
+        ]
+      ],
+      [
+        [
+          "javascript:",
+          "#ff8a3d"
+        ],
+        [
+          " → text only",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "paste",
+    "results": [
+      [
+        "onerror never fires",
+        "#34d399"
+      ],
+      [
+        "tags + styles → blocks",
+        "#34d399"
+      ],
+      [
+        "div.innerHTML runs onerror",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-portable-video-places.png",
+    "eyebrow": "FACEBOOK #150",
+    "title": "One player, many places",
+    "accent": "#1877f2",
+    "fileName": "portableVideo.ts",
+    "codeLines": [
+      [
+        [
+          "places",
+          "#7dd3fc"
+        ],
+        [
+          ".sort(by seq)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "createPortal",
+          "#fcd34d"
+        ],
+        [
+          "(player, detachedDiv)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "unlinkedAt",
+          "#7dd3fc"
+        ],
+        [
+          " + 10s",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "video",
+    "results": [
+      [
+        "moves, keeps currentTime",
+        "#34d399"
+      ],
+      [
+        "survives unmount/mount gap",
+        "#34d399"
+      ],
+      [
+        "new <video> per place restarts",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-video-prefetch-cache.png",
+    "eyebrow": "FACEBOOK #151",
+    "title": "Prefetch the first seconds of video",
+    "accent": "#1877f2",
+    "fileName": "videoPrefetch.ts",
+    "codeLines": [
+      [
+        [
+          "cacheKey",
+          "#fcd34d"
+        ],
+        [
+          "(url) − oh, _nc*",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "take",
+          "#fcd34d"
+        ],
+        [
+          "() → get and delete",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "ttl",
+          "#7dd3fc"
+        ],
+        [
+          " 5s, ",
+          "#b9b9c6"
+        ],
+        [
+          "max",
+          "#7dd3fc"
+        ],
+        [
+          " 2 videos",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "prefetch",
+    "results": [
+      [
+        "signed URLs share a key",
+        "#34d399"
+      ],
+      [
+        "one-shot, expires fast",
+        "#34d399"
+      ],
+      [
+        "absolute slice off by start",
+        "#f2466b"
+      ]
+    ]
+  }
+]

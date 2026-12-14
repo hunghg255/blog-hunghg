@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-deep-equals-vs-compare.png",
+    "eyebrow": "FACEBOOK #272",
+    "title": "Two deep equals, ordered and as a bag",
+    "accent": "#1877f2",
+    "fileName": "deepEqual.ts",
+    "codeLines": [
+      [
+        [
+          "deepCompare",
+          "#7dd3fc"
+        ],
+        [
+          "([1,2], [2,1])",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// true: arrays as multisets",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "pairs",
+    "results": [
+      [
+        "Map vs Map: always equal",
+        "#ff8a3d"
+      ],
+      [
+        "NaN, Date fixed",
+        "#34d399"
+      ],
+      [
+        "own keys only",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-debounce-leading-core.png",
+    "eyebrow": "FACEBOOK #273",
+    "title": "Leading debounce with a sliding window",
+    "accent": "#1877f2",
+    "fileName": "debounceCore.ts",
+    "codeLines": [
+      [
+        [
+          "debounceCore",
+          "#7dd3fc"
+        ],
+        [
+          "(fn, 400, { leading })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "calls in window extend it",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "runs",
+    "results": [
+      [
+        "first call runs now",
+        "#ff8a3d"
+      ],
+      [
+        "rest dropped",
+        "#34d399"
+      ],
+      [
+        "isPending is not queued",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-json-rpc-peer.png",
+    "eyebrow": "FACEBOOK #274",
+    "title": "JSON-RPC between page and iframe",
+    "accent": "#1877f2",
+    "fileName": "jsonRpc.ts",
+    "codeLines": [
+      [
+        [
+          "remote.getTitle",
+          "#7dd3fc"
+        ],
+        [
+          "(cb)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "local.setSize = (h) => …",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "messages",
+    "results": [
+      [
+        "one class, both ends",
+        "#ff8a3d"
+      ],
+      [
+        "-32601 / -32603",
+        "#34d399"
+      ],
+      [
+        "one reply per id",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-partition-text-ranges.png",
+    "eyebrow": "FACEBOOK #275",
+    "title": "Split text without cutting a mention",
+    "accent": "#1877f2",
+    "fileName": "partitionRanges.ts",
+    "codeLines": [
+      [
+        [
+          "partition",
+          "#7dd3fc"
+        ],
+        [
+          "(text, ranges, 19)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "snap back to range start",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "parts",
+    "results": [
+      [
+        "code point offsets",
+        "#ff8a3d"
+      ],
+      [
+        "after: offsets shifted",
+        "#34d399"
+      ],
+      [
+        "overlaps: snap again",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-clock-timestamp-input.png",
+    "eyebrow": "FACEBOOK #276",
+    "title": "A \"5:00 minutes\" input",
+    "accent": "#1877f2",
+    "fileName": "clockTimestamp.ts",
+    "codeLines": [
+      [
+        [
+          "validate",
+          "#7dd3fc"
+        ],
+        [
+          "(\"5:\", partial)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "onBlur: \"5\" → \"5:00\"",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "values",
+    "results": [
+      [
+        "\"1.30\" was 1 minute",
+        "#ff8a3d"
+      ],
+      [
+        "\"5::\" was 5 hours",
+        "#34d399"
+      ],
+      [
+        "keystroke check",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-stored-state-hook.png",
+    "eyebrow": "FACEBOOK #277",
+    "title": "React state backed by localStorage",
+    "accent": "#1877f2",
+    "fileName": "storedState.ts",
+    "codeLines": [
+      [
+        [
+          "createStoredSlot",
+          "#7dd3fc"
+        ],
+        [
+          "(storage, key)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "useSyncExternalStore",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "storage",
+    "results": [
+      [
+        "write only when dirty",
+        "#ff8a3d"
+      ],
+      [
+        "key change: re-read",
+        "#34d399"
+      ],
+      [
+        "full: clear() all",
+        "#34d399"
+      ]
+    ]
+  }
+]

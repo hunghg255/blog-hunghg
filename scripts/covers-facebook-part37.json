@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-drag-click-threshold.png",
+    "eyebrow": "FACEBOOK #284",
+    "title": "Drag or click? A few pixels decide",
+    "accent": "#1877f2",
+    "fileName": "dragThreshold.ts",
+    "codeLines": [
+      [
+        [
+          "createDragGesture",
+          "#7dd3fc"
+        ],
+        [
+          "({ minDistance: 6 })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// pending -> dragging | rejected",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "gesture",
+    "results": [
+      [
+        "rejected start asked on every move",
+        "#ff8a3d"
+      ],
+      [
+        "release after reject: no click",
+        "#34d399"
+      ],
+      [
+        "primary button only, Escape cancels",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-duration-average-month.png",
+    "eyebrow": "FACEBOOK #285",
+    "title": "Durations without average months",
+    "accent": "#1877f2",
+    "fileName": "durationFormat.ts",
+    "codeLines": [
+      [
+        [
+          "formatDuration",
+          "#7dd3fc"
+        ],
+        [
+          "(365 * 86400)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// integer split, no months",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "text",
+    "results": [
+      [
+        "old: 11 months 30 days",
+        "#ff8a3d"
+      ],
+      [
+        "new: 365 days / 52 weeks 1 day",
+        "#34d399"
+      ],
+      [
+        "no stray spaces, 0 -> 0 min",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-360-scroll-parallax.png",
+    "eyebrow": "FACEBOOK #286",
+    "title": "360 photo yaw follows scroll",
+    "accent": "#1877f2",
+    "fileName": "scrollParallax.ts",
+    "codeLines": [
+      [
+        [
+          "parallaxYaw",
+          "#7dd3fc"
+        ],
+        [
+          "(position, { extent })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// clamp range, clamp to image edge",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "yaw",
+    "results": [
+      [
+        "old: sign error, V-shaped pan",
+        "#ff8a3d"
+      ],
+      [
+        "old: jump outside the range",
+        "#ff8a3d"
+      ],
+      [
+        "new: offsets never negative",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-unsent-message-label.png",
+    "eyebrow": "FACEBOOK #287",
+    "title": "Who unsent this message?",
+    "accent": "#1877f2",
+    "fileName": "unsentLabel.ts",
+    "codeLines": [
+      [
+        [
+          "resolveActor",
+          "#7dd3fc"
+        ],
+        [
+          "(message, ctx)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// nickname > contact > unsender",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "label",
+    "results": [
+      [
+        "old: chat says nickname, list says name",
+        "#ff8a3d"
+      ],
+      [
+        "blank names skipped",
+        "#34d399"
+      ],
+      [
+        "one rule for every surface",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-caption-timestamps.png",
+    "eyebrow": "FACEBOOK #288",
+    "title": "Caption timestamps without Date",
+    "accent": "#1877f2",
+    "fileName": "captionTime.ts",
+    "codeLines": [
+      [
+        [
+          "formatClock",
+          "#7dd3fc"
+        ],
+        [
+          "(3725000, 'srt')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// integer ms, hours never wrap",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "clock",
+    "results": [
+      [
+        "old: 1:02:05 shown as 02:05",
+        "#ff8a3d"
+      ],
+      [
+        "old: .5 read as 5 ms",
+        "#ff8a3d"
+      ],
+      [
+        "new: null on bad input",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-move-block.png",
+    "eyebrow": "FACEBOOK #289",
+    "title": "Move a block in a Draft.js tree",
+    "accent": "#1877f2",
+    "fileName": "moveBlock.ts",
+    "codeLines": [
+      [
+        [
+          "moveBlock",
+          "#7dd3fc"
+        ],
+        [
+          "(tree, key, target, 'before')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// seven pointers to update",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "tree",
+    "results": [
+      [
+        "old: children off by one",
+        "#ff8a3d"
+      ],
+      [
+        "after: past the target subtree",
+        "#34d399"
+      ],
+      [
+        "checkTree finds mismatches",
+        "#34d399"
+      ]
+    ]
+  }
+]

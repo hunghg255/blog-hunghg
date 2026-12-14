@@ -1,0 +1,594 @@
+[
+  {
+    "file": "fb-mentions.png",
+    "eyebrow": "FACEBOOK #116",
+    "title": "Mentions without @",
+    "accent": "#1877f2",
+    "fileName": "mentionStrategies.ts",
+    "codeLines": [
+      [
+        [
+          "resolve",
+          "#7dd3fc"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "text",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "atSign",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "1",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "// everyone",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "capitalized",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "3",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "// friends",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "strategies",
+    "results": [
+      [
+        "@mark → search",
+        "#34d399"
+      ],
+      [
+        "Mark → friends",
+        "#34d399"
+      ],
+      [
+        "Đức → no match",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-relative-time.png",
+    "eyebrow": "FACEBOOK #117",
+    "title": "Relative timestamps",
+    "accent": "#1877f2",
+    "fileName": "relativeTime.ts",
+    "codeLines": [
+      [
+        [
+          "ticker",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "subscribe",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "render",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "setInterval",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "tick",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "60e3",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "now",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "Date",
+          "#fcd34d"
+        ],
+        [
+          ".now() - ",
+          "#b9b9c6"
+        ],
+        [
+          "skew",
+          "#ff8a3d"
+        ]
+      ]
+    ],
+    "resultName": "labels",
+    "results": [
+      [
+        "one timer",
+        "#34d399"
+      ],
+      [
+        "server clock",
+        "#34d399"
+      ],
+      [
+        "52 weeks ago",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-expiring-lru.png",
+    "eyebrow": "FACEBOOK #118",
+    "title": "Expiring LRU",
+    "accent": "#1877f2",
+    "fileName": "expiringLru.ts",
+    "codeLines": [
+      [
+        [
+          "map",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "delete",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "k",
+          "#ff8a3d"
+        ],
+        [
+          "); ",
+          "#b9b9c6"
+        ],
+        [
+          "map",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "set",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "k",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "oldest",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "map",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "keys",
+          "#fcd34d"
+        ],
+        [
+          "().next()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if",
+          "#fcd34d"
+        ],
+        [
+          " (!",
+          "#b9b9c6"
+        ],
+        [
+          "accessed",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "delete",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "cache",
+    "results": [
+      [
+        "Map as LRU",
+        "#34d399"
+      ],
+      [
+        "1-bit expiry",
+        "#34d399"
+      ],
+      [
+        "exact TTL",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-messenger-format.png",
+    "eyebrow": "FACEBOOK #119",
+    "title": "Messenger formatting",
+    "accent": "#1877f2",
+    "fileName": "messengerFormatting.ts",
+    "codeLines": [
+      [
+        [
+          "/(\\s|^)\\*",
+          "#ff8a3d"
+        ],
+        [
+          "(\\S.*?\\S)",
+          "#fcd34d"
+        ],
+        [
+          "\\*(?=\\s|$)/",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "ranges",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "getRanges",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "text",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "substring",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "cpOffset",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "// bug",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "message",
+    "results": [
+      [
+        "*bold* _italic_",
+        "#34d399"
+      ],
+      [
+        "snake_case safe",
+        "#34d399"
+      ],
+      [
+        "emoji shifts cut",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-storage-mutex.png",
+    "eyebrow": "FACEBOOK #120",
+    "title": "localStorage mutex",
+    "accent": "#1877f2",
+    "fileName": "storageMutex.ts",
+    "codeLines": [
+      [
+        [
+          "setItem",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "'mutex_x'",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "id:until",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "setTimeout",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "check",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "0",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "hasLock",
+          "#fcd34d"
+        ],
+        [
+          "() ? ",
+          "#b9b9c6"
+        ],
+        [
+          "run",
+          "#ff8a3d"
+        ],
+        [
+          " : ",
+          "#b9b9c6"
+        ],
+        [
+          "skip",
+          "#ff8a3d"
+        ]
+      ]
+    ],
+    "resultName": "tabs",
+    "results": [
+      [
+        "one tab wins",
+        "#34d399"
+      ],
+      [
+        "expiring lease",
+        "#34d399"
+      ],
+      [
+        "slow sync: 2 win",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-emoji-tone.png",
+    "eyebrow": "FACEBOOK #121",
+    "title": "Emoji skin tones",
+    "accent": "#1877f2",
+    "fileName": "emojiVariants.ts",
+    "codeLines": [
+      [
+        [
+          "body",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "strip",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "FE0F",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "[...",
+          "#b9b9c6"
+        ],
+        [
+          "body",
+          "#7dd3fc"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "tone",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "FE0F",
+          "#ff8a3d"
+        ],
+        [
+          "]",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "parse",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "zwj",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "// fix",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "emoji",
+    "results": [
+      [
+        "single emoji ok",
+        "#34d399"
+      ],
+      [
+        "order-independent",
+        "#34d399"
+      ],
+      [
+        "ZWJ + tone breaks",
+        "#f2466b"
+      ]
+    ]
+  }
+]

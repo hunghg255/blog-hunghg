@@ -1,0 +1,5 @@
+.rt-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.rt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rt-table th, .rt-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+.rt-flash { background: color-mix(in srgb, var(--accent) 25%, transparent); transition: background 0.4s; }
+.rt-muted { color: var(--muted); }

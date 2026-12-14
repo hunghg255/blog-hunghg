@@ -1,0 +1,16 @@
+.mf-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.mf-input { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.mf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 12px; }
+.mf-stack { display: grid; gap: 6px; justify-items: end; }
+.mf-bubble { max-width: 100%; padding: 8px 12px; border-radius: 18px; white-space: pre-wrap; word-break: break-word; background: var(--surface-2); }
+.mf-bubble.mine { background: var(--accent); color: #fff; justify-self: end; }
+.mf-bubble.mine.bad { outline: 2px solid var(--err); }
+.mf-bubble.code { margin: 0; border-radius: 10px; font-size: 13px; background: var(--surface); border: 1px solid var(--border); color: var(--text); justify-self: stretch; }
+.mf-bubble code { background: rgba(0, 0, 0, 0.2); padding: 0 4px; border-radius: 4px; }
+.mf-bubble blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid rgba(255, 255, 255, 0.6); }
+.mf-bubble pre { margin: 4px 0; padding: 6px 8px; background: rgba(0, 0, 0, 0.25); border-radius: 6px; }
+pre[data-lang]::before { content: attr(data-lang); display: block; font-size: 11px; opacity: 0.6; margin-bottom: 4px; }
+.mf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mf-table th, .mf-table td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+.mf-muted { color: var(--muted); }
+.mf-err { color: var(--err); }

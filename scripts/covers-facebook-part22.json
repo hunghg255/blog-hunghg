@@ -1,0 +1,302 @@
+[
+  {
+    "file": "fb-tracking-node-path-encoding.png",
+    "eyebrow": "FACEBOOK #194",
+    "title": "Pack a click path into one string",
+    "accent": "#1877f2",
+    "fileName": "trackingNodes.ts",
+    "codeLines": [
+      [
+        [
+          "encodeNode",
+          "#7dd3fc"
+        ],
+        [
+          "(type, index)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// no separators, still splits",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "parsePath",
+          "#7dd3fc"
+        ],
+        [
+          "('E2]-y#41;')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "path",
+    "results": [
+      [
+        "self-delimiting",
+        "#34d399"
+      ],
+      [
+        "broken = null",
+        "#34d399"
+      ],
+      [
+        "URL safe",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-realtime-beacon-state-machine.png",
+    "eyebrow": "FACEBOOK #195",
+    "title": "Measure realtime latency with a state machine",
+    "accent": "#1877f2",
+    "fileName": "realtimeBeacon.ts",
+    "codeLines": [
+      [
+        [
+          "fire",
+          "#7dd3fc"
+        ],
+        [
+          "('payloadReceived')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// invalid event -> report.late",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "outcomeOf",
+          "#7dd3fc"
+        ],
+        [
+          "(state)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "beacon",
+    "results": [
+      [
+        "two round trips",
+        "#34d399"
+      ],
+      [
+        "late payload logged",
+        "#ff8a3d"
+      ],
+      [
+        "unsubscribe on finish",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-directional-selection.png",
+    "eyebrow": "FACEBOOK #196",
+    "title": "Backward selection across leaves",
+    "accent": "#1877f2",
+    "fileName": "directionalSelection.ts",
+    "codeLines": [
+      [
+        [
+          "collapse",
+          "#7dd3fc"
+        ],
+        [
+          "(focusNode)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// anchor leaf extends back",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "sel.extend",
+          "#7dd3fc"
+        ],
+        [
+          "(anchor)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "selection",
+    "results": [
+      [
+        "direction kept",
+        "#34d399"
+      ],
+      [
+        "no extend: forward",
+        "#ff8a3d"
+      ],
+      [
+        "bounds inclusive",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-encrypted-image-decrypt.png",
+    "eyebrow": "FACEBOOK #197",
+    "title": "Decrypt images in the browser",
+    "accent": "#1877f2",
+    "fileName": "encryptedImage.ts",
+    "codeLines": [
+      [
+        [
+          "extractKey",
+          "#7dd3fc"
+        ],
+        [
+          "(url)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// ek stripped before fetch",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "subtle.decrypt",
+          "#7dd3fc"
+        ],
+        [
+          "('AES-GCM')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "image",
+    "results": [
+      [
+        "blob URL",
+        "#34d399"
+      ],
+      [
+        "wrong key rejected",
+        "#34d399"
+      ],
+      [
+        "tamper detected",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-title-blink-queue.png",
+    "eyebrow": "FACEBOOK #198",
+    "title": "Queue tab title blinks",
+    "accent": "#1877f2",
+    "fileName": "titleBlink.ts",
+    "codeLines": [
+      [
+        [
+          "notify",
+          "#7dd3fc"
+        ],
+        [
+          "('2 new messages')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// ack shared across tabs",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "acknowledge",
+          "#7dd3fc"
+        ],
+        [
+          "(seq)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "title",
+    "results": [
+      [
+        "badge on base title",
+        "#34d399"
+      ],
+      [
+        "no message lost",
+        "#34d399"
+      ],
+      [
+        "old ones stay quiet",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-block-tree-leaves.png",
+    "eyebrow": "FACEBOOK #199",
+    "title": "Block trees and interned metadata",
+    "accent": "#1877f2",
+    "fileName": "blockTree.ts",
+    "codeLines": [
+      [
+        [
+          "meta",
+          "#7dd3fc"
+        ],
+        [
+          "(['BOLD'])",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// same style, same object",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "generateTree",
+          "#7dd3fc"
+        ],
+        [
+          "(block, decorator)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "tree",
+    "results": [
+      [
+        "=== is enough",
+        "#34d399"
+      ],
+      [
+        "first decorator wins",
+        "#ff8a3d"
+      ],
+      [
+        "empty block: one leaf",
+        "#34d399"
+      ]
+    ]
+  }
+]

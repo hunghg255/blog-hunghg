@@ -1,0 +1,1 @@
+.sw-stage{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.sw-view{display:grid;gap:4px;padding:14px;border:2px solid transparent}.sw-on{border-color:var(--ok)}.sw-covered{opacity:.55}

@@ -331,7 +331,7 @@ const fbCovers = [
       ],
       'series',
       [
-        ['105 patterns', G],
+        ['325 patterns', G],
         ['React + TypeScript', '#61dafb'],
         ['live demos', O],
       ],
@@ -523,6 +523,43 @@ covers.push(
     .concat(require('./covers-facebook-part4.json'))
     .concat(require('./covers-facebook-part5.json'))
     .concat(require('./covers-facebook-part6.json'))
+    .concat(require('./covers-facebook-part7.json'))
+    .concat(require('./covers-facebook-part8.json'))
+    .concat(require('./covers-facebook-part9.json'))
+    .concat(require('./covers-facebook-part10.json'))
+    .concat(require('./covers-facebook-part11.json'))
+    .concat(require('./covers-facebook-part12.json'))
+    .concat(require('./covers-facebook-part13.json'))
+    .concat(require('./covers-facebook-part14.json'))
+    .concat(require('./covers-facebook-part15.json'))
+    .concat(require('./covers-facebook-part16.json'))
+    .concat(require('./covers-facebook-part17.json'))
+    .concat(require('./covers-facebook-part18.json'))
+    .concat(require('./covers-facebook-part19.json'))
+    .concat(require('./covers-facebook-part20.json'))
+    .concat(require('./covers-facebook-part21.json'))
+    .concat(require('./covers-facebook-part22.json'))
+    .concat(require('./covers-facebook-part23.json'))
+    .concat(require('./covers-facebook-part24.json'))
+    .concat(require('./covers-facebook-part25.json'))
+    .concat(require('./covers-facebook-part26.json'))
+    .concat(require('./covers-facebook-part27.json'))
+    .concat(require('./covers-facebook-part28.json'))
+    .concat(require('./covers-facebook-part29.json'))
+    .concat(require('./covers-facebook-part30.json'))
+    .concat(require('./covers-facebook-part31.json'))
+    .concat(require('./covers-facebook-part32.json'))
+    .concat(require('./covers-facebook-part33.json'))
+    .concat(require('./covers-facebook-part34.json'))
+    .concat(require('./covers-facebook-part35.json'))
+    .concat(require('./covers-facebook-part36.json'))
+    .concat(require('./covers-facebook-part37.json'))
+    .concat(require('./covers-facebook-part38.json'))
+    .concat(require('./covers-facebook-part39.json'))
+    .concat(require('./covers-facebook-part40.json'))
+    .concat(require('./covers-facebook-part41.json'))
+    .concat(require('./covers-facebook-part42.json'))
+    .concat(require('./covers-facebook-part43.json'))
     .map((c) => ({
     file: c.file,
     eyebrow: c.eyebrow,

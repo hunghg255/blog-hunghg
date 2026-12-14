@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-jewel-badge-count-history.png",
+    "eyebrow": "FACEBOOK #242",
+    "title": "The badge count you saw when you clicked",
+    "accent": "#1877f2",
+    "fileName": "jewelBadge.ts",
+    "codeLines": [
+      [
+        [
+          "countAt",
+          "#7dd3fc"
+        ],
+        [
+          "(name, clickT)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "markSeen() → other tabs",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "badge",
+    "results": [
+      [
+        "count at click time",
+        "#ff8a3d"
+      ],
+      [
+        "first click kept",
+        "#34d399"
+      ],
+      [
+        "seen syncs across tabs",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-connection-snapshot-diff.png",
+    "eyebrow": "FACEBOOK #243",
+    "title": "Diffing two snapshots of a comment list",
+    "accent": "#1877f2",
+    "fileName": "connectionDiff.ts",
+    "codeLines": [
+      [
+        [
+          "created",
+          "#7dd3fc"
+        ],
+        [
+          "= pending grew",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "removed if shrank && !refetch",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "events",
+    "results": [
+      [
+        "new vs older page",
+        "#ff8a3d"
+      ],
+      [
+        "temp id → real id",
+        "#34d399"
+      ],
+      [
+        "hidden / unhidden",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-in-thread-search-results.png",
+    "eyebrow": "FACEBOOK #244",
+    "title": "In-thread search with a sentinel message",
+    "accent": "#1877f2",
+    "fileName": "threadSearch.ts",
+    "codeLines": [
+      [
+        [
+          "limit",
+          "#7dd3fc"
+        ],
+        [
+          "= size + 1",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "fewer than asked → exhausted",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "context",
+    "results": [
+      [
+        "clamped result index",
+        "#ff8a3d"
+      ],
+      [
+        "sentinel hidden",
+        "#34d399"
+      ],
+      [
+        "never shrink",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-call-popup-nonce-handshake.png",
+    "eyebrow": "FACEBOOK #245",
+    "title": "A call popup handshake with rotating nonces",
+    "accent": "#1877f2",
+    "fileName": "popupHandshake.ts",
+    "codeLines": [
+      [
+        [
+          "verify",
+          "#7dd3fc"
+        ],
+        [
+          "(origin && nonce)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "READY → START_CALL, rotate",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "handshake",
+    "results": [
+      [
+        "replayed READY ignored",
+        "#ff8a3d"
+      ],
+      [
+        "queue keyed by id",
+        "#34d399"
+      ],
+      [
+        "offer kept 30 s",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-partial-date-picker-clamp.png",
+    "eyebrow": "FACEBOOK #246",
+    "title": "A partial date picker clamped tier by tier",
+    "accent": "#1877f2",
+    "fileName": "partialDate.ts",
+    "codeLines": [
+      [
+        [
+          "clamp",
+          "#7dd3fc"
+        ],
+        [
+          "(year, month, day)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "endExclusive(2023-02)",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "range",
+    "results": [
+      [
+        "year, then month, then day",
+        "#ff8a3d"
+      ],
+      [
+        "same-year bug",
+        "#34d399"
+      ],
+      [
+        "exclusive upper bound",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-interaction-trace-flatten.png",
+    "eyebrow": "FACEBOOK #247",
+    "title": "Flattening interaction traces for a profiler",
+    "accent": "#1877f2",
+    "fileName": "traceFlatten.ts",
+    "codeLines": [
+      [
+        [
+          "START",
+          "#7dd3fc"
+        ],
+        [
+          "/ END / POINT",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "toTraceEvents() → ph X",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "trace.json",
+    "results": [
+      [
+        "picked by session",
+        "#ff8a3d"
+      ],
+      [
+        "markers are 0 ms",
+        "#34d399"
+      ],
+      [
+        "opens in Perfetto",
+        "#34d399"
+      ]
+    ]
+  }
+]

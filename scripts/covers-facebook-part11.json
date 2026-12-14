@@ -1,0 +1,486 @@
+[
+  {
+    "file": "fb-video-thumbnails.png",
+    "eyebrow": "FACEBOOK #128",
+    "title": "Video thumbnails",
+    "accent": "#1877f2",
+    "fileName": "videoThumbnails.ts",
+    "codeLines": [
+      [
+        [
+          "video",
+          "#7dd3fc"
+        ],
+        [
+          ".currentTime = ",
+          "#b9b9c6"
+        ],
+        [
+          "t",
+          "#7dd3fc"
+        ]
+      ],
+      [
+        [
+          "await ",
+          "#b9b9c6"
+        ],
+        [
+          "seeked",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "score",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "jpeg",
+          "#fcd34d"
+        ],
+        [
+          ".length",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "thumbnails",
+    "results": [
+      [
+        "black frame: tiny JPEG",
+        "#34d399"
+      ],
+      [
+        "detailed frame: picked",
+        "#34d399"
+      ],
+      [
+        "shared canvas: #1 = frame 2",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-buffering-detector.png",
+    "eyebrow": "FACEBOOK #129",
+    "title": "Buffering detector",
+    "accent": "#1877f2",
+    "fileName": "bufferingDetector.ts",
+    "codeLines": [
+      [
+        [
+          "enter",
+          "#fcd34d"
+        ],
+        [
+          " if ahead <= ",
+          "#b9b9c6"
+        ],
+        [
+          "0.1",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "leave",
+          "#fcd34d"
+        ],
+        [
+          " if ahead > ",
+          "#b9b9c6"
+        ],
+        [
+          "1",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "waiting",
+          "#7dd3fc"
+        ],
+        [
+          " // ignored",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "spinner",
+    "results": [
+      [
+        "native: 1200 toggles",
+        "#f2466b"
+      ],
+      [
+        "detector: steady",
+        "#34d399"
+      ],
+      [
+        "playing held until ready",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-download-priority-queue.png",
+    "eyebrow": "FACEBOOK #130",
+    "title": "Download queue",
+    "accent": "#1877f2",
+    "fileName": "downloadPriorityQueue.ts",
+    "codeLines": [
+      [
+        [
+          "priority",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "playing",
+          "#fcd34d"
+        ],
+        [
+          " + ",
+          "#b9b9c6"
+        ],
+        [
+          "lowBuffer",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "if ",
+          "#b9b9c6"
+        ],
+        [
+          "p",
+          "#7dd3fc"
+        ],
+        [
+          " >= ",
+          "#b9b9c6"
+        ],
+        [
+          "2",
+          "#ff8a3d"
+        ],
+        [
+          " ",
+          "#b9b9c6"
+        ],
+        [
+          "preempt",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "queue",
+          "#7dd3fc"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "'video'",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "scheduler",
+    "results": [
+      [
+        "1 download at a time",
+        "#34d399"
+      ],
+      [
+        "urgent task cuts in",
+        "#34d399"
+      ],
+      [
+        "buffer strategy: always 1",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-shared-stopwatch.png",
+    "eyebrow": "FACEBOOK #131",
+    "title": "Shared stopwatch",
+    "accent": "#1877f2",
+    "fileName": "sharedStopwatch.ts",
+    "codeLines": [
+      [
+        [
+          "watch",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "acquire",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "postId",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "pause",
+          "#fcd34d"
+        ],
+        [
+          " when ",
+          "#b9b9c6"
+        ],
+        [
+          "running",
+          "#7dd3fc"
+        ],
+        [
+          ".size === ",
+          "#b9b9c6"
+        ],
+        [
+          "0",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "if ",
+          "#b9b9c6"
+        ],
+        [
+          "!shared",
+          "#7dd3fc"
+        ],
+        [
+          " ",
+          "#b9b9c6"
+        ],
+        [
+          "log",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "view time",
+    "results": [
+      [
+        "union: 8 s, not 10 s",
+        "#34d399"
+      ],
+      [
+        "one log, last viewer",
+        "#34d399"
+      ],
+      [
+        "wrong order: 2 logs",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-local-typeahead-index.png",
+    "eyebrow": "FACEBOOK #132",
+    "title": "Typeahead index",
+    "accent": "#1877f2",
+    "fileName": "localTypeahead.ts",
+    "codeLines": [
+      [
+        [
+          "index",
+          "#7dd3fc"
+        ],
+        [
+          "[",
+          "#b9b9c6"
+        ],
+        [
+          "'nguyen'",
+          "#ff8a3d"
+        ],
+        [
+          "] = ",
+          "#b9b9c6"
+        ],
+        [
+          "{ ids }",
+          "#7dd3fc"
+        ]
+      ],
+      [
+        [
+          "if ",
+          "#b9b9c6"
+        ],
+        [
+          "count",
+          "#7dd3fc"
+        ],
+        [
+          "[id] === ",
+          "#b9b9c6"
+        ],
+        [
+          "k - 1",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "count",
+          "#7dd3fc"
+        ],
+        [
+          "[id] = ",
+          "#b9b9c6"
+        ],
+        [
+          "k",
+          "#ff8a3d"
+        ]
+      ]
+    ],
+    "resultName": "search",
+    "results": [
+      [
+        "same as linear filter",
+        "#34d399"
+      ],
+      [
+        "server results cached by prefix",
+        "#34d399"
+      ],
+      [
+        "id compare by minus",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-promise-rate-limit-retry.png",
+    "eyebrow": "FACEBOOK #133",
+    "title": "Rate limit & retry",
+    "accent": "#1877f2",
+    "fileName": "promiseRetry.ts",
+    "codeLines": [
+      [
+        [
+          "rateLimit",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "fn",
+          "#7dd3fc"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "next",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "delay",
+          "#7dd3fc"
+        ],
+        [
+          " *= ",
+          "#b9b9c6"
+        ],
+        [
+          "Math.SQRT2",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "retry",
+          "#fcd34d"
+        ],
+        [
+          " while ",
+          "#b9b9c6"
+        ],
+        [
+          "query",
+          "#7dd3fc"
+        ],
+        [
+          " === ",
+          "#b9b9c6"
+        ],
+        [
+          "current",
+          "#7dd3fc"
+        ]
+      ]
+    ],
+    "resultName": "retries",
+    "results": [
+      [
+        "3 calls, 1 request",
+        "#34d399"
+      ],
+      [
+        "gaps: 1.4 s, 2 s, 2.8 s",
+        "#34d399"
+      ],
+      [
+        "allSettled still rejects",
+        "#f2466b"
+      ]
+    ]
+  }
+]

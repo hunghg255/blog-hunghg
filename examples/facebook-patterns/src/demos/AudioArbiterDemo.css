@@ -1,0 +1,11 @@
+.aa-demo section { display: grid; gap: 10px; }
+.aa-demo .aa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.aa-demo .aa-card { display: grid; gap: 6px; border: 1px solid var(--border); transition: border-color 0.2s; }
+.aa-demo .aa-card.audible { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.aa-demo .aa-card.grouped .aa-head span { color: var(--accent); }
+.aa-demo .aa-head { display: flex; justify-content: space-between; gap: 6px; }
+.aa-demo .aa-screen { height: 70px; display: grid; place-items: center; background: var(--surface-2); border-radius: 8px; font-size: 26px; }
+.aa-demo .aa-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+.aa-demo .aa-btns button { padding: 4px 8px; font-size: 13px; }
+.aa-demo .aa-vol { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.aa-demo .aa-vol input { flex: 1; min-width: 0; }

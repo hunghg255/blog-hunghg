@@ -1,0 +1,21 @@
+.opd-composer { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 10px; margin-bottom: 10px; }
+.opd-composer textarea { width: 100%; box-sizing: border-box; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: inherit; resize: vertical; }
+.opd-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; min-height: 4px; }
+.opd-chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.opd-feed { display: grid; gap: 8px; margin-bottom: 10px; }
+.opd-post { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 10px; }
+.opd-post.temp { border-style: dashed; opacity: 0.8; }
+.opd-post.animate { animation: opd-in 0.6s ease-out; }
+.opd-post header { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.opd-post .muted { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+.opd-kind { margin-left: auto; font-size: 12px; color: var(--accent); }
+.opd-x { padding: 0 8px; }
+.opd-post p { margin: 6px 0 0; }
+.opd-media { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.opd-media img { border-radius: 6px; object-fit: cover; }
+.opd-spinner { width: 22px; height: 22px; margin: 8px 0; border: 3px solid var(--surface-2); border-top-color: var(--accent); border-radius: 50%; animation: opd-spin 0.8s linear infinite; }
+.opd-progress { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 8px 0; }
+.opd-progress span { display: block; height: 100%; width: 40%; background: var(--accent); animation: opd-bar 1.2s ease-in-out infinite; }
+@keyframes opd-spin { to { transform: rotate(360deg); } }
+@keyframes opd-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes opd-in { from { background: color-mix(in srgb, var(--ok) 25%, var(--surface)); } to { background: var(--surface); } }

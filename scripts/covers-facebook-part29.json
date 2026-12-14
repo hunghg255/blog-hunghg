@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-live-timer-next-change.png",
+    "eyebrow": "FACEBOOK #236",
+    "title": "A \"5 minutes ago\" label that knows its next change",
+    "accent": "#1877f2",
+    "fileName": "liveTimer.ts",
+    "codeLines": [
+      [
+        [
+          "next",
+          "#7dd3fc"
+        ],
+        [
+          " = 60 - age % 60",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "setTimeout(tick, min(next))",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "timer",
+    "results": [
+      [
+        "one shared timer",
+        "#ff8a3d"
+      ],
+      [
+        "60 s floor",
+        "#34d399"
+      ],
+      [
+        "stops when idle",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-message-notification-gate.png",
+    "eyebrow": "FACEBOOK #237",
+    "title": "Should this message ping you?",
+    "accent": "#1877f2",
+    "fileName": "notificationGate.ts",
+    "codeLines": [
+      [
+        [
+          "decideAlert",
+          "#7dd3fc"
+        ],
+        [
+          "(msg, ctx)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "{ kind: 'desktop' | 'sound' | 'none' }",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "alert",
+    "results": [
+      [
+        "gates in order",
+        "#ff8a3d"
+      ],
+      [
+        "3 per thread",
+        "#34d399"
+      ],
+      [
+        "focus resets",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-relay-network-fallback-chain.png",
+    "eyebrow": "FACEBOOK #238",
+    "title": "Prefetch, then cache, then network",
+    "accent": "#1877f2",
+    "fileName": "fetchFallbackChain.ts",
+    "codeLines": [
+      [
+        [
+          "prefetch",
+          "#7dd3fc"
+        ],
+        [
+          ".ifEmpty(cache)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          ".ifEmpty(network)",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "fetch",
+    "results": [
+      [
+        "next source only if empty",
+        "#ff8a3d"
+      ],
+      [
+        "CRITICAL stops chain",
+        "#34d399"
+      ],
+      [
+        "mutation clears cache",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-graph-api-retry-policy.png",
+    "eyebrow": "FACEBOOK #239",
+    "title": "Retry rules for Graph API calls",
+    "accent": "#1877f2",
+    "fileName": "graphRetryPolicy.ts",
+    "codeLines": [
+      [
+        [
+          "backoff",
+          "#7dd3fc"
+        ],
+        [
+          " = 2^(n-1) * 500",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "GET ✓  POST if canRetry  DELETE ✗",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "request",
+    "results": [
+      [
+        "new xref each try",
+        "#ff8a3d"
+      ],
+      [
+        "recoverable errors only",
+        "#34d399"
+      ],
+      [
+        "paging loop guard",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-comment-list-page-states.png",
+    "eyebrow": "FACEBOOK #240",
+    "title": "Comment pages with hidden and visible flags",
+    "accent": "#1877f2",
+    "fileName": "commentPages.ts",
+    "codeLines": [
+      [
+        [
+          "page.state",
+          "#7dd3fc"
+        ],
+        [
+          " = 'HIDDEN' → 'VISIBLE'",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "count = min(before, pageSize)",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "comments",
+    "results": [
+      [
+        "reveal without fetch",
+        "#ff8a3d"
+      ],
+      [
+        "counts on every page",
+        "#34d399"
+      ],
+      [
+        "fresh page dedupes",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-typed-thread-id-map.png",
+    "eyebrow": "FACEBOOK #241",
+    "title": "Typed thread ids and a client-server id map",
+    "accent": "#1877f2",
+    "fileName": "threadIdMap.ts",
+    "codeLines": [
+      [
+        [
+          "'root:tmp1'",
+          "#7dd3fc"
+        ],
+        [
+          " ↔ '456'",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "lo + 'u' + hi",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "thread",
+    "results": [
+      [
+        "temp id for new groups",
+        "#ff8a3d"
+      ],
+      [
+        "pair key without BigInt",
+        "#34d399"
+      ],
+      [
+        "ids swapped at the edge",
+        "#34d399"
+      ]
+    ]
+  }
+]

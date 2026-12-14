@@ -1,0 +1,4 @@
+.xt-box { padding: 14px; margin-bottom: 12px; }
+.xt-box h2 { margin: 0 0 6px; font-size: 16px; }
+.xt-demo .toolbar label { display: inline-flex; gap: 6px; align-items: center; }
+.xt-demo a.btn { text-decoration: none; }

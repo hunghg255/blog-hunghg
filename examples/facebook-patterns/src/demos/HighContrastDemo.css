@@ -1,0 +1,27 @@
+.hc-box { padding: 14px; margin: 12px 0; }
+.hc-box h2 { margin: 0 0 8px; font-size: 16px; }
+.hc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+.hc-row > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--muted); }
+.hc-icon {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; position: relative;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.hc-check { position: relative; display: inline-flex; width: 22px; height: 22px; }
+.hc-check input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.hc-check i { position: relative; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); }
+.hc-check input:checked + i { background: #1877f2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.hc-check input:focus-visible + i { outline: 2px solid #1877f2; outline-offset: 2px; }
+/* Cách của Facebook: cùng một ảnh, nhưng là ảnh nội dung trong ::before */
+.hc-content { overflow: hidden; }
+.hc-sim .hc-content::before { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E"); position: absolute; left: 9px; top: 9px; line-height: 0; }
+/* Giả lập: ảnh nền và màu nền bị bỏ */
+.hc-sim .hc-icon, .hc-sim .hc-check i { background-image: none !important; background-color: transparent !important; border-color: currentColor; }
+.hc-sim .hc-glyph::before, .hc-sim .hc-check input:checked + i::before { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text); font-size: 16px; }
+.hc-sim .hc-glyph::before { content: '\2715'; }
+.hc-sim .hc-check input:checked + i::before { content: '\2713'; }
+@media (forced-colors: active) {
+  .hc-glyph, .hc-check input:checked + i { background-image: none; }
+  .hc-glyph::before, .hc-check input:checked + i::before { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; color: ButtonText; }
+  .hc-glyph::before { content: '\2715'; }
+  .hc-check input:checked + i::before { content: '\2713'; color: CanvasText; }
+}

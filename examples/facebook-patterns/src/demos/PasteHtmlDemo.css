@@ -1,0 +1,20 @@
+.ph-paste { min-height: 44px; margin: 10px 0; padding: 10px; border: 2px dashed var(--border); border-radius: var(--radius); color: var(--muted); font-size: 14px; }
+.ph-paste:focus { outline: none; border-color: var(--accent); }
+.ph-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .ph-cols { grid-template-columns: 1fr; } }
+.ph-html { box-sizing: border-box; width: 100%; min-height: 220px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 12px/1.5 ui-monospace, monospace; resize: vertical; }
+.ph-out { min-height: 220px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); font-size: 15px; }
+.ph-out > :first-child { margin-top: 0; }
+.ph-out p, .ph-out li { margin: 0 0 8px; }
+.ph-out pre { padding: 8px; border-radius: 6px; background: var(--surface); white-space: pre-wrap; }
+.ph-out a { color: var(--accent); }
+.ph-li { display: list-item; margin-left: 22px; }
+.ph-li.ul { list-style: disc; }
+.ph-li.ol { list-style: decimal; }
+.ph-li.d1 { margin-left: 44px; list-style-type: circle; }
+.ph-li.d2 { margin-left: 66px; list-style-type: square; }
+.ph-img { cursor: help; }
+.ph-table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 13px; }
+.ph-table th, .ph-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.ph-table code { font-size: 12px; overflow-wrap: anywhere; }
+.ph-probe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; }

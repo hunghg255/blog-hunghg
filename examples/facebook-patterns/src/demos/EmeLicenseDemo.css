@@ -1,0 +1,10 @@
+.eme-demo h2 { font-size: 16px; margin: 0 0 8px; }
+.eme-demo .card { margin: 12px 0; }
+.eme-warn { color: var(--err); font-size: 14px; }
+.eme-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.eme-table th, .eme-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.eme-table code { font-size: 11px; overflow-wrap: anywhere; }
+.eme-table .ok, .eme-keys .ok { color: var(--ok); }
+.eme-table .bad, .eme-keys .bad { color: var(--err); }
+.eme-keys { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border-radius: var(--radius); background: var(--bg); font-size: 13px; font-family: ui-monospace, monospace; }
+.eme-keys .muted { color: var(--muted); font-family: inherit; }

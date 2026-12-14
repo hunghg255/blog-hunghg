@@ -1,0 +1,310 @@
+[
+  {
+    "file": "fb-jpeg-markers-photosphere.png",
+    "eyebrow": "FACEBOOK #182",
+    "title": "JPEG markers and photo spheres",
+    "accent": "#1877f2",
+    "fileName": "jpegMetadata.ts",
+    "codeLines": [
+      [
+        [
+          "readJpegMetadata",
+          "#7dd3fc"
+        ],
+        [
+          "(bytes)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// SOI APP1 SOF0 ... SOS",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "mayBeSpherical",
+          "#7dd3fc"
+        ],
+        [
+          "(meta)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "result",
+    "results": [
+      [
+        "6000 x 3000, stopped at SOS",
+        "#34d399"
+      ],
+      [
+        "GPano in XMP",
+        "#34d399"
+      ],
+      [
+        "no pixel decoding",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-store-revert-replay.png",
+    "eyebrow": "FACEBOOK #183",
+    "title": "Store revert and replay",
+    "accent": "#1877f2",
+    "fileName": "revertableStore.ts",
+    "codeLines": [
+      [
+        [
+          "dispatch",
+          "#7dd3fc"
+        ],
+        [
+          "({ type: 'add' })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "revert",
+          "#7dd3fc"
+        ],
+        [
+          "(3)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "undoRevert",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "history",
+    "results": [
+      [
+        "queued while paused",
+        "#ff8a3d"
+      ],
+      [
+        "replayed 2 actions",
+        "#34d399"
+      ],
+      [
+        "topological order",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-typed-annotations-null-object.png",
+    "eyebrow": "FACEBOOK #184",
+    "title": "Typed annotations, null object",
+    "accent": "#1877f2",
+    "fileName": "annotations.ts",
+    "codeLines": [
+      [
+        [
+          "createAnnotations",
+          "#7dd3fc"
+        ],
+        [
+          "(sampled)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "addToSet",
+          "#7dd3fc"
+        ],
+        [
+          "('cache', 'hit')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "prepareToSend",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "payload",
+    "results": [
+      [
+        "not sampled: null",
+        "#34d399"
+      ],
+      [
+        "maps created lazily",
+        "#34d399"
+      ],
+      [
+        "combine: sum ints",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-view-state-url-roundtrip.png",
+    "eyebrow": "FACEBOOK #185",
+    "title": "View state URL round trip",
+    "accent": "#1877f2",
+    "fileName": "viewStateUrl.ts",
+    "codeLines": [
+      [
+        [
+          "serialize",
+          "#7dd3fc"
+        ],
+        [
+          "(state)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// /messages/t/1234",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "deserialize",
+          "#7dd3fc"
+        ],
+        [
+          "(url)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "round trip",
+    "results": [
+      [
+        "equals normalize(state)",
+        "#34d399"
+      ],
+      [
+        "500 random states",
+        "#34d399"
+      ],
+      [
+        "not-messenger rejected",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-calendar-period-diff.png",
+    "eyebrow": "FACEBOOK #186",
+    "title": "Calendar period diff",
+    "accent": "#1877f2",
+    "fileName": "calendarPeriod.ts",
+    "codeLines": [
+      [
+        [
+          "add",
+          "#7dd3fc"
+        ],
+        [
+          "(2025-01-31, { month: 1 })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// 2025-02-28 (clamped)",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "between",
+          "#7dd3fc"
+        ],
+        [
+          "(start, end)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "period",
+    "results": [
+      [
+        "1 month 1 day",
+        "#34d399"
+      ],
+      [
+        "UTC, no DST drift",
+        "#34d399"
+      ],
+      [
+        "Date overflow: 03-03",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-presence-expiry-timers.png",
+    "eyebrow": "FACEBOOK #187",
+    "title": "Presence that expires on time",
+    "accent": "#1877f2",
+    "fileName": "presence.ts",
+    "codeLines": [
+      [
+        [
+          "updateLastActive",
+          "#7dd3fc"
+        ],
+        [
+          "({ lan: t })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// one timer at t + cutoff",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "markActive",
+          "#7dd3fc"
+        ],
+        [
+          "('lan', 'typing')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "status",
+    "results": [
+      [
+        "green dot off on time",
+        "#34d399"
+      ],
+      [
+        "stale update ignored",
+        "#34d399"
+      ],
+      [
+        "privacy wins",
+        "#ff8a3d"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-folder-drop-recursive.png",
+    "eyebrow": "FACEBOOK #302",
+    "title": "Dropping a whole folder",
+    "accent": "#1877f2",
+    "fileName": "folderDrop.ts",
+    "codeLines": [
+      [
+        [
+          "collectDroppedFiles",
+          "#7dd3fc"
+        ],
+        [
+          "(takeEntries(items))",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// read every batch, keep paths",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "dropped",
+    "results": [
+      [
+        "one broken file: promise hangs",
+        "#ff8a3d"
+      ],
+      [
+        "IMG_001.jpg twice, no path",
+        "#ff8a3d"
+      ],
+      [
+        "135 files, 1 problem reported",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-self-xss-console-warning.png",
+    "eyebrow": "FACEBOOK #303",
+    "title": "Self-XSS console warning",
+    "accent": "#1877f2",
+    "fileName": "consoleWarning.ts",
+    "codeLines": [
+      [
+        [
+          "wrapText",
+          "#7dd3fc"
+        ],
+        [
+          "(body, 40, locale)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// Intl.Segmenter, CJK = 2 cells",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "console",
+    "results": [
+      [
+        "Firefox: no %c (no window.chrome)",
+        "#ff8a3d"
+      ],
+      [
+        "Japanese: one 117-char line",
+        "#ff8a3d"
+      ],
+      [
+        "wrapped to 4 lines, max 40 cells",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-fbt-result-string.png",
+    "eyebrow": "FACEBOOK #304",
+    "title": "Translated text as a string",
+    "accent": "#1877f2",
+    "fileName": "fbtResult.ts",
+    "codeLines": [
+      [
+        [
+          "label",
+          "#7dd3fc"
+        ],
+        [
+          "[Symbol.toPrimitive](hint)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// report + and length, not ${label}",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "used",
+    "results": [
+      [
+        "contains: reading 'apply' of undefined",
+        "#ff8a3d"
+      ],
+      [
+        "label.length === undefined",
+        "#ff8a3d"
+      ],
+      [
+        "toUpperCase, length, concat (+)",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-spotlight-four-blinds.png",
+    "eyebrow": "FACEBOOK #305",
+    "title": "Spotlight with four blinds",
+    "accent": "#1877f2",
+    "fileName": "spotlight.ts",
+    "codeLines": [
+      [
+        [
+          "blindRects",
+          "#7dd3fc"
+        ],
+        [
+          "(rect, viewport, { dpr })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// clamp, snap each edge once",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "blinds",
+    "results": [
+      [
+        "left blind width: -8px",
+        "#ff8a3d"
+      ],
+      [
+        "sticky target drifts on scroll",
+        "#ff8a3d"
+      ],
+      [
+        "covered == expected, no seams",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-tooltip-data-attrs.png",
+    "eyebrow": "FACEBOOK #306",
+    "title": "Tooltip config from data-*",
+    "accent": "#1877f2",
+    "fileName": "tooltipConfig.ts",
+    "codeLines": [
+      [
+        [
+          "resolveTooltip",
+          "#7dd3fc"
+        ],
+        [
+          "(getAttr, store)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// typed, one precedence, conflicts",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "config",
+    "results": [
+      [
+        "delay=\"0\" becomes 1000 ms",
+        "#ff8a3d"
+      ],
+      [
+        "100 + \"8\" = \"1008\"",
+        "#ff8a3d"
+      ],
+      [
+        "persistOnClick can be turned off",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-locale-history-cookie.png",
+    "eyebrow": "FACEBOOK #307",
+    "title": "Locale history cookie",
+    "accent": "#1877f2",
+    "fileName": "localeHistory.ts",
+    "codeLines": [
+      [
+        [
+          "pushLocale",
+          "#7dd3fc"
+        ],
+        [
+          "(list, locale, { max: 5 })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// move to end, cap items and bytes",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "lh",
+    "results": [
+      [
+        "slice(1, 5) result discarded",
+        "#ff8a3d"
+      ],
+      [
+        "switch 683 at 4096 bytes: frozen",
+        "#ff8a3d"
+      ],
+      [
+        "vi_VN,en_US,ja_JP",
+        "#34d399"
+      ]
+    ]
+  }
+]

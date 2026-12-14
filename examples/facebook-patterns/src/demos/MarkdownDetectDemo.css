@@ -1,0 +1,8 @@
+.md-input { width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 10px; }
+.md-yes { color: var(--warn); font-weight: 600; }
+.md-no { color: var(--muted); }
+.md-banner { border: 1px solid var(--accent); background: color-mix(in oklab, var(--accent) 12%, var(--surface)); border-radius: var(--radius); padding: 8px 12px; margin-bottom: 12px; }
+.md-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.md-table th, .md-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+.md-table tbody tr { cursor: pointer; }
+.md-table tbody tr:hover td { background: var(--surface-2); }

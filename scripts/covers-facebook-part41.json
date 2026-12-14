@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-cors-request-once.png",
+    "eyebrow": "FACEBOOK #308",
+    "title": "One callback per CORS request",
+    "accent": "#1877f2",
+    "fileName": "corsRequest.ts",
+    "codeLines": [
+      [
+        [
+          "settleOnce",
+          "#7dd3fc"
+        ],
+        [
+          "(xhr, done)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// one flag for every outcome",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "outcome",
+    "results": [
+      [
+        "404: onSuccess + onError",
+        "#ff8a3d"
+      ],
+      [
+        "POST params leak into URL",
+        "#ff8a3d"
+      ],
+      [
+        "exactly one outcome",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-full-view-two-corners.png",
+    "eyebrow": "FACEBOOK #309",
+    "title": "Counting a full view",
+    "accent": "#1877f2",
+    "fileName": "fullView.ts",
+    "codeLines": [
+      [
+        [
+          "thresholdsFor",
+          "#7dd3fc"
+        ],
+        [
+          "(h, vh, steps)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// tall cards need dense steps",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "impression",
+    "results": [
+      [
+        "tall card: never fires",
+        "#ff8a3d"
+      ],
+      [
+        "3 callbacks, no impression",
+        "#ff8a3d"
+      ],
+      [
+        "fires at 1205px",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-hover-menu-click-guard.png",
+    "eyebrow": "FACEBOOK #310",
+    "title": "Hover menus that still click",
+    "accent": "#1877f2",
+    "fileName": "hoverMenu.ts",
+    "codeLines": [
+      [
+        [
+          "new HoverMenu",
+          "#7dd3fc"
+        ],
+        [
+          "(FRESH_OPTIONS)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// 150ms close delay, touch aware",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "menu",
+    "results": [
+      [
+        "8px gap closes menu",
+        "#ff8a3d"
+      ],
+      [
+        "quick pick swallowed",
+        "#ff8a3d"
+      ],
+      [
+        "gap crossed, item picked",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-layer-hide-on-scroll.png",
+    "eyebrow": "FACEBOOK #311",
+    "title": "Hide popover on scroll out",
+    "accent": "#1877f2",
+    "fileName": "layerScrollHide.ts",
+    "codeLines": [
+      [
+        [
+          "shouldHide",
+          "#7dd3fc"
+        ],
+        [
+          "(anchor, parents)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// measure the trigger, not popover",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "popover",
+    "results": [
+      [
+        "portal: closes on 1st scroll",
+        "#ff8a3d"
+      ],
+      [
+        "tall: touches the border",
+        "#ff8a3d"
+      ],
+      [
+        "closes when trigger hides",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-selectable-menu-modes.png",
+    "eyebrow": "FACEBOOK #312",
+    "title": "Single and multi select menus",
+    "accent": "#1877f2",
+    "fileName": "selectableMenu.ts",
+    "codeLines": [
+      [
+        [
+          "clickItem",
+          "#7dd3fc"
+        ],
+        [
+          "(items, sel, v, mode)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// locked items stay locked",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "selection",
+    "results": [
+      [
+        "locked item unchecked",
+        "#ff8a3d"
+      ],
+      [
+        "setValue always fires",
+        "#ff8a3d"
+      ],
+      [
+        "rejected: 'disabled'",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-caret-flat-to-blocks.png",
+    "eyebrow": "FACEBOOK #313",
+    "title": "Keeping the caret across editors",
+    "accent": "#1877f2",
+    "fileName": "caretBlocks.ts",
+    "codeLines": [
+      [
+        [
+          "pointAt",
+          "#7dd3fc"
+        ],
+        [
+          "(blocks, offset)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// each block is length + 1",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "caret",
+    "results": [
+      [
+        "off by one per line",
+        "#ff8a3d"
+      ],
+      [
+        "caret at end: lost",
+        "#ff8a3d"
+      ],
+      [
+        "end caret stays at the end",
+        "#34d399"
+      ]
+    ]
+  }
+]

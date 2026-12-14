@@ -1,0 +1,1 @@
+.sbd-bar{position:relative;height:14px;border-radius:7px;background:var(--surface-2);margin:10px 0 4px}.sbd-bar span{display:block;height:100%;border-radius:7px;background:var(--ok);transition:width .08s linear}.sbd-bar span.over{background:var(--warn)}.sbd-bar i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text)}

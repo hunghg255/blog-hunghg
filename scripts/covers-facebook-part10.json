@@ -1,0 +1,618 @@
+[
+  {
+    "file": "fb-typing.png",
+    "eyebrow": "FACEBOOK #122",
+    "title": "Typing indicator",
+    "accent": "#1877f2",
+    "fileName": "typingIndicator.ts",
+    "codeLines": [
+      [
+        [
+          "if ",
+          "#b9b9c6"
+        ],
+        [
+          "idle",
+          "#7dd3fc"
+        ],
+        [
+          " < ",
+          "#b9b9c6"
+        ],
+        [
+          "7000",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "recheck",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "setTimeout",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "send",
+          "#fcd34d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "1000",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "unload",
+          "#fcd34d"
+        ],
+        [
+          "() ",
+          "#b9b9c6"
+        ],
+        [
+          "// quitting",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "typing",
+    "results": [
+      [
+        "10 timers, not 300",
+        "#34d399"
+      ],
+      [
+        "burst+delete: no send",
+        "#34d399"
+      ],
+      [
+        "reset mode: 299 clears",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-persisted-queue.png",
+    "eyebrow": "FACEBOOK #123",
+    "title": "Persisted queue",
+    "accent": "#1877f2",
+    "fileName": "persistedQueue.ts",
+    "codeLines": [
+      [
+        [
+          "hidden",
+          "#7dd3fc"
+        ],
+        [
+          " ? ",
+          "#b9b9c6"
+        ],
+        [
+          "persist",
+          "#fcd34d"
+        ],
+        [
+          "() : ",
+          "#b9b9c6"
+        ],
+        [
+          "restore",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "key",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "name",
+          "#7dd3fc"
+        ],
+        [
+          " + ",
+          "#b9b9c6"
+        ],
+        [
+          "'^$'",
+          "#ff8a3d"
+        ],
+        [
+          " + ",
+          "#b9b9c6"
+        ],
+        [
+          "id",
+          "#7dd3fc"
+        ]
+      ],
+      [
+        [
+          "maxAge",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "86400",
+          "#ff8a3d"
+        ],
+        [
+          " // s or ms?",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "queue",
+    "results": [
+      [
+        "survives tab close",
+        "#34d399"
+      ],
+      [
+        "mutex on restore",
+        "#34d399"
+      ],
+      [
+        "4 bugs in original",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-compact-number.png",
+    "eyebrow": "FACEBOOK #124",
+    "title": "Compact numbers",
+    "accent": "#1877f2",
+    "fileName": "compactNumber.ts",
+    "codeLines": [
+      [
+        [
+          "units",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "round",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "n",
+          "#7dd3fc"
+        ],
+        [
+          " / ",
+          "#b9b9c6"
+        ],
+        [
+          "10",
+          "#ff8a3d"
+        ],
+        [
+          "**",
+          "#b9b9c6"
+        ],
+        [
+          "k",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "if ",
+          "#b9b9c6"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "units",
+          "#7dd3fc"
+        ],
+        [
+          " >= ",
+          "#b9b9c6"
+        ],
+        [
+          "1000",
+          "#ff8a3d"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "k",
+          "#7dd3fc"
+        ],
+        [
+          " += ",
+          "#b9b9c6"
+        ],
+        [
+          "3",
+          "#ff8a3d"
+        ]
+      ],
+      [
+        [
+          "format",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "999950",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "summarize",
+    "results": [
+      [
+        "999950 = 1M",
+        "#34d399"
+      ],
+      [
+        "1.2K, 12K, 120K",
+        "#34d399"
+      ],
+      [
+        "naive: 1000K",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-log-suppressor.png",
+    "eyebrow": "FACEBOOK #125",
+    "title": "Log storm guard",
+    "accent": "#1877f2",
+    "fileName": "logSuppressor.ts",
+    "codeLines": [
+      [
+        [
+          "rate",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "count",
+          "#7dd3fc"
+        ],
+        [
+          " / ",
+          "#b9b9c6"
+        ],
+        [
+          "span",
+          "#7dd3fc"
+        ]
+      ],
+      [
+        [
+          "if ",
+          "#b9b9c6"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "rate",
+          "#7dd3fc"
+        ],
+        [
+          " > ",
+          "#b9b9c6"
+        ],
+        [
+          "max",
+          "#7dd3fc"
+        ],
+        [
+          ") ",
+          "#b9b9c6"
+        ],
+        [
+          "warn",
+          "#fcd34d"
+        ],
+        [
+          "()",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "setInterval",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "sweep",
+          "#fcd34d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "logger",
+    "results": [
+      [
+        "1 line, not 1000",
+        "#34d399"
+      ],
+      [
+        "auto release",
+        "#34d399"
+      ],
+      [
+        "first second passes",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-natural-sort.png",
+    "eyebrow": "FACEBOOK #126",
+    "title": "Natural sort",
+    "accent": "#1877f2",
+    "fileName": "naturalSort.ts",
+    "codeLines": [
+      [
+        [
+          "chunks",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "split",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "/\\d+/",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "digits",
+          "#7dd3fc"
+        ],
+        [
+          " ? ",
+          "#b9b9c6"
+        ],
+        [
+          "cmpRuns",
+          "#fcd34d"
+        ],
+        [
+          " : ",
+          "#b9b9c6"
+        ],
+        [
+          "collate",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "memo",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "'\"a\".\"b\"'",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "compare",
+    "results": [
+      [
+        "Ad 2 < Ad 10",
+        "#34d399"
+      ],
+      [
+        "no parseInt overflow",
+        "#34d399"
+      ],
+      [
+        "cache key collides",
+        "#f2466b"
+      ]
+    ]
+  },
+  {
+    "file": "fb-markdown-detect.png",
+    "eyebrow": "FACEBOOK #127",
+    "title": "Markdown sniffing",
+    "accent": "#1877f2",
+    "fileName": "markdownDetect.ts",
+    "codeLines": [
+      [
+        [
+          "text",
+          "#7dd3fc"
+        ],
+        [
+          " = ",
+          "#b9b9c6"
+        ],
+        [
+          "text",
+          "#7dd3fc"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "slice",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "0",
+          "#ff8a3d"
+        ],
+        [
+          ", ",
+          "#b9b9c6"
+        ],
+        [
+          "1000",
+          "#ff8a3d"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "/^[>+-]/m",
+          "#ff8a3d"
+        ],
+        [
+          ".",
+          "#b9b9c6"
+        ],
+        [
+          "test",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "text",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "return ",
+          "#b9b9c6"
+        ],
+        [
+          "firstMatch",
+          "#fcd34d"
+        ],
+        [
+          "(",
+          "#b9b9c6"
+        ],
+        [
+          "rules",
+          "#7dd3fc"
+        ],
+        [
+          ")",
+          "#b9b9c6"
+        ]
+      ]
+    ],
+    "resultName": "detect",
+    "results": [
+      [
+        "cheap, stops early",
+        "#34d399"
+      ],
+      [
+        "asks only once",
+        "#34d399"
+      ],
+      [
+        "'-5 C' looks like md",
+        "#f2466b"
+      ]
+    ]
+  }
+]

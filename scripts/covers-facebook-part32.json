@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-debug-history-time-travel.png",
+    "eyebrow": "FACEBOOK #254",
+    "title": "Rewinding a video player's debug state",
+    "accent": "#1877f2",
+    "fileName": "debugHistory.ts",
+    "codeLines": [
+      [
+        [
+          "track",
+          "#7dd3fc"
+        ],
+        [
+          "(sparse | keyed | log)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "prev() / next()",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "history",
+    "results": [
+      [
+        "one snapshot at freeze",
+        "#ff8a3d"
+      ],
+      [
+        "cheap per-field logs",
+        "#34d399"
+      ],
+      [
+        "step back and forth",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-error-sampling-weight.png",
+    "eyebrow": "FACEBOOK #255",
+    "title": "Sampling errors with a weight",
+    "accent": "#1877f2",
+    "fileName": "errorSampler.ts",
+    "codeLines": [
+      [
+        [
+          "shouldLog",
+          "#7dd3fc"
+        ],
+        [
+          "(hash)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "6 per 60s, weight = dropped + 1",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "filter",
+    "results": [
+      [
+        "sliding window per hash",
+        "#ff8a3d"
+      ],
+      [
+        "weight fills the gap",
+        "#34d399"
+      ],
+      [
+        "idle hashes dropped",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-video-fallback-inactive-tab.png",
+    "eyebrow": "FACEBOOK #256",
+    "title": "Video fallback in a hidden tab",
+    "accent": "#1877f2",
+    "fileName": "videoFallback.ts",
+    "codeLines": [
+      [
+        [
+          "onTimeout",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "inactive ? defer : fallback",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "player",
+    "results": [
+      [
+        "load timer",
+        "#ff8a3d"
+      ],
+      [
+        "defer while hidden",
+        "#34d399"
+      ],
+      [
+        "retry on return",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-tick-label-collision.png",
+    "eyebrow": "FACEBOOK #257",
+    "title": "Axis ticks without duplicate labels",
+    "accent": "#1877f2",
+    "fileName": "tickLabels.ts",
+    "codeLines": [
+      [
+        [
+          "ticks",
+          "#7dd3fc"
+        ],
+        [
+          "(lo, hi, count)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "count-- until labels unique",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "axis",
+    "results": [
+      [
+        "1.2K 1.2K 1.3K",
+        "#ff8a3d"
+      ],
+      [
+        "fewer ticks",
+        "#34d399"
+      ],
+      [
+        "nice domain",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-lru-generation-clear.png",
+    "eyebrow": "FACEBOOK #258",
+    "title": "O(1) cache clear with a generation",
+    "accent": "#1877f2",
+    "fileName": "lruGeneration.ts",
+    "codeLines": [
+      [
+        [
+          "clear",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "generation++",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "cache",
+    "results": [
+      [
+        "sentinel head and tail",
+        "#ff8a3d"
+      ],
+      [
+        "stale removed lazily",
+        "#34d399"
+      ],
+      [
+        "LRU eviction",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-binary-search-ellipsis.png",
+    "eyebrow": "FACEBOOK #259",
+    "title": "Fitting text to N lines by binary search",
+    "accent": "#1877f2",
+    "fileName": "fitEllipsis.ts",
+    "codeLines": [
+      [
+        [
+          "lastFitting",
+          "#7dd3fc"
+        ],
+        [
+          "(height, max + 1)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "words, then chars",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "text",
+    "results": [
+      [
+        "measure real height",
+        "#ff8a3d"
+      ],
+      [
+        "~log2(n) probes",
+        "#34d399"
+      ],
+      [
+        "back off node by node",
+        "#34d399"
+      ]
+    ]
+  }
+]

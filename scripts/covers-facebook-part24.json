@@ -1,0 +1,302 @@
+[
+  {
+    "file": "fb-dock-tabs-width-split.png",
+    "eyebrow": "FACEBOOK #206",
+    "title": "Split the chat dock width by rules",
+    "accent": "#1877f2",
+    "fileName": "dockWidth.ts",
+    "codeLines": [
+      [
+        [
+          "totalDockWidth",
+          "#7dd3fc"
+        ],
+        [
+          "(m, nub)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// nub width only grows",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "splitDockWidth",
+          "#7dd3fc"
+        ],
+        [
+          "(total, chats, pins)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "split",
+    "results": [
+      [
+        "chats fit",
+        "#34d399"
+      ],
+      [
+        "pins raised",
+        "#34d399"
+      ],
+      [
+        "defer in fullscreen",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-draft-rekey-block-tree.png",
+    "eyebrow": "FACEBOOK #207",
+    "title": "Re-key a block tree, keep the links",
+    "accent": "#1877f2",
+    "fileName": "rekeyTree.ts",
+    "codeLines": [
+      [
+        [
+          "rekeyTree",
+          "#7dd3fc"
+        ],
+        [
+          "(blocks, gen)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// read old links, write new",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "checkLinks",
+          "#7dd3fc"
+        ],
+        [
+          "(tree)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "tree",
+    "results": [
+      [
+        "parent ok",
+        "#34d399"
+      ],
+      [
+        "siblings ok",
+        "#34d399"
+      ],
+      [
+        "no numeric keys",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-video-interaction-counter.png",
+    "eyebrow": "FACEBOOK #208",
+    "title": "Count ongoing video interactions",
+    "accent": "#1877f2",
+    "fileName": "interactionCounter.ts",
+    "codeLines": [
+      [
+        [
+          "useUserInteraction",
+          "#7dd3fc"
+        ],
+        [
+          "('drag', on)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// a Set keyed by name",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "controlsVisible",
+          "#7dd3fc"
+        ],
+        [
+          "(state)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "controls",
+    "results": [
+      [
+        "hover: shown",
+        "#34d399"
+      ],
+      [
+        "dragging: shown",
+        "#34d399"
+      ],
+      [
+        "idle 5 s: hidden",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-mqtt-connect-diagnosis.png",
+    "eyebrow": "FACEBOOK #209",
+    "title": "Name why a connection stays silent",
+    "accent": "#1877f2",
+    "fileName": "connectDiagnosis.ts",
+    "codeLines": [
+      [
+        [
+          "onConnected",
+          "#7dd3fc"
+        ],
+        [
+          "()",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// start an 8 s timer",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "onSubscribe",
+          "#7dd3fc"
+        ],
+        [
+          "('/t_ms')",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "counter",
+    "results": [
+      [
+        "subscribed: ok",
+        "#34d399"
+      ],
+      [
+        "no_topic_subscribe",
+        "#ff8a3d"
+      ],
+      [
+        "session_before_topic",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-scroll-aware-dom.png",
+    "eyebrow": "FACEBOOK #210",
+    "title": "Keep the reading spot when DOM above changes",
+    "accent": "#1877f2",
+    "fileName": "scrollAware.ts",
+    "codeLines": [
+      [
+        [
+          "insert",
+          "#7dd3fc"
+        ],
+        [
+          "(node, ref)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// measure before and after",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "scrollBy",
+          "#7dd3fc"
+        ],
+        [
+          "(delta)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "scroll",
+    "results": [
+      [
+        "above: adjust",
+        "#34d399"
+      ],
+      [
+        "in view: keep",
+        "#34d399"
+      ],
+      [
+        "veto: no scroll",
+        "#ff8a3d"
+      ]
+    ]
+  },
+  {
+    "file": "fb-photo-viewer-best-fit.png",
+    "eyebrow": "FACEBOOK #211",
+    "title": "Fit the photo, pick a sharp enough size",
+    "accent": "#1877f2",
+    "fileName": "photoFit.ts",
+    "codeLines": [
+      [
+        [
+          "stageForImage",
+          "#7dd3fc"
+        ],
+        [
+          "(img, max)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// display x devicePixelRatio",
+          "#b9b9c6"
+        ]
+      ],
+      [
+        [
+          "pickVariant",
+          "#7dd3fc"
+        ],
+        [
+          "(variants, shown)",
+          "#fcd34d"
+        ]
+      ]
+    ],
+    "resultName": "variant",
+    "results": [
+      [
+        "no upscale",
+        "#34d399"
+      ],
+      [
+        "dpr 2: 2048",
+        "#34d399"
+      ],
+      [
+        "wide OR tall",
+        "#ff8a3d"
+      ]
+    ]
+  }
+]

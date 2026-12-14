@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-transport-marker-revive.png",
+    "eyebrow": "FACEBOOK #260",
+    "title": "Reviving markers in a server payload",
+    "accent": "#1877f2",
+    "fileName": "transportMarkers.ts",
+    "codeLines": [
+      [
+        [
+          "revive",
+          "#7dd3fc"
+        ],
+        [
+          "(holder, key)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "__m / __jsr / __rc",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "payload",
+    "results": [
+      [
+        "markers in JSON",
+        "#ff8a3d"
+      ],
+      [
+        "leaves first, then root",
+        "#34d399"
+      ],
+      [
+        "one exposure per id",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-on-attached-to-dom.png",
+    "eyebrow": "FACEBOOK #261",
+    "title": "Waiting for an element to hit the DOM",
+    "accent": "#1877f2",
+    "fileName": "onAttached.ts",
+    "codeLines": [
+      [
+        [
+          "onAttached",
+          "#7dd3fc"
+        ],
+        [
+          "(el, cb)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "one MutationObserver",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "watcher",
+    "results": [
+      [
+        "element not attached yet",
+        "#ff8a3d"
+      ],
+      [
+        "shared observer, auto stop",
+        "#34d399"
+      ],
+      [
+        "splice-in-loop bug",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-tree-block-invariants.png",
+    "eyebrow": "FACEBOOK #262",
+    "title": "Checking a Draft.js block tree",
+    "accent": "#1877f2",
+    "fileName": "treeInvariants.ts",
+    "codeLines": [
+      [
+        [
+          "checkBlock",
+          "#7dd3fc"
+        ],
+        [
+          "(block, map)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "walk() + seen set",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "tree",
+    "results": [
+      [
+        "parent, child, sibling links",
+        "#ff8a3d"
+      ],
+      [
+        "one first block",
+        "#34d399"
+      ],
+      [
+        "no infinite loop",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-animation-frame-drop-log.png",
+    "eyebrow": "FACEBOOK #263",
+    "title": "Counting dropped animation frames",
+    "accent": "#1877f2",
+    "fileName": "frameDropLog.ts",
+    "codeLines": [
+      [
+        [
+          "droppedFrames",
+          "#7dd3fc"
+        ],
+        [
+          "(delta, 60)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "addFrameDrop(n)",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "report",
+    "results": [
+      [
+        "fixed 60 Hz guess",
+        "#ff8a3d"
+      ],
+      [
+        "buckets 1, 2, 4, 8",
+        "#34d399"
+      ],
+      [
+        "pause time removed",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-merge-deep-strategies.png",
+    "eyebrow": "FACEBOOK #264",
+    "title": "Deep merge with array strategies",
+    "accent": "#1877f2",
+    "fileName": "mergeDeep.ts",
+    "codeLines": [
+      [
+        [
+          "mergeDeepInto",
+          "#7dd3fc"
+        ],
+        [
+          "(t, s, strategy)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "Clobber | Concat | Index",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "merge",
+    "results": [
+      [
+        "__proto__ key trap",
+        "#ff8a3d"
+      ],
+      [
+        "must pick for arrays",
+        "#34d399"
+      ],
+      [
+        "depth limit 36",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-explicit-store-registration.png",
+    "eyebrow": "FACEBOOK #265",
+    "title": "Stores that wait to be registered",
+    "accent": "#1877f2",
+    "fileName": "explicitDispatcher.ts",
+    "codeLines": [
+      [
+        [
+          "explicitlyRegister",
+          "#7dd3fc"
+        ],
+        [
+          "(store)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "strict: true",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "dispatch",
+    "results": [
+      [
+        "waitFor skips silently",
+        "#ff8a3d"
+      ],
+      [
+        "only used stores run",
+        "#34d399"
+      ],
+      [
+        "token flags",
+        "#34d399"
+      ]
+    ]
+  }
+]

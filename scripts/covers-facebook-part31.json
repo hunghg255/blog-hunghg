@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-video-post-flow-funnel.png",
+    "eyebrow": "FACEBOOK #248",
+    "title": "Logging a post-with-video flow once",
+    "accent": "#1877f2",
+    "fileName": "postFlow.ts",
+    "codeLines": [
+      [
+        [
+          "statusOf",
+          "#7dd3fc"
+        ],
+        [
+          "(flags)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "canceled > done > failed",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "flow",
+    "results": [
+      [
+        "noop logger until Post",
+        "#ff8a3d"
+      ],
+      [
+        "each event once",
+        "#34d399"
+      ],
+      [
+        "cancel on tab close",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-call-summary-persist.png",
+    "eyebrow": "FACEBOOK #249",
+    "title": "A call summary that survives reloads",
+    "accent": "#1877f2",
+    "fileName": "callSummary.ts",
+    "codeLines": [
+      [
+        [
+          "summary.mark",
+          "#7dd3fc"
+        ],
+        [
+          "('s_o')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "store.flushOrphans(send)",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "summary",
+    "results": [
+      [
+        "two clocks",
+        "#ff8a3d"
+      ],
+      [
+        "versioned JSON",
+        "#34d399"
+      ],
+      [
+        "orphans sent next visit",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-upload-chunk-adaptive-timeout.png",
+    "eyebrow": "FACEBOOK #250",
+    "title": "Chunk timeouts from measured speed",
+    "accent": "#1877f2",
+    "fileName": "chunkTimeout.ts",
+    "codeLines": [
+      [
+        [
+          "chunkTimeout",
+          "#7dd3fc"
+        ],
+        [
+          "(bytes, speed, pct)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "max(…, 30s)",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "upload",
+    "results": [
+      [
+        "speed only on full ack",
+        "#ff8a3d"
+      ],
+      [
+        "halve chunk on timeout",
+        "#34d399"
+      ],
+      [
+        "three retry counters",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-typed-route-parse.png",
+    "eyebrow": "FACEBOOK #251",
+    "title": "Reading a URL through a typed route",
+    "accent": "#1877f2",
+    "fileName": "routeParse.ts",
+    "codeLines": [
+      [
+        [
+          "req.get",
+          "#7dd3fc"
+        ],
+        [
+          "('video_id', 'FBID')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "NullableIntVector",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "request",
+    "results": [
+      [
+        "fail at construction",
+        "#ff8a3d"
+      ],
+      [
+        "recursive type names",
+        "#34d399"
+      ],
+      [
+        "unanchored Int regex",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-endpoint-migration-gate.png",
+    "eyebrow": "FACEBOOK #252",
+    "title": "Moving to a new endpoint per request",
+    "accent": "#1877f2",
+    "fileName": "endpointGate.ts",
+    "codeLines": [
+      [
+        [
+          "gate.decideShare",
+          "#7dd3fc"
+        ],
+        [
+          "(params, …)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "blocklist vs allowlist",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "decision",
+    "results": [
+      [
+        "non-empty params decide",
+        "#ff8a3d"
+      ],
+      [
+        "reasons counted",
+        "#34d399"
+      ],
+      [
+        "id compared to itself",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-emoji-synonym-search.png",
+    "eyebrow": "FACEBOOK #253",
+    "title": "Emoji search by synonyms",
+    "accent": "#1877f2",
+    "fileName": "emojiSearch.ts",
+    "codeLines": [
+      [
+        [
+          "search",
+          "#7dd3fc"
+        ],
+        [
+          "(index, 'cat')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "key + '@@'",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "suggestions",
+    "results": [
+      [
+        "no prototype clash",
+        "#ff8a3d"
+      ],
+      [
+        "exact, prefix, shorter",
+        "#34d399"
+      ],
+      [
+        "load just one screen",
+        "#34d399"
+      ]
+    ]
+  }
+]

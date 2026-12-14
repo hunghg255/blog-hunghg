@@ -1,0 +1,242 @@
+[
+  {
+    "file": "fb-pagelet-destroy-tree.png",
+    "eyebrow": "FACEBOOK #314",
+    "title": "Destroy a region and everything inside",
+    "accent": "#1877f2",
+    "fileName": "pageletTree.ts",
+    "codeLines": [
+      [
+        [
+          "tree.destroy",
+          "#7dd3fc"
+        ],
+        [
+          "('feed')",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// children first, cleanups LIFO",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "destroy",
+    "results": [
+      [
+        "portaled popup leaks",
+        "#ff8a3d"
+      ],
+      [
+        "one throw stops the tree",
+        "#ff8a3d"
+      ],
+      [
+        "every nested region cleaned",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-behavior-subclass-id.png",
+    "eyebrow": "FACEBOOK #315",
+    "title": "Behaviors keyed by class",
+    "accent": "#1877f2",
+    "fileName": "behaviors.ts",
+    "codeLines": [
+      [
+        [
+          "behaviors.enable",
+          "#7dd3fc"
+        ],
+        [
+          "(Sub)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// Map keyed by the class itself",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "enable(Sub)",
+    "results": [
+      [
+        "inherits parent id",
+        "#ff8a3d"
+      ],
+      [
+        "parent enabled instead",
+        "#ff8a3d"
+      ],
+      [
+        "both behaviors on",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-store-coalesce-recalc.png",
+    "eyebrow": "FACEBOOK #316",
+    "title": "Many stores, one recompute per tick",
+    "accent": "#1877f2",
+    "fileName": "storeCoalesce.ts",
+    "codeLines": [
+      [
+        [
+          "connectStores",
+          "#7dd3fc"
+        ],
+        [
+          "(stores, calc)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// cancel on unmount, skip equal",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "3 stores change",
+    "results": [
+      [
+        "3 recomputes",
+        "#ff8a3d"
+      ],
+      [
+        "push even if equal",
+        "#ff8a3d"
+      ],
+      [
+        "1 compute, 0 extra pushes",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-notification-tag-replace.png",
+    "eyebrow": "FACEBOOK #317",
+    "title": "Desktop notifications replaced by tag",
+    "accent": "#1877f2",
+    "fileName": "notificationTags.ts",
+    "codeLines": [
+      [
+        [
+          "notifier.show",
+          "#7dd3fc"
+        ],
+        [
+          "({ tag })",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// onclose only deletes its own entry",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "replace + remove",
+    "results": [
+      [
+        "old close drops new entry",
+        "#ff8a3d"
+      ],
+      [
+        "remove finds nothing",
+        "#ff8a3d"
+      ],
+      [
+        "notification removed",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-composer-draft-resume.png",
+    "eyebrow": "FACEBOOK #318",
+    "title": "Composer draft keeps half-uploaded files",
+    "accent": "#1877f2",
+    "fileName": "composerDraft.ts",
+    "codeLines": [
+      [
+        [
+          "restoreDraft",
+          "#7dd3fc"
+        ],
+        [
+          "(draft, files)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// keep id and type, dedupe re-adds",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "reopen",
+    "results": [
+      [
+        "ids lost, GIF becomes FILE",
+        "#ff8a3d"
+      ],
+      [
+        "duplicate file added",
+        "#ff8a3d"
+      ],
+      [
+        "same files, re-upload queued",
+        "#34d399"
+      ]
+    ]
+  },
+  {
+    "file": "fb-comment-count-display.png",
+    "eyebrow": "FACEBOOK #319",
+    "title": "Comment counts that stay in sync",
+    "accent": "#1877f2",
+    "fileName": "commentCounts.ts",
+    "codeLines": [
+      [
+        [
+          "counts.apply",
+          "#7dd3fc"
+        ],
+        [
+          "(op, delta)",
+          "#fcd34d"
+        ]
+      ],
+      [
+        [
+          "// keep numbers, format on render",
+          "#a7f3d0"
+        ]
+      ]
+    ],
+    "resultName": "delete 300",
+    "results": [
+      [
+        "\"1,2K\" stays at 934",
+        "#ff8a3d"
+      ],
+      [
+        "top-level minus 6 each",
+        "#ff8a3d"
+      ],
+      [
+        "934 shown, top-level right",
+        "#34d399"
+      ]
+    ]
+  }
+]
