@@ -931,7 +931,7 @@ Cảm ứng: tạo context với `hasTouch: true` rồi dùng CDP `Input.dispatc
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (272 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (278 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -1308,6 +1308,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#269 Bảng route sắp theo độ cụ thể](/blogs/facebook-route-specificity-sort)
 - [#270 Thay token không lặp dấu câu](/blogs/facebook-fbt-token-punctuation)
 - [#271 Khoá cache từ props](/blogs/facebook-props-stringifier-key)
+
+*Phần 44*
+
+- [#272 Hai hàm so sâu](/blogs/facebook-deep-equals-vs-compare)
+- [#273 Debounce chạy đầu](/blogs/facebook-debounce-leading-core)
+- [#274 JSON-RPC hai chiều với iframe](/blogs/facebook-json-rpc-peer)
+- [#275 Cắt chữ không cắt đôi range](/blogs/facebook-partition-text-ranges)
+- [#276 Ô nhập mốc thời gian](/blogs/facebook-clock-timestamp-input)
+- [#277 Hook state lưu localStorage](/blogs/facebook-stored-state-hook)
 
 :::
 
