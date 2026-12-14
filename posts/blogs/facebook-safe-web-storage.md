@@ -417,7 +417,7 @@ test('lỗi đầy bộ nhớ liệt kê key lớn nhất', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (260 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)** (266 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -776,6 +776,15 @@ Bài này thuộc series **[Học từ mã nguồn Facebook](/series/facebook)**
 - [#257 Chọn số vạch trục cho nhãn không trùng](/blogs/facebook-tick-label-collision)
 - [#258 LRU xoá trong O(1) bằng số thế hệ](/blogs/facebook-lru-generation-clear)
 - [#259 Cắt chữ nhiều nút bằng tìm nhị phân](/blogs/facebook-binary-search-ellipsis)
+
+*Phần 42*
+
+- [#260 Hồi sinh dấu đánh dấu trong payload server](/blogs/facebook-transport-marker-revive)
+- [#261 Chờ phần tử được gắn vào DOM](/blogs/facebook-on-attached-to-dom)
+- [#262 Kiểm tra bất biến cây khối Draft.js](/blogs/facebook-tree-block-invariants)
+- [#263 Đếm khung rớt của animation](/blogs/facebook-animation-frame-drop-log)
+- [#264 Gộp sâu với chiến lược mảng](/blogs/facebook-merge-deep-strategies)
+- [#265 Dispatcher đăng ký store tường minh](/blogs/facebook-explicit-store-registration)
 
 :::
 
