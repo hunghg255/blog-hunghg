@@ -1,0 +1,2 @@
+.tgsd-bars { display: flex; flex-wrap: wrap; gap: 3px; align-items: flex-end; min-height: 200px; align-content: flex-start; margin-bottom: 12px; }
+.tgsd-bars i { display: block; height: 14px; border-radius: 3px; background: #2aabee; }

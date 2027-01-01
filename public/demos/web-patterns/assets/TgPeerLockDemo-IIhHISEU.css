@@ -1,0 +1,1 @@
+.tgpl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}.tgpl-row b,.tgpl-row span{display:block}.tgpl-row span{font-size:20px}.tgpl-row [data-state=alive]{border-color:var(--ok)}.tgpl-row [data-state=gone]{border-color:var(--err)}

@@ -1,0 +1,4 @@
+.tgrd-folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.tgrd-folders b, .tgrd-folders small, .tgrd-folders code { display: block; }
+.tgrd-folders small { color: var(--muted); }
+.tgrd-folders code { font-size: 12px; margin-top: 6px; }

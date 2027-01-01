@@ -1,0 +1,1 @@
+.tgth-text{border:1px solid var(--border);border-radius:var(--radius);padding:4px 16px;line-height:1.8}.tgth-text a{color:#2aabee}.tgth-text::highlight(tg-demo-search),.tgth-text ::highlight(tg-demo-search){background-color:#ffd54a;color:#17171c}

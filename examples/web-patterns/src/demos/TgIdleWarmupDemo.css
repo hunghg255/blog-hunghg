@@ -1,0 +1,4 @@
+.tgiw-track { overflow: hidden; border-radius: var(--radius); background: var(--surface); padding: 8px; margin-bottom: 12px; }
+.tgiw-rail { width: 50%; }
+.tgiw-rail i { display: block; width: 36px; height: 36px; border-radius: 10px; background: #2aabee; }
+.tgiw-warm { border-color: var(--ok); }

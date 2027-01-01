@@ -1,0 +1,1 @@
+.tgad-runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.tgad-runs h2,.tgad-title{font-size:15px;margin:0 0 8px}.tgad-title{margin-top:16px}.tgad-runs .stats{margin:0}.tgad-chart{display:flex;gap:2px;align-items:flex-end;height:110px;border-bottom:1px solid var(--border)}.tgad-chart span{flex:1 1 0;background:#2aabee;border-radius:2px 2px 0 0}

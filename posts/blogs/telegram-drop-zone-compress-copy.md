@@ -530,7 +530,7 @@ describe('fitWithin', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (25 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (43 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -573,6 +573,30 @@ Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)**
 - [#22 Ngày dính khi cuộn, khoá cuộn, dừng momentum iOS](/blogs/telegram-sticky-date-scroll-lock)
 - **#23 Vùng thả file, nén ảnh trước khi gửi, copy ảnh** (bài này)
 - [#24 Tiêu đề nhấp nháy và favicon đếm tin mới](/blogs/telegram-title-favicon-unread)
+
+*Phần 5: lập lịch, worker, bộ nhớ, khởi động*
+
+- [#25 Cổng chờ animation, xả việc theo lô 6ms](/blogs/telegram-heavy-animation-gate)
+- [#26 Bắt layout thrashing bằng getter đã vá](/blogs/telegram-strict-dom-phases)
+- [#27 Worker nối thẳng worker bằng MessageChannel](/blogs/telegram-worker-to-worker-port)
+- [#28 Đồng hồ chung thay cho tin nhắn từng khung](/blogs/telegram-free-run-clock)
+- [#29 Thay instance WASM để trả bộ nhớ](/blogs/telegram-wasm-heap-recycle)
+- [#30 Bản chụp giao diện hiện trước khi JS tải xong](/blogs/telegram-boot-snapshot)
+- [#31 Làm nóng lúc rảnh, tự giãn theo độ khựng](/blogs/telegram-idle-warmup)
+- [#32 Cập nhật thư mục chat bằng so tham chiếu](/blogs/telegram-reference-diff-folders)
+- [#33 Tự dò số phần tải song song](/blogs/telegram-adaptive-download-sessions)
+- [#34 Web Locks báo tab kia đã đóng hoặc sập](/blogs/telegram-web-locks-peer-alive)
+
+*Phần 6: kỹ thuật mới trong bản cuối 2026*
+
+- [#35 Tô sáng chữ bằng CSS Custom Highlight](/blogs/telegram-css-custom-highlight)
+- [#36 Hạn mức CPU có ghi nợ cho widget](/blogs/telegram-cpu-quota-widget)
+- [#37 Bong bóng AI trở thành tin thật](/blogs/telegram-ai-stream-draft-adopt)
+- [#38 Ước lượng thấp để render đúng một màn hình](/blogs/telegram-first-screen-estimate)
+- [#39 Nền loang màu trên canvas 50×50](/blogs/telegram-freeform-gradient)
+- [#40 Lớp phủ hiện chữ từng từ trên ô soạn](/blogs/telegram-word-reveal)
+- [#41 Bàn giao khoá giải mã, dùng một lần](/blogs/telegram-passcode-key-handoff)
+- [#42 Canvas ba màn hình tự dời theo cuộn](/blogs/telegram-shared-canvas-window)
 
 :::
 
