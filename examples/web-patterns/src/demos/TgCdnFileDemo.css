@@ -1,0 +1,9 @@
+.tgcf-pair { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+.tgcf-pair figure { margin: 0; }
+.tgcf-pair canvas { display: block; width: 192px; height: 192px; border-radius: 10px; background: var(--surface-2); image-rendering: pixelated; }
+.tgcf-pair figcaption { font-size: 13px; margin-top: 4px; }
+.tgcf-chunks { display: grid; grid-template-columns: repeat(5, 20px); gap: 5px; margin-bottom: 12px; }
+.tgcf-chunks i { height: 20px; border-radius: 5px; background: var(--surface-2); }
+.tgcf-chunks .loading { background: var(--warn); }
+.tgcf-chunks .ok { background: var(--ok); }
+.tgcf-chunks .bad { background: var(--err); }

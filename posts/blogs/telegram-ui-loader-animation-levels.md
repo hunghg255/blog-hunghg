@@ -440,7 +440,7 @@ describe('animation level', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (43 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (64 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -507,6 +507,36 @@ Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)**
 - [#40 Lớp phủ hiện chữ từng từ trên ô soạn](/blogs/telegram-word-reveal)
 - [#41 Bàn giao khoá giải mã, dùng một lần](/blogs/telegram-passcode-key-handoff)
 - [#42 Canvas ba màn hình tự dời theo cuộn](/blogs/telegram-shared-canvas-window)
+
+*Phần 7: giao thức, bảo mật, đồng bộ*
+
+- [#43 Giờ server suy từ mọi gói tin](/blogs/telegram-server-clock)
+- [#44 Gửi cả chuỗi không chờ, server vẫn chạy đúng thứ tự](/blogs/telegram-invoke-after)
+- [#45 Mật khẩu không bao giờ rời máy: SRP](/blogs/telegram-srp-password)
+- [#46 Bốn emoji bắt kẻ nghe lén cuộc gọi](/blogs/telegram-emoji-fingerprint)
+- [#47 Để file ở CDN mà không cần tin CDN](/blogs/telegram-untrusted-cdn)
+- [#48 Cây Merkle cắt tỉa: kiểm và sửa khi chỉ giữ 32 byte](/blogs/telegram-merkle-proof)
+- [#49 Hỏi “có gì đổi không” bằng một con số](/blogs/telegram-list-hash)
+- [#50 Link file hết hạn, hỏi lại nơi đã thấy](/blogs/telegram-file-reference)
+- [#51 Huỷ việc chung khi người cuối cùng rút lui](/blogs/telegram-shared-abort)
+
+*Phần 8: cấu trúc dữ liệu và lưu trữ*
+
+- [#52 ID chừa chỗ cho tin đang gửi](/blogs/telegram-fractional-id)
+- [#53 Danh sách phân trang chỉ hiện tới chỗ chắc chắn](/blogs/telegram-chat-list-frontier)
+- [#54 Binlog: rút điện lúc nào cũng mở lại được](/blogs/telegram-binlog)
+- [#55 Map lớn mà không khựng khi nới](/blogs/telegram-hash-split)
+- [#56 Xếp hạng hay dùng bằng điểm tự phai](/blogs/telegram-decay-rating)
+- [#57 Làm tròn phần trăm bình chọn cho công bằng](/blogs/telegram-poll-percent)
+
+*Phần 9: đồ hoạ và chuyển động*
+
+- [#58 Hàng vạn hạt che spoiler chạy trên GPU](/blogs/telegram-spoiler-particles)
+- [#59 Tin nhắn tan thành bụi, không cần bộ đệm hạt](/blogs/telegram-dust)
+- [#60 Đốm sáng giọng nói bằng đường Bézier khép kín](/blogs/telegram-voice-blob)
+- [#61 Nền chữ nhiều dòng bo cả góc lõm](/blogs/telegram-text-background)
+- [#62 Đổi đích giữa chừng mà không khựng](/blogs/telegram-velocity-carry)
+- [#63 Chữ đổi, chỉ phần khác nhau chuyển động](/blogs/telegram-animated-text)
 
 :::
 

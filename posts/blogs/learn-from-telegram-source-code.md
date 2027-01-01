@@ -18,7 +18,7 @@ Bài mở đầu này vẽ bức tranh tổng thể: Telegram Web A được gh�
 > - Telegram Web A là client web **mã nguồn mở** của Telegram ([Ajaxy/telegram-tt](https://github.com/Ajaxy/telegram-tt), giấy phép GPL-3.0). Bản trong repo [hunghg255/codebase](https://github.com/hunghg255/codebase) là code lấy từ trình duyệt (source map), còn mang tên cũ "Telegram WebZ".
 > - Bốn mảnh chính: **teact** (React tự viết, khoảng 1.500 dòng), **teactn** (một global state duy nhất + reducer), **gramjs chạy trong Web Worker** (giao thức MTProto), và **service worker** (cache, push, phát media).
 > - Hầu hết kỹ thuật hay nằm ở chỗ các mảnh này gặp nhau: cập nhật từ worker được gom theo nhịp animation, state được lưu lúc rảnh, UI vẽ trước khi server trả lời.
-> - Series gồm 42 bài chia 6 phần: dữ liệu và đồng bộ, animation và giao diện, media/mobile/thông báo, soạn tin/media/chi tiết UI, lập lịch/worker/bộ nhớ, và kỹ thuật mới của bản cuối 2026. Mỗi bài có code viết lại và demo chạy trong bài.
+> - Series gồm 63 bài chia 9 phần: dữ liệu và đồng bộ, animation và giao diện, media/mobile/thông báo, soạn tin/media/chi tiết UI, lập lịch/worker/bộ nhớ, kỹ thuật mới của bản cuối 2026, giao thức và bảo mật, cấu trúc dữ liệu trong TDLib, và đồ hoạ từ các app di động. Mỗi bài có code viết lại và demo chạy trong bài.
 
 ## Telegram Web A là gì?
 
@@ -91,8 +91,13 @@ Danh sách đầy đủ ở cuối bài và ở [trang series](/series/telegram)
 - **Phần 4, soạn tin, media, chi tiết UI**: rich text ⇄ entities, thanh định dạng nổi và nháp theo chat; ô nhập tự giãn, tin chỉ có emoji và gom tin theo ngày/người/album; bảng emoji/sticker chỉ render nhóm đang xem; `mediaLoader` gộp request, ảnh mờ sang nét; trình phát audio toàn cục; màn tải đua 700ms và ba mức animation; PanZoom bằng `matrix()`; ngày dính khi cuộn và khoá cuộn khi đổi tab; vùng thả file, nén ảnh, copy ảnh; tiêu đề nhấp nháy và favicon đếm tin mới.
 - **Phần 5, lập lịch, worker, bộ nhớ, khởi động**: hoãn việc khi có animation nặng; vá getter để bắt layout thrashing; hai worker nói thẳng với nhau; đồng hồ chung thay cho tin nhắn từng khung; thay instance WASM để trả bộ nhớ; bản chụp giao diện hiện trước JavaScript; làm nóng lúc rảnh; cập nhật thư mục bằng so tham chiếu; tự dò số phần tải song song; Web Locks báo tab kia đã chết.
 - **Phần 6, kỹ thuật mới trong bản cuối 2026**: tô sáng chữ bằng CSS Custom Highlight; hạn mức CPU cho widget; bong bóng AI trở thành tin thật; đoán thấp để render đúng một màn hình; nền loang màu 50×50; chữ hiện từng từ trên ô soạn; bàn giao khoá giải mã qua lần tải lại; một canvas ba màn hình cho danh sách dài.
+- **Phần 7, giao thức, bảo mật, đồng bộ**: giờ server suy từ mọi gói tin; gửi cả chuỗi mà server vẫn chạy đúng thứ tự; mật khẩu không rời máy (SRP); bốn emoji chống nghe lén; để file ở CDN mà không tin CDN; cây Merkle cắt tỉa; băm cả danh sách thành một số; link file hết hạn; huỷ việc chung khi người cuối cùng rút lui.
+- **Phần 8, cấu trúc dữ liệu và lưu trữ**: id chừa chỗ cho tin đang gửi; danh sách phân trang chỉ hiện tới chỗ chắc chắn; binlog chịu được mất điện; Map lớn không khựng khi nới; điểm hay dùng tự phai; làm tròn phần trăm bình chọn.
+- **Phần 9, đồ hoạ và chuyển động**: hạt che spoiler chạy trên GPU; tin nhắn tan thành bụi; đốm sáng giọng nói; nền chữ bo góc lõm; đổi đích giữa chừng mà không khựng; chữ chỉ động phần khác nhau.
 
 Phần 5 và 6 đọc thẳng từ repo công khai tại các commit tháng 12/2026, và mở rộng ra ngoài Web A: thêm Telegram Web K ([morethanwords/tweb](https://github.com/morethanwords/tweb)), cùng một bài từ Telegram Desktop. Link trong các bài này trỏ tới đúng commit và đúng dòng. Bản mới khác bản dump ở Phần 1 tới 4 khá nhiều, nên tên file có thể không trùng.
+
+Phần 7 tới 9 rời khỏi trình duyệt: phần lớn đọc từ [TDLib](https://github.com/tdlib/td) (C++, lõi dùng chung của nhiều app Telegram), [Telegram cho Android](https://github.com/DrKLO/Telegram) và [cho iOS](https://github.com/TelegramMessenger/Telegram-iOS). Ý tưởng lấy từ đó, còn code viết lại và demo vẫn là TypeScript chạy trong trình duyệt.
 
 Mỗi bài theo một khuôn: vấn đề, Telegram làm thế nào (kèm đường dẫn file), cơ chế bên dưới, code viết lại, edge case, test mẫu. Với mỗi bài, mình cố tìm cả **lỗi** trong code gốc: một codebase tốt vẫn có lỗi, và hiểu vì sao nó sai giúp hiểu kỹ thuật kỹ hơn.
 
@@ -124,7 +129,7 @@ Hoặc mở thẳng trên [StackBlitz](https://stackblitz.com/github/hunghg255/b
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (43 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (64 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -191,6 +196,36 @@ Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)**
 - [#40 Lớp phủ hiện chữ từng từ trên ô soạn](/blogs/telegram-word-reveal)
 - [#41 Bàn giao khoá giải mã, dùng một lần](/blogs/telegram-passcode-key-handoff)
 - [#42 Canvas ba màn hình tự dời theo cuộn](/blogs/telegram-shared-canvas-window)
+
+*Phần 7: giao thức, bảo mật, đồng bộ*
+
+- [#43 Giờ server suy từ mọi gói tin](/blogs/telegram-server-clock)
+- [#44 Gửi cả chuỗi không chờ, server vẫn chạy đúng thứ tự](/blogs/telegram-invoke-after)
+- [#45 Mật khẩu không bao giờ rời máy: SRP](/blogs/telegram-srp-password)
+- [#46 Bốn emoji bắt kẻ nghe lén cuộc gọi](/blogs/telegram-emoji-fingerprint)
+- [#47 Để file ở CDN mà không cần tin CDN](/blogs/telegram-untrusted-cdn)
+- [#48 Cây Merkle cắt tỉa: kiểm và sửa khi chỉ giữ 32 byte](/blogs/telegram-merkle-proof)
+- [#49 Hỏi “có gì đổi không” bằng một con số](/blogs/telegram-list-hash)
+- [#50 Link file hết hạn, hỏi lại nơi đã thấy](/blogs/telegram-file-reference)
+- [#51 Huỷ việc chung khi người cuối cùng rút lui](/blogs/telegram-shared-abort)
+
+*Phần 8: cấu trúc dữ liệu và lưu trữ*
+
+- [#52 ID chừa chỗ cho tin đang gửi](/blogs/telegram-fractional-id)
+- [#53 Danh sách phân trang chỉ hiện tới chỗ chắc chắn](/blogs/telegram-chat-list-frontier)
+- [#54 Binlog: rút điện lúc nào cũng mở lại được](/blogs/telegram-binlog)
+- [#55 Map lớn mà không khựng khi nới](/blogs/telegram-hash-split)
+- [#56 Xếp hạng hay dùng bằng điểm tự phai](/blogs/telegram-decay-rating)
+- [#57 Làm tròn phần trăm bình chọn cho công bằng](/blogs/telegram-poll-percent)
+
+*Phần 9: đồ hoạ và chuyển động*
+
+- [#58 Hàng vạn hạt che spoiler chạy trên GPU](/blogs/telegram-spoiler-particles)
+- [#59 Tin nhắn tan thành bụi, không cần bộ đệm hạt](/blogs/telegram-dust)
+- [#60 Đốm sáng giọng nói bằng đường Bézier khép kín](/blogs/telegram-voice-blob)
+- [#61 Nền chữ nhiều dòng bo cả góc lõm](/blogs/telegram-text-background)
+- [#62 Đổi đích giữa chừng mà không khựng](/blogs/telegram-velocity-carry)
+- [#63 Chữ đổi, chỉ phần khác nhau chuyển động](/blogs/telegram-animated-text)
 
 :::
 
