@@ -20,7 +20,7 @@ Telegram có cùng vấn đề, tên là *file reference*: mỗi tham chiếu t�
 > - Nhiều chỗ cùng cần một file thì chung một lần sửa.
 > - Vừa sửa xong mà lại hỏng thì **dừng**, lỗi không nằm ở link.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-file-reference" title="Demo tg-file-reference" loading="lazy" style="height: 760px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-file-reference" title="Demo tg-file-reference" loading="lazy" style="height: 520px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-file-reference" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgFileReference.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgFileReference.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

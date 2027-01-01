@@ -24,7 +24,9 @@ export default function TgChatFrontierDemo() {
     };
     const good = list.current.visible().map((chat) => chat.id);
     const bad = ordered(naive.current.values()).map((chat) => chat.id);
-    setInserted((prev) => ({ good: prev.good + count(shown.current.good, good), bad: prev.bad + count(shown.current.bad, bad) }));
+    // tính xong mới đưa vào setInserted: hàm cập nhật chạy sau, lúc đó shown.current đã là bản mới
+    const added = { good: count(shown.current.good, good), bad: count(shown.current.bad, bad) };
+    setInserted((prev) => ({ good: prev.good + added.good, bad: prev.bad + added.bad }));
     shown.current = { good, bad };
     render((n) => n + 1);
   };
@@ -81,11 +83,11 @@ export default function TgChatFrontierDemo() {
       </div>
       <div className='tgcfr-cols'>
         <div>
-          <Stat label='hiện hết những gì biết: số lần bị chen ngang' value={<span className={inserted.bad ? 'err' : ''}>{inserted.bad}</span>} />
+          <Stat label='hiện hết những gì biết: số lần bị chen ngang' value={<b className={inserted.bad ? 'err' : ''}>{inserted.bad}</b>} />
           <ul>{rows(ordered(naive.current.values()))}</ul>
         </div>
         <div>
-          <Stat label='chỉ hiện tới mốc: số lần bị chen ngang' value={<span className='ok'>{inserted.good}</span>} />
+          <Stat label='chỉ hiện tới mốc: số lần bị chen ngang' value={<b className='ok'>{inserted.good}</b>} />
           <ul>
             {rows(list.current.visible())}
             {held.length > 0 && <li className='held'>mốc · đang giấu: {held.map((chat) => chat.title).join(', ')}</li>}

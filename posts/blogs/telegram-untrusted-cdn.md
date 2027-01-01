@@ -20,7 +20,7 @@ Telegram coi CDN là **máy chủ không đáng tin** và thiết kế để đi
 > - Mã hoá kiểu **CTR** nên giải được từ giữa file: bộ đếm = vị trí chia 16. Vẫn tua và tải song song được.
 > - Kiểm mã băm **từng khúc**, trước khi đưa cho ai dùng.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-untrusted-cdn" title="Demo tg-untrusted-cdn" loading="lazy" style="height: 660px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-untrusted-cdn" title="Demo tg-untrusted-cdn" loading="lazy" style="height: 670px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-untrusted-cdn" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgCdnFile.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgCdnFile.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

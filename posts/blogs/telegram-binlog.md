@@ -20,7 +20,7 @@ TDLib giữ những thứ không được phép mất (tin đang chờ gửi, kh
 > - Nhiều thay đổi phải đi cùng nhau thì đánh cờ "còn nữa". Thiếu bản ghi cuối thì bỏ cả nhóm.
 > - File phình ra vì rác. Khi rác quá nhiều so với dữ liệu thật, viết lại file mới rồi đổi tên.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-binlog" title="Demo tg-binlog" loading="lazy" style="height: 860px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-binlog" title="Demo tg-binlog" loading="lazy" style="height: 520px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-binlog" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgBinlog.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgBinlog.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

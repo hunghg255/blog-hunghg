@@ -20,7 +20,7 @@ Nguyên nhân là lẫn hai câu hỏi: "tôi biết những chat nào" và "tô
 > - Chỉ hiện phần trước mốc. Phần sau mốc cứ lưu, nhưng giấu.
 > - Khi mốc đi qua, phần đang giấu hiện ra đúng chỗ, không chen ngang ai.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-chat-list-frontier" title="Demo tg-chat-list-frontier" loading="lazy" style="height: 720px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-chat-list-frontier" title="Demo tg-chat-list-frontier" loading="lazy" style="height: 660px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-chat-list-frontier" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgChatFrontier.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgChatFrontier.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

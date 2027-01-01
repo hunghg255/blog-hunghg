@@ -20,11 +20,11 @@ TDLib giữ trong bộ nhớ mọi người dùng, mọi chat, mọi file nó t�
 > - Ngưỡng của các Map con **lệch nhau một chút**, để chúng không cùng tách một lúc.
 > - Cái giá: tổng thời gian chậm hơn. Đổi trung bình lấy trường hợp xấu nhất.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-hash-split" title="Demo tg-hash-split" loading="lazy" style="height: 780px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-hash-split" title="Demo tg-hash-split" loading="lazy" style="height: 760px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-hash-split" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgSplitMap.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgSplitMap.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
-Bấm **Đo** và chờ vài giây. Mỗi vạch là một lần ghi lâu hơn 1ms, vạch cao là lâu. Map thường có vài vạch rất cao, cách nhau gấp đôi. SplitMap có nhiều vạch thấp. Nhìn cả ô "tổng thời gian": SplitMap thua ở đó. Số đo là thật, trên máy bạn, nên mỗi lần một khác.
+Bấm **Đo** và chờ vài giây. Mỗi vạch là một lần ghi lâu hơn 1ms, vạch cao là lâu. Map thường có vài vạch rất cao, cách nhau gấp đôi. SplitMap không có các vạch nới đó, nhưng cả hai đều có vạch do bộ dọn rác xen vào. Nhìn cả ô "tổng thời gian": SplitMap thua ở đó. Số đo là thật, trên máy bạn, nên mỗi lần một khác.
 
 ## Telegram làm thế nào?
 
@@ -72,7 +72,7 @@ Tôi đo ghi 3 triệu khoá bằng Node 22 trên một máy Linux:
 | lần nới ở 2²⁰ và 2¹⁹ | 44ms và 21ms | không có |
 | tổng thời gian | 1.193ms | 1.983ms |
 
-Số của SplitMap gồm cả những lần bộ dọn rác xen vào, nên 13ms không hẳn do tách. Trình duyệt và máy khác sẽ ra số khác; demo là để đo trên máy của bạn.
+Số của SplitMap gồm cả những lần bộ dọn rác xen vào, nên 13ms không hẳn do tách. Trình duyệt và máy khác sẽ ra số khác. Tôi chạy thử demo một lần trong Chromium với 1,5 triệu khoá thì khoảng cách hẹp hơn nhiều: 28,7ms so với 21,8ms. Lúc đó bộ dọn rác mới là thứ chậm nhất, và tách bảng không giúp gì cho nó. Đo trên máy của bạn rồi hãy quyết định.
 
 ## Viết lại
 

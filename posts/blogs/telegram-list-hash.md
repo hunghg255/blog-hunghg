@@ -20,7 +20,7 @@ Cách của Telegram không cần ai nhớ gì thêm: client **tính một con s
 > - Băm **id và phiên bản** của phần tử. Chỉ băm id thì sửa nội dung không ai biết.
 > - Số 0 để dành cho "tôi chưa có gì".
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-list-hash" title="Demo tg-list-hash" loading="lazy" style="height: 760px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-list-hash" title="Demo tg-list-hash" loading="lazy" style="height: 620px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-list-hash" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgListHash.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgListHash.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

@@ -20,7 +20,7 @@ Giữ nút ghi âm trên Telegram, quanh nút có hai lớp đốm mờ méo mó
 > - Độ dài tay nắm là `4/3 × tan(π/2N)` nhân bán kính: mọi bán kính bằng nhau thì ra đúng hình tròn.
 > - Mỗi điểm đi tới đích ngẫu nhiên kế tiếp theo nhịp riêng. Âm lượng điều khiển tốc độ.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-voice-blob" title="Demo tg-voice-blob" loading="lazy" style="height: 640px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-voice-blob" title="Demo tg-voice-blob" loading="lazy" style="height: 500px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-voice-blob" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgVoiceBlob.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgVoiceBlob.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

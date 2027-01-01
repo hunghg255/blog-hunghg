@@ -20,7 +20,7 @@ Lò xo giải quyết được vì nó giữ vận tốc, nhưng lò xo không c
 > - Chọn ω = 7 / thời lượng thì nó tắt gần hết trong đoạn. Trừ thêm một đa thức bậc ba để hết **đúng** tại điểm cuối.
 > - Chỉ cần vị trí và vận tốc lúc đổi đích. Lịch sử trước đó quên được.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-velocity-carry" title="Demo tg-velocity-carry" loading="lazy" style="height: 720px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-velocity-carry" title="Demo tg-velocity-carry" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-velocity-carry" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgVelocityCarry.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgVelocityCarry.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

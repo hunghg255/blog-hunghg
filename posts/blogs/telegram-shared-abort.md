@@ -20,7 +20,7 @@ Telegram Web K mới thêm một file nhỏ giải quyết trọn việc này, d
 > - Người cuối cùng rút: huỷ thật, và quên việc này để người tới sau bắt đầu việc mới.
 > - Ai chờ mà không đưa signal thì coi như chờ tới cùng.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-shared-abort" title="Demo tg-shared-abort" loading="lazy" style="height: 640px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-shared-abort" title="Demo tg-shared-abort" loading="lazy" style="height: 580px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-shared-abort" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgSharedOperation.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgSharedOperation.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

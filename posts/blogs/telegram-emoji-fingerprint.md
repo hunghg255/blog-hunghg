@@ -20,11 +20,11 @@ Nhưng bốn emoji chọn từ 333 cái chỉ có khoảng 12 tỉ khả năng. 
 > - Người gọi gửi **mã băm** của số mình trước, nhận số của bên kia, rồi mới lộ số thật. Kẻ đứng giữa phải chốt số khi chưa biết gì để dò.
 > - Từ "dò thoải mái" còn "một lần đoán": xác suất 1 trên 12 tỉ.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-emoji-fingerprint" title="Demo tg-emoji-fingerprint" loading="lazy" style="height: 680px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-emoji-fingerprint" title="Demo tg-emoji-fingerprint" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-emoji-fingerprint" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgEmojiFingerprint.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgEmojiFingerprint.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
-Mallory đứng giữa An và Bình. Để 2 emoji, bấm tấn công khi **không có** lời hứa: Mallory thử vài nghìn số là hai màn hình hiện cùng emoji, và An với Bình tin là an toàn. Giờ bấm tấn công khi **có** lời hứa: Mallory chỉ được đoán một lần, emoji hai bên khác nhau. Tăng số emoji lên để thấy số lần thử tăng theo cấp nhân, nhưng vẫn là chuyện vài giây tới vài phút. Khoá trong demo nhỏ tới mức đồ chơi để bạn thấy được kết quả.
+Mallory đứng giữa An và Bình. Để 2 emoji, bấm **Tấn công, không cam kết**: Mallory thử vài nghìn số là hai màn hình hiện cùng emoji, và An với Bình tin là an toàn. Giờ bấm **Tấn công, có cam kết**: Mallory chỉ được đoán một lần, emoji hai bên khác nhau. Tăng số emoji lên để thấy số lần thử tăng theo cấp nhân, nhưng vẫn là chuyện vài giây tới vài phút. Khoá trong demo nhỏ tới mức đồ chơi để bạn thấy được kết quả.
 
 ## Telegram làm thế nào?
 
@@ -170,7 +170,7 @@ export function* grind(callerPublic: bigint, wanted: string, count: number, batc
 - **Băm kèm `callerPublic`**, không chỉ băm khoá chung, giống bản gốc.
 - **Số nguyên tố 2⁶¹ − 1** chọn vì nhân hai số 61 bit bằng BigInt còn nhanh. Khoá cỡ này phá được trong nháy mắt.
 
-**Khác bản gốc:** bảng 62 emoji, hàm trộn 64 bit thay cho SHA-256, khoá 61 bit thay cho 2048 bit. Chỉ có cấu trúc giao thức là giữ nguyên.
+**Khác bản gốc:** bảng 60 emoji, hàm trộn 64 bit thay cho SHA-256, khoá 61 bit thay cho 2048 bit. Chỉ có cấu trúc giao thức là giữ nguyên.
 
 ## Edge case và cạm bẫy
 

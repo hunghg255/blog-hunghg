@@ -20,7 +20,7 @@ Cuộc gọi nhóm mã hoá đầu cuối của Telegram gặp đúng bài toán
 > - Cùng một hàm `get` và `set` chạy được trên cây đầy đủ lẫn cây đã cắt. Chạm vào nhánh đã cắt thì báo lỗi.
 > - Người nhận phải **tự tính lại** mọi mã băm, không dùng con số server ghi sẵn.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-merkle-proof" title="Demo tg-merkle-proof" loading="lazy" style="height: 660px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-merkle-proof" title="Demo tg-merkle-proof" loading="lazy" style="height: 520px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-merkle-proof" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgProofTrie.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgProofTrie.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

@@ -35,7 +35,7 @@ void main() {
 }`;
 
 const FRAGMENT = `#version 300 es
-precision mediump float;
+precision highp float; // uGrid có ở cả hai shader, độ chính xác phải giống nhau thì mới nối được
 in vec2 vCenter;
 in float vAlpha;
 out vec4 color;

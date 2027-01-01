@@ -96,7 +96,7 @@ export default function TgBinlogDemo() {
       <div className='stats'>
         <Stat label='An' value={l.get(AN)} />
         <Stat label='Bình' value={l.get(BINH)} />
-        <Stat label='tổng (phải là 200)' value={<span className='ok'>{money(l, AN) + money(l, BINH)}</span>} />
+        <Stat label='tổng (phải là 200)' value={<b className='ok'>{money(l, AN) + money(l, BINH)}</b>} />
       </div>
       <div className='tgbl-bar' title='phần còn dùng trong file'>
         <i style={{ width: `${Math.min(100, (live / Math.max(file, 1)) * 100)}%` }} />

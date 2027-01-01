@@ -20,7 +20,7 @@ TDLib chỉ cần **một con số**. Mọi tin, đã gửi hay chưa, của ser
 > - Sắp xếp, tìm nhị phân, phân trang chỉ làm việc với một số, không có ngoại lệ nào.
 > - JavaScript vẫn làm được: 31 + 20 = 51 bit, vừa trong 53 bit an toàn. Nhưng phải nhân chia, không được dùng `<<`.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-fractional-id" title="Demo tg-fractional-id" loading="lazy" style="height: 620px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-fractional-id" title="Demo tg-fractional-id" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-fractional-id" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgMessageId.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgMessageId.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

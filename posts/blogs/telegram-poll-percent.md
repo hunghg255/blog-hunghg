@@ -20,7 +20,7 @@ Sáu món hoà nhau còn tệ hơn: làm tròn từng số ra 17% sáu lần, t�
 > - Các lựa chọn bằng phiếu là **một nhóm**: cùng được cộng, hoặc cùng không.
 > - Phần lẻ dưới một nửa thì không bao giờ được làm tròn lên.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-poll-percent" title="Demo tg-poll-percent" loading="lazy" style="height: 620px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-poll-percent" title="Demo tg-poll-percent" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-poll-percent" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgPollPercent.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgPollPercent.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

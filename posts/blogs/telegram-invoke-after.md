@@ -20,11 +20,11 @@ Telegram có cả hai: gửi cùng lúc, và **để server giữ thứ tự**. 
 > - Cả chuỗi sau đó đều hụt theo. Dùng **số thế hệ** để chỉ nối lại chuỗi đúng một lần.
 > - Giới hạn số lệnh đang bay (TDLib: 10).
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-invoke-after" title="Demo tg-invoke-after" loading="lazy" style="height: 720px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-invoke-after" title="Demo tg-invoke-after" loading="lazy" style="height: 780px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-invoke-after" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgInvokeAfter.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgInvokeAfter.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
-Bấm **Gửi tám tin** và nhìn ba thẻ: cách đầu đúng nhưng chậm, cách hai nhanh nhưng lộn xộn, cách ba vừa đúng vừa nhanh. Bật **Server từ chối tin "đi ăn"** rồi gửi lại. Log cho thấy các tin sau tin hỏng được gửi lại với id mới, và thứ tự vẫn đúng.
+Bấm **Gửi tám tin** và nhìn ba thẻ, thẻ nào xong trước hiện trước: **chờ từng tin** thì đúng nhưng chậm, **gửi hết cùng lúc** thì nhanh nhưng lộn xộn, **kèm id tin trước** thì vừa đúng vừa nhanh. Bật **Server từ chối tin "đi ăn"** rồi gửi lại. Log cho thấy các tin sau tin hỏng được gửi lại với id mới, và thứ tự vẫn đúng.
 
 ## Telegram làm thế nào?
 

@@ -20,7 +20,7 @@ Cái khó không phải chuyển động mà là so thế nào. Số và chữ c
 > - Phần giống mà lệch chỗ thì trượt ngang. Phần khác đi dọc và mờ dần.
 > - Chữ thật luôn nằm nguyên trong DOM. Các mảnh chuyển động chỉ là lớp phủ.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-animated-text" title="Demo tg-animated-text" loading="lazy" style="height: 640px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-animated-text" title="Demo tg-animated-text" loading="lazy" style="height: 480px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-animated-text" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgTextDiff.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgTextDiff.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

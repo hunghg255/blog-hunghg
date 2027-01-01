@@ -20,7 +20,7 @@ Telegram Web K dùng đúng một hàm 42 dòng cho hai việc khác hẳn nhau:
 > - Hai góc ở hai đầu một bậc thang chia nhau chiều dài của bậc, nên bán kính tối đa là **một nửa** bậc.
 > - Hai dòng lệch nhau vài pixel thì ép cho bằng, không thì trông như lỗi.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-text-background" title="Demo tg-text-background" loading="lazy" style="height: 760px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-text-background" title="Demo tg-text-background" loading="lazy" style="height: 600px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-text-background" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgTextBackground.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgTextBackground.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

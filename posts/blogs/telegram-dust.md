@@ -11,7 +11,7 @@ tags: ['telegram', 'webgl', 'animation', 'canvas', 'effects']
 
 Xoá một tin trên Telegram điện thoại, tin đó tan thành bụi và bay đi. Mỗi hạt bụi mang đúng màu của mẩu tin nó tách ra, nên khoảnh khắc đầu bạn vẫn đọc được chữ đang rã. Trong code Android, class tên thẳng là `ThanosEffect`.
 
-Bài trước để GPU nhớ trạng thái từng hạt. Bài này cho thấy một con đường khác: nếu chuyển động đủ đơn giản để **viết thành công thức**, thì không cần nhớ gì cả. Không bộ đệm đỉnh, không dữ liệu hạt. Gọi GPU vẽ 60.000 điểm, và mỗi điểm tự suy ra mình là ai từ số thứ tự.
+Bài trước để GPU nhớ trạng thái từng hạt. Bài này cho thấy một con đường khác: nếu chuyển động đủ đơn giản để **viết thành công thức**, thì không cần nhớ gì cả. Không bộ đệm đỉnh, không dữ liệu hạt. Gọi GPU vẽ vài nghìn tới 60.000 điểm, và mỗi điểm tự suy ra mình là ai từ số thứ tự.
 
 > [!TIP]
 > **Tóm tắt**
@@ -20,11 +20,11 @@ Bài trước để GPU nhớ trạng thái từng hạt. Bài này cho thấy m
 > - Vị trí = ô ban đầu + quãng đường theo thời gian. Ma sát và gió đều tích phân được, nên tính thẳng ra.
 > - Cột bên trái tan trước, bên phải tan sau: chỉ cần trừ bớt thời gian theo toạ độ ngang.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-dust" title="Demo tg-dust" loading="lazy" style="height: 700px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-dust" title="Demo tg-dust" loading="lazy" style="height: 640px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-dust" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgDust.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgDust.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
-Bấm vào một tin để xoá, hoặc **Xoá hết**. Số hạt hiện bên dưới; tin to thì hạt to hơn để tổng chỉ quanh 60.000. Khung chat khép lại sau khi bụi bay được một lúc.
+Bấm vào một tin để xoá, hoặc **Xoá hết**. Số hạt hiện bên dưới; tin to thì hạt to hơn để tổng không vượt quá khoảng 60.000. Khung chat khép lại sau khi bụi bay được một lúc.
 
 ## Telegram làm thế nào?
 
@@ -150,7 +150,7 @@ void main() {
 }`;
 
 const FRAGMENT = `#version 300 es
-precision mediump float;
+precision highp float; // uGrid có ở cả hai shader, độ chính xác phải giống nhau thì mới nối được
 in vec2 vCenter;
 in float vAlpha;
 out vec4 color;
@@ -291,6 +291,7 @@ export function createProgram(gl: WebGL2RenderingContext, vertex: string, fragme
 
 - **Chụp DOM:** thư viện như `html-to-image` bọc HTML vào SVG rồi vẽ, chậm vài chục mili giây và hỏng với ảnh khác nguồn. Nếu tin chỉ có chữ và ảnh, tự vẽ lại như demo vừa nhanh vừa đúng.
 - **Ảnh khác nguồn** không có CORS thì `texImage2D` báo lỗi bảo mật.
+- **Biến uniform dùng ở cả hai shader phải cùng độ chính xác.** `uGrid` khai `highp` bên vertex và `mediump` bên fragment thì chương trình không nối được. Bản đầu của demo này dính đúng lỗi đó.
 - **`gl_PointSize` có trần** tuỳ máy, thường từ 64 trở lên. Hạt nhỏ nên không chạm tới.
 - **Xoá 50 tin một lúc:** gộp thành một ảnh và một lần nổ, như Android làm với `views`.
 - **Đừng chờ hiệu ứng rồi mới xoá dữ liệu.** Xoá ngay, hiệu ứng chỉ là hình.

@@ -52,7 +52,7 @@ export default function TgServerClockDemo() {
         <button onClick={() => receive(20)}>Gửi một gói nhanh 20ms</button>
       </div>
       <div className='stats'>
-        <Stat label='sai số: giữ hiệu số lớn nhất' value={<span className='ok'>{Math.round(view.best)}ms</span>} />
+        <Stat label='sai số: giữ hiệu số lớn nhất' value={<b className='ok'>{Math.round(view.best)}ms</b>} />
         <Stat label='sai số: lấy gói mới nhất' value={`${Math.round(view.last)}ms`} />
         <Stat label='sai số: lấy trung bình' value={`${Math.round(view.average)}ms`} />
         <Stat label='gói đã nhận' value={view.packets} />

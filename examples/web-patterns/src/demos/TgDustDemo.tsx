@@ -60,9 +60,11 @@ export default function TgDustDemo() {
   const bubbles = useRef(new Map<number, HTMLElement>());
   const [messages, setMessages] = useState(MESSAGES);
   const [particles, setParticles] = useState(0);
+  const [supported, setSupported] = useState(true);
 
   useEffect(() => {
     dust.current = createDust(canvasRef.current!);
+    setSupported(!!dust.current);
     return () => dust.current?.dispose();
   }, []);
 
@@ -110,6 +112,7 @@ export default function TgDustDemo() {
       <div className='stats'>
         <Stat label='số hạt của lần xoá gần nhất' value={particles.toLocaleString('vi-VN')} />
       </div>
+      {!supported && <p className='err'>Trình duyệt này không có WebGL2, tin biến mất mà không có bụi.</p>}
     </div>
   );
 }

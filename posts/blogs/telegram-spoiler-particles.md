@@ -20,11 +20,11 @@ Telegram để GPU lo cả hai việc: **vẽ** và **tính**. Mỗi khung hình
 > - Hạt chảy theo *curl noise*: trường vận tốc không có chỗ nào dồn cục lại.
 > - Hạt hết tuổi được sinh lại ở chỗ khác đúng lúc nó trong suốt, nên không ai thấy nó nhảy.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-spoiler-particles" title="Demo tg-spoiler-particles" loading="lazy" style="height: 560px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-spoiler-particles" title="Demo tg-spoiler-particles" loading="lazy" style="height: 440px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-spoiler-particles" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgSpoiler.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgSpoiler.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
-Bấm vào đám hạt: lỗ hổng toả ra từ chỗ bấm và đẩy hạt ra rìa. Kéo thanh số hạt lên 120.000 và nhìn số khung hình mỗi giây. Nếu máy bạn có card đồ hoạ rời, rất có thể nó không nhúc nhích.
+Bấm vào đám hạt: lỗ hổng toả ra từ chỗ bấm và đẩy hạt ra rìa. Kéo thanh số hạt lên 120.000 và nhìn số khung hình mỗi giây. Tôi mới chạy shader này bằng GPU giả lập để kiểm hình vẽ, chưa đo tốc độ trên card thật, nên con số trên máy bạn mới là số đáng tin.
 
 ## Telegram làm thế nào?
 

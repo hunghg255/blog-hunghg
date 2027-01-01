@@ -20,7 +20,7 @@ Cách quen thuộc là gọi một API hỏi giờ, rồi trừ nửa vòng đi 
 > - Đồng hồ phía máy phải là đồng hồ chỉ tiến (`performance.now`), không phải `Date.now`.
 > - Phải có một đường để đặt lại, phòng khi con số lớn nhất là con số sai.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-server-clock" title="Demo tg-server-clock" loading="lazy" style="height: 620px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-server-clock" title="Demo tg-server-clock" loading="lazy" style="height: 520px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-server-clock" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgServerClock.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgServerClock.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
