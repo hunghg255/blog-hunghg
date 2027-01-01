@@ -32,7 +32,7 @@ Kéo bán kính qua lại: ảnh được tính lại toàn bộ ở mỗi nấc
 
 [get_colors](https://github.com/TelegramMessenger/Telegram-iOS/blob/4334a025cf/submodules/FastBlur/Sources/FastBlur.m#L5-L7) mở đầu file bằng đúng ba dòng:
 
-```objectivec
+```objc
 static inline uint64_t get_colors (const uint8_t *p) {
     return p[0] + (p[1] << 16) + ((uint64_t)p[2] << 32);
 }
@@ -42,7 +42,7 @@ Ba kênh 8 bit nằm trong ba ngăn 16 bit. Từ đó trở đi, cộng hai đi�
 
 Cửa sổ của nó không phải hình hộp mà là hình tam giác: điểm ở giữa nặng nhất, ra mép nhẹ dần. Với bán kính 3, trọng số là 1, 2, 3, 4, 3, 2, 1. Nghe như phải nhân, nhưng [macro update](https://github.com/TelegramMessenger/Telegram-iOS/blob/4334a025cf/submodules/FastBlur/Sources/FastBlur.m#L43-L51) chỉ cộng trừ:
 
-```objectivec
+```objc
 rgballsum += get_colors (&pix[yw + (start) * 4]) -   \
 2 * get_colors (&pix[yw + (middle) * 4]) +  \
 get_colors (&pix[yw + (end) * 4]);      \
