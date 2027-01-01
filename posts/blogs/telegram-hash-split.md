@@ -1,6 +1,6 @@
 ---
 title: 'Học từ Telegram #55: Map lớn mà không khựng khi nới'
-description: 'Map một triệu phần tử thỉnh thoảng đứng hơn 100ms chỉ vì một lần ghi. TDLib tách bảng băm thành 256 ngăn khi lớn, để mỗi lần nới chỉ dọn vài nghìn phần tử.'
+description: 'Map hai triệu phần tử có thể đứng hơn 100ms chỉ vì một lần ghi. TDLib tách bảng băm thành 256 ngăn khi lớn, để mỗi lần nới chỉ dọn vài nghìn phần tử.'
 date: '2027-01-01T09:00'
 series: telegram
 seriesOrder: 55
@@ -72,7 +72,7 @@ Tôi đo ghi 3 triệu khoá bằng Node 22 trên một máy Linux:
 | lần nới ở 2²⁰ và 2¹⁹ | 44ms và 21ms | không có |
 | tổng thời gian | 1.193ms | 1.983ms |
 
-Số của SplitMap gồm cả những lần bộ dọn rác xen vào, nên 13ms không hẳn do tách. Trình duyệt và máy khác sẽ ra số khác. Tôi chạy thử demo một lần trong Chromium với 1,5 triệu khoá thì khoảng cách hẹp hơn nhiều: 28,7ms so với 21,8ms. Lúc đó bộ dọn rác mới là thứ chậm nhất, và tách bảng không giúp gì cho nó. Đo trên máy của bạn rồi hãy quyết định.
+Số của SplitMap gồm cả những lần bộ dọn rác xen vào, nên 13ms không hẳn do tách. Trình duyệt và máy khác sẽ ra số khác. Tôi chạy thử demo một lần trong Chromium với 1,5 triệu khoá thì khoảng cách hẹp hơn nhiều: 28,7ms so với 21,8ms. Cú 21,8ms của SplitMap nhiều khả năng là do bộ dọn rác, thứ mà tách bảng không giúp được. Đo trên máy của bạn rồi hãy quyết định.
 
 ## Viết lại
 
