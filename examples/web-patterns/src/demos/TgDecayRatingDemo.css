@@ -1,0 +1,4 @@
+.tgdr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 260px; }
+.tgdr-row { position: relative; display: flex; justify-content: space-between; padding: 8px 10px; margin-top: 6px; border-radius: 8px; background: var(--surface); overflow: hidden; }
+.tgdr-row i { position: absolute; inset: 0 auto 0 0; background: color-mix(in oklab, var(--accent) 28%, transparent); transition: width 0.3s; }
+.tgdr-row span, .tgdr-row code { position: relative; }

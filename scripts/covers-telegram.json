@@ -86,7 +86,7 @@
   "resultName": "series",
   "results": [
    [
-    "42 deep dives + demos",
+    "63 deep dives + demos",
     "#34d399"
    ],
    [
@@ -3751,6 +3751,1542 @@
    ],
    [
     "9000 emoji, 1 canvas",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-server-clock.png",
+  "eyebrow": "TELEGRAM #43",
+  "title": "The server clock is free",
+  "accent": "#2aabee",
+  "fileName": "AuthData.cpp",
+  "codeLines": [
+   [
+    [
+     "diff",
+     "#7dd3fc"
+    ],
+    [
+     " = sentAt − now",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (diff > ",
+     "#b9b9c6"
+    ],
+    [
+     "best",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  best",
+     "#7dd3fc"
+    ],
+    [
+     " = diff",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// late never lies up",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "137s of skew",
+  "results": [
+   [
+    "one-sided noise",
+    "#34d399"
+   ],
+   [
+    "keep the max",
+    "#2aabee"
+   ],
+   [
+    "no extra request",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-invoke-after.png",
+  "eyebrow": "TELEGRAM #44",
+  "title": "Send all, run in order",
+  "accent": "#2aabee",
+  "fileName": "SequenceDispatcher.cpp",
+  "codeLines": [
+   [
+    [
+     "send",
+     "#fcd34d"
+    ],
+    [
+     "(#1)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "send",
+     "#fcd34d"
+    ],
+    [
+     "(#2, ",
+     "#b9b9c6"
+    ],
+    [
+     "after",
+     "#f472b6"
+    ],
+    [
+     ": #1)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "send",
+     "#fcd34d"
+    ],
+    [
+     "(#3, ",
+     "#b9b9c6"
+    ],
+    [
+     "after",
+     "#f472b6"
+    ],
+    [
+     ": #2)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "#2 fails",
+     "#ff8a3d"
+    ],
+    [
+     " → resend #3",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "8 messages",
+  "results": [
+   [
+    "one round trip",
+    "#34d399"
+   ],
+   [
+    "still in order",
+    "#2aabee"
+   ],
+   [
+    "self-healing chain",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-srp-password.png",
+  "eyebrow": "TELEGRAM #45",
+  "title": "The password never leaves",
+  "accent": "#2aabee",
+  "fileName": "Password.ts",
+  "codeLines": [
+   [
+    [
+     "v",
+     "#7dd3fc"
+    ],
+    [
+     " = g^x mod p",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "A",
+     "#7dd3fc"
+    ],
+    [
+     " = g^a",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "S",
+     "#7dd3fc"
+    ],
+    [
+     " = (B − k·g^x)^",
+     "#b9b9c6"
+    ],
+    [
+     "(a + u·x)",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "proof",
+     "#fcd34d"
+    ],
+    [
+     "(A, B, S)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "over the wire",
+  "results": [
+   [
+    "no password",
+    "#34d399"
+   ],
+   [
+    "no hash of it",
+    "#2aabee"
+   ],
+   [
+    "replay fails",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-emoji-fingerprint.png",
+  "eyebrow": "TELEGRAM #46",
+  "title": "Four emoji vs a spy",
+  "accent": "#2aabee",
+  "fileName": "Encryption.md",
+  "codeLines": [
+   [
+    [
+     "send",
+     "#fcd34d"
+    ],
+    [
+     "(hash(g_a))",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "wait",
+     "#fcd34d"
+    ],
+    [
+     "(g_b)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "reveal",
+     "#fcd34d"
+    ],
+    [
+     "(g_a)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "sha256",
+     "#fcd34d"
+    ],
+    [
+     "(key + g_a)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "333⁴ combos",
+  "results": [
+   [
+    "commit first",
+    "#34d399"
+   ],
+   [
+    "then reveal",
+    "#2aabee"
+   ],
+   [
+    "one guess only",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-untrusted-cdn.png",
+  "eyebrow": "TELEGRAM #47",
+  "title": "A CDN you don't trust",
+  "accent": "#2aabee",
+  "fileName": "FileDownloader.cpp",
+  "codeLines": [
+   [
+    [
+     "ticket",
+     "#7dd3fc"
+    ],
+    [
+     " = key, iv, hashes",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "ctr",
+     "#7dd3fc"
+    ],
+    [
+     " = offset / ",
+     "#b9b9c6"
+    ],
+    [
+     "16",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "plain",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "decrypt",
+     "#fcd34d"
+    ],
+    [
+     "(chunk)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (hash ≠ ticket) ",
+     "#b9b9c6"
+    ],
+    [
+     "throw",
+     "#f472b6"
+    ]
+   ]
+  ],
+  "resultName": "CDN sees noise",
+  "results": [
+   [
+    "seek anywhere",
+    "#34d399"
+   ],
+   [
+    "tamper = caught",
+    "#2aabee"
+   ],
+   [
+    "key stays home",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-merkle-proof.png",
+  "eyebrow": "TELEGRAM #48",
+  "title": "Check it all with 32 bytes",
+  "accent": "#2aabee",
+  "fileName": "Trie.cpp",
+  "codeLines": [
+   [
+    [
+     "hash",
+     "#fcd34d"
+    ],
+    [
+     "(left, right)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "prune",
+     "#fcd34d"
+    ],
+    [
+     "(tree, [key])",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "verify",
+     "#fcd34d"
+    ],
+    [
+     "(proof, ",
+     "#b9b9c6"
+    ],
+    [
+     "root",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "set",
+     "#fcd34d"
+    ],
+    [
+     "(proof, key, v)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "600 records",
+  "results": [
+   [
+    "tiny proof",
+    "#34d399"
+   ],
+   [
+    "lies detected",
+    "#2aabee"
+   ],
+   [
+    "writes work too",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-list-hash.png",
+  "eyebrow": "TELEGRAM #49",
+  "title": "Anything new? One number",
+  "accent": "#2aabee",
+  "fileName": "misc.cpp",
+  "codeLines": [
+   [
+    [
+     "acc ^= acc >> ",
+     "#b9b9c6"
+    ],
+    [
+     "21",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "acc ^= acc << ",
+     "#b9b9c6"
+    ],
+    [
+     "35",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "acc ^= acc >> ",
+     "#b9b9c6"
+    ],
+    [
+     "4",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "acc += number",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "sync",
+  "results": [
+   [
+    "not modified",
+    "#34d399"
+   ],
+   [
+    "order matters",
+    "#2aabee"
+   ],
+   [
+    "self-correcting",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-file-reference.png",
+  "eyebrow": "TELEGRAM #50",
+  "title": "Expired link? Ask again",
+  "accent": "#2aabee",
+  "fileName": "FileReferenceManager.cpp",
+  "codeLines": [
+   [
+    [
+     "seen",
+     "#fcd34d"
+    ],
+    [
+     "(file, url, ",
+     "#b9b9c6"
+    ],
+    [
+     "source",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "catch",
+     "#f472b6"
+    ],
+    [
+     " (expired)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  url",
+     "#7dd3fc"
+    ],
+    [
+     " = source.",
+     "#b9b9c6"
+    ],
+    [
+     "refetch",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "retry",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "once",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "6 images broke",
+  "results": [
+   [
+    "1 repair",
+    "#34d399"
+   ],
+   [
+    "right place",
+    "#2aabee"
+   ],
+   [
+    "no loops",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-shared-abort.png",
+  "eyebrow": "TELEGRAM #51",
+  "title": "Last one out cancels",
+  "accent": "#2aabee",
+  "fileName": "sharedOperation.ts",
+  "codeLines": [
+   [
+    [
+     "join",
+     "#fcd34d"
+    ],
+    [
+     "(key, run, signal)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "waiters",
+     "#7dd3fc"
+    ],
+    [
+     ".delete(me)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (!waiters.size)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  controller",
+     "#7dd3fc"
+    ],
+    [
+     ".",
+     "#b9b9c6"
+    ],
+    [
+     "abort",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "3 waiters",
+  "results": [
+   [
+    "1 download",
+    "#34d399"
+   ],
+   [
+    "leave freely",
+    "#2aabee"
+   ],
+   [
+    "abort for real",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-fractional-id.png",
+  "eyebrow": "TELEGRAM #52",
+  "title": "IDs with room to grow",
+  "accent": "#2aabee",
+  "fileName": "MessageId.h",
+  "codeLines": [
+   [
+    [
+     "| 31 server ",
+     "#7dd3fc"
+    ],
+    [
+     "| 17 local |",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "103",
+     "#a5e075"
+    ],
+    [
+     " << 20",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  + ",
+     "#b9b9c6"
+    ],
+    [
+     "1",
+     "#ff8a3d"
+    ],
+    [
+     "  // sending",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "104",
+     "#a5e075"
+    ],
+    [
+     " << 20",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "just sort by id",
+  "results": [
+   [
+    "131,072 slots",
+    "#34d399"
+   ],
+   [
+    "no isPending",
+    "#2aabee"
+   ],
+   [
+    "fits in a double",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-chat-list-frontier.png",
+  "eyebrow": "TELEGRAM #53",
+  "title": "Show only what is sure",
+  "accent": "#2aabee",
+  "fileName": "MessagesManager.cpp",
+  "codeLines": [
+   [
+    [
+     "frontier",
+     "#7dd3fc"
+    ],
+    [
+     " = page.last",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "visible",
+     "#fcd34d"
+    ],
+    [
+     " = x <= frontier",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "held",
+     "#fcd34d"
+    ],
+    [
+     " = x > frontier",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// updates never move it",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "live + paged",
+  "results": [
+   [
+    "no jumping rows",
+    "#34d399"
+   ],
+   [
+    "no lost rows",
+    "#2aabee"
+   ],
+   [
+    "a watermark",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-binlog.png",
+  "eyebrow": "TELEGRAM #54",
+  "title": "Pull the plug anytime",
+  "accent": "#2aabee",
+  "fileName": "Binlog.cpp",
+  "codeLines": [
+   [
+    [
+     "| len | id | data | ",
+     "#b9b9c6"
+    ],
+    [
+     "crc",
+     "#ff8a3d"
+    ],
+    [
+     " |",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "append",
+     "#fcd34d"
+    ],
+    [
+     "(a, ",
+     "#b9b9c6"
+    ],
+    [
+     "partial",
+     "#f472b6"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "append",
+     "#fcd34d"
+    ],
+    [
+     "(b)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "truncate",
+     "#fcd34d"
+    ],
+    [
+     "(committed)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "cut at any byte",
+  "results": [
+   [
+    "never corrupt",
+    "#34d399"
+   ],
+   [
+    "all or nothing",
+    "#2aabee"
+   ],
+   [
+    "130 lines",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-hash-split.png",
+  "eyebrow": "TELEGRAM #55",
+  "title": "A Map that never stalls",
+  "accent": "#2aabee",
+  "fileName": "WaitFreeHashMap.h",
+  "codeLines": [
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (size == ",
+     "#b9b9c6"
+    ],
+    [
+     "4096",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  split",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "256",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "hash",
+     "#7dd3fc"
+    ],
+    [
+     " *= 1000000007",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "limit",
+     "#7dd3fc"
+    ],
+    [
+     " += jitter",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "worst insert",
+  "results": [
+   [
+    "107ms → 13ms",
+    "#34d399"
+   ],
+   [
+    "3M keys",
+    "#2aabee"
+   ],
+   [
+    "slower on average",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-decay-rating.png",
+  "eyebrow": "TELEGRAM #56",
+  "title": "Scores that fade away",
+  "accent": "#2aabee",
+  "fileName": "TopDialogManager.cpp",
+  "codeLines": [
+   [
+    [
+     "gain",
+     "#7dd3fc"
+    ],
+    [
+     " = e^(Δt / τ)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "score",
+     "#7dd3fc"
+    ],
+    [
+     " += gain",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// old scores: untouched",
+     "#a5e075"
+    ]
+   ],
+   [
+    [
+     "τ",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "2.8",
+     "#ff8a3d"
+    ],
+    [
+     " days",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "who matters now",
+  "results": [
+   [
+    "one addition",
+    "#34d399"
+   ],
+   [
+    "no history",
+    "#2aabee"
+   ],
+   [
+    "no cron job",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-poll-percent.png",
+  "eyebrow": "TELEGRAM #57",
+  "title": "33 + 33 + 33 = fair",
+  "accent": "#2aabee",
+  "fileName": "PollManager.cpp",
+  "codeLines": [
+   [
+    [
+     "percent",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "floor",
+     "#fcd34d"
+    ],
+    [
+     "(v · 100 / n)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "gap",
+     "#7dd3fc"
+    ],
+    [
+     " = to next integer",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "group by",
+     "#f472b6"
+    ],
+    [
+     " equal votes",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "all or none",
+     "#ff8a3d"
+    ],
+    [
+     " gets +1",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "rounding polls",
+  "results": [
+   [
+    "ties stay tied",
+    "#34d399"
+   ],
+   [
+    "never over 100",
+    "#2aabee"
+   ],
+   [
+    "integers only",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-spoiler-particles.png",
+  "eyebrow": "TELEGRAM #58",
+  "title": "Particles that run the GPU",
+  "accent": "#2aabee",
+  "fileName": "dotRendererProgram.ts",
+  "codeLines": [
+   [
+    [
+     "beginTransformFeedback",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "drawArrays",
+     "#fcd34d"
+    ],
+    [
+     "(POINTS, 0, n)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "endTransformFeedback",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "swap",
+     "#fcd34d"
+    ],
+    [
+     "(a, b)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "spoiler",
+  "results": [
+   [
+    "120k particles",
+    "#34d399"
+   ],
+   [
+    "1 draw call",
+    "#2aabee"
+   ],
+   [
+    "0 JS per dot",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-dust.png",
+  "eyebrow": "TELEGRAM #59",
+  "title": "Snap! Messages to dust",
+  "accent": "#2aabee",
+  "fileName": "thanos_vertex.glsl",
+  "codeLines": [
+   [
+    [
+     "id",
+     "#7dd3fc"
+    ],
+    [
+     " = gl_VertexID",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "cell",
+     "#7dd3fc"
+    ],
+    [
+     " = id % grid",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "pos",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "f",
+     "#fcd34d"
+    ],
+    [
+     "(cell, time)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "color",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "texture",
+     "#fcd34d"
+    ],
+    [
+     "(cell)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "no buffers",
+  "results": [
+   [
+    "60k pixels fly",
+    "#34d399"
+   ],
+   [
+    "pure formula",
+    "#2aabee"
+   ],
+   [
+    "rewindable",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-voice-blob.png",
+  "eyebrow": "TELEGRAM #60",
+  "title": "A blob that listens",
+  "accent": "#2aabee",
+  "fileName": "BlobDrawable.java",
+  "codeLines": [
+   [
+    [
+     "L",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "4/3",
+     "#ff8a3d"
+    ],
+    [
+     " · tan(π / 2N)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "r",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "random",
+     "#fcd34d"
+    ],
+    [
+     "(min, max)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "speed",
+     "#7dd3fc"
+    ],
+    [
+     " += level",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "cubicTo",
+     "#fcd34d"
+    ],
+    [
+     "(…)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "your voice",
+  "results": [
+   [
+    "9 points",
+    "#34d399"
+   ],
+   [
+    "never a kink",
+    "#2aabee"
+   ],
+   [
+    "loud = faster",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-text-background.png",
+  "eyebrow": "TELEGRAM #61",
+  "title": "Round the inner corners",
+  "accent": "#2aabee",
+  "fileName": "createTextBackgroundPath.ts",
+  "codeLines": [
+   [
+    [
+     "r",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "min",
+     "#fcd34d"
+    ],
+    [
+     "(step / ",
+     "#b9b9c6"
+    ],
+    [
+     "2",
+     "#ff8a3d"
+    ],
+    [
+     ", radius)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "turn right",
+     "#b9b9c6"
+    ],
+    [
+     " → sweep ",
+     "#b9b9c6"
+    ],
+    [
+     "1",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "turn left",
+     "#b9b9c6"
+    ],
+    [
+     "  → sweep ",
+     "#b9b9c6"
+    ],
+    [
+     "0",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "path",
+     "#7dd3fc"
+    ],
+    [
+     " += ",
+     "#b9b9c6"
+    ],
+    [
+     "'A…'",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "text on photos",
+  "results": [
+   [
+    "one path",
+    "#34d399"
+   ],
+   [
+    "no seams",
+    "#2aabee"
+   ],
+   [
+    "any polygon",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-velocity-carry.png",
+  "eyebrow": "TELEGRAM #62",
+  "title": "Change your mind mid-air",
+  "accent": "#2aabee",
+  "fileName": "LiquidLensMotionPlan.swift",
+  "codeLines": [
+   [
+    [
+     "carry",
+     "#7dd3fc"
+    ],
+    [
+     " = v − curve.v",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "x",
+     "#7dd3fc"
+    ],
+    [
+     " = curve(t)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  + carry · t·e^(−",
+     "#b9b9c6"
+    ],
+    [
+     "7",
+     "#ff8a3d"
+    ],
+    [
+     "t/T)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// lands on time",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "retarget",
+  "results": [
+   [
+    "no stall",
+    "#34d399"
+   ],
+   [
+    "keeps momentum",
+    "#2aabee"
+   ],
+   [
+    "exact duration",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-animated-text.png",
+  "eyebrow": "TELEGRAM #63",
+  "title": "Animate what changed",
+  "accent": "#2aabee",
+  "fileName": "AnimatedTextView.java",
+  "codeLines": [
+   [
+    [
+     "diff",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "'1.299'",
+     "#a5e075"
+    ],
+    [
+     ", ",
+     "#b9b9c6"
+    ],
+    [
+     "'1.300'",
+     "#a5e075"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "same",
+     "#34d399"
+    ],
+    [
+     " → slide",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "in",
+     "#7dd3fc"
+    ],
+    [
+     "   → rise",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "out",
+     "#ff8a3d"
+    ],
+    [
+     "  → sink",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "+1 subscriber",
+  "results": [
+   [
+    "align from right",
+    "#34d399"
+   ],
+   [
+    "real text stays",
+    "#2aabee"
+   ],
+   [
+    "max 10 at once",
     "#ff8a3d"
    ]
   ]

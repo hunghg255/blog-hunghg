@@ -1,0 +1,1 @@
+.tgbl-bar{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-bottom:6px}.tgbl-bar i{display:block;height:100%;background:var(--ok);transition:width .2s}.tgbl-hex{font-size:12px;white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-height:76px;color:var(--muted)}

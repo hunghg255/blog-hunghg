@@ -1,0 +1,7 @@
+.tgtdd { margin-bottom: 12px; font-size: 18px; }
+.tgtdd .toolbar { margin: 12px 0 0; font-size: 15px; }
+.tgtdd-number { font-size: 42px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.tgtdd-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.tgtdd-parts code { padding: 2px 6px; border-radius: 6px; background: var(--surface-2); }
+.tgtdd-parts .in { background: color-mix(in oklab, var(--ok) 30%, transparent); }
+.tgtdd-parts .out { background: color-mix(in oklab, var(--err) 30%, transparent); text-decoration: line-through; }

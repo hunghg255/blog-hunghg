@@ -1,0 +1,5 @@
+/* Trong lúc chạy, chữ thật tàng hình nhưng vẫn giữ chỗ và vẫn chọn, đọc được; lớp phủ vẽ các mảnh chuyển động. */
+[data-text] { position: relative; display: inline-block; white-space: pre; }
+[data-text]:has(> .tgtd-layer) { color: transparent; }
+.tgtd-layer { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+.tgtd-layer > span { position: absolute; left: 0; top: 0; white-space: pre; }

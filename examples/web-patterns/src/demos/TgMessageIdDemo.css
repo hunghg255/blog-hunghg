@@ -1,0 +1,11 @@
+.tgmi-list { display: grid; gap: 6px; max-height: 360px; overflow: auto; }
+.tgmi-list button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; text-align: left; border-left-width: 4px; }
+.tgmi-list .k0 { border-left-color: var(--ok); }
+.tgmi-list .k1 { border-left-color: var(--warn); }
+.tgmi-list .k2 { border-left-color: var(--muted); }
+.tgmi-list .on { background: var(--surface-2); }
+.tgmi-list code { color: var(--muted); font-size: 12px; }
+.tgmi-bits { overflow-wrap: anywhere; font-size: 13px; margin-bottom: 6px; }
+.tgmi-bits code:nth-child(1) { color: var(--ok); }
+.tgmi-bits code:nth-child(2) { color: var(--warn); }
+.tgmi-bits code:nth-child(4) { color: var(--err); }

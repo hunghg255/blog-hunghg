@@ -1,0 +1,1 @@
+.tgfr2-thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,72px));gap:8px;margin-bottom:12px}.tgfr2-thumbs>div{aspect-ratio:1;display:grid;place-items:center;font-size:32px;border-radius:10px;background:var(--surface-2)}.tgfr2-thumbs .bad{color:var(--err)}
