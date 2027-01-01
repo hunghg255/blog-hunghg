@@ -1,0 +1,2 @@
+(function(){"use strict";function r(s,t,d){s.font=t.font;const l=s.measureText(" ").width,i=[];let o=0;for(const c of t.text.split(`
+`)){let e="",n=0;for(const a of c.split(" ")){const h=s.measureText(a).width;e&&n+l+h>t.maxWidth?(i.push(e),o=Math.max(o,n),e=a,n=h):(n+=(e?l:0)+h,e=e?`${e} ${a}`:a)}i.push(e),o=Math.max(o,n)}return{...t,lines:i,width:Math.ceil(o),height:i.length*t.lineHeight}}const f=new OffscreenCanvas(1,1).getContext("2d");self.addEventListener("message",({data:s})=>{self.postMessage({job:s.job,layouts:s.inputs.map(t=>r(f,t))})})})();

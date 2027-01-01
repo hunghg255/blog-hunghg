@@ -86,7 +86,7 @@
   "resultName": "series",
   "results": [
    [
-    "63 deep dives + demos",
+    "81 deep dives + demos",
     "#34d399"
    ],
    [
@@ -5287,6 +5287,1228 @@
    ],
    [
     "max 10 at once",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-bake-layers.png",
+  "eyebrow": "TELEGRAM #64",
+  "title": "Bake it while it rests",
+  "accent": "#2aabee",
+  "fileName": "cachePattern.ts",
+  "codeLines": [
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (idle ",
+     "#b9b9c6"
+    ],
+    [
+     "2s",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  cache",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "bake",
+     "#fcd34d"
+    ],
+    [
+     "(layers)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (moving)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  show",
+     "#fcd34d"
+    ],
+    [
+     "(live layers)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "soft-light",
+  "results": [
+   [
+    "same pixels",
+    "#34d399"
+   ],
+   [
+    "one image",
+    "#2aabee"
+   ],
+   [
+    "32 MB at most",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-layout-watch.png",
+  "eyebrow": "TELEGRAM #65",
+  "title": "Measure only when needed",
+  "accent": "#2aabee",
+  "fileName": "layoutWatch.ts",
+  "codeLines": [
+   [
+    [
+     "watch",
+     "#fcd34d"
+    ],
+    [
+     "(chat, () => {",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  dirty",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "true",
+     "#f472b6"
+    ]
+   ],
+   [
+    [
+     "})",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// no sleep, no polling",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "60 reads a second",
+  "results": [
+   [
+    "only when moved",
+    "#34d399"
+   ],
+   [
+    "stops itself",
+    "#2aabee"
+   ],
+   [
+    "1s fallback",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-css-contain.png",
+  "eyebrow": "TELEGRAM #66",
+  "title": "One message, one repaint",
+  "accent": "#2aabee",
+  "fileName": "_chatBubble.scss",
+  "codeLines": [
+   [
+    [
+     ".bubble",
+     "#fcd34d"
+    ],
+    [
+     " {",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  contain",
+     "#7dd3fc"
+    ],
+    [
+     ": layout style;",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "}",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// resize? measure first",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "3,000 messages",
+  "results": [
+   [
+    "paint isolated",
+    "#34d399"
+   ],
+   [
+    "no help on resize",
+    "#2aabee"
+   ],
+   [
+    "measure both",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-async-layout.png",
+  "eyebrow": "TELEGRAM #67",
+  "title": "Lay out text off-thread",
+  "accent": "#2aabee",
+  "fileName": "TextNode.swift",
+  "codeLines": [
+   [
+    [
+     "await",
+     "#f472b6"
+    ],
+    [
+     " ",
+     "#b9b9c6"
+    ],
+    [
+     "fonts",
+     "#7dd3fc"
+    ],
+    [
+     ".load(…)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "layout",
+     "#fcd34d"
+    ],
+    [
+     "(text, width)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "post",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "lines",
+     "#7dd3fc"
+    ],
+    [
+     ", height)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "3,000 messages",
+  "results": [
+   [
+    "0 ms blocked",
+    "#34d399"
+   ],
+   [
+    "same line breaks",
+    "#2aabee"
+   ],
+   [
+    "fonts first",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-nine-slice.png",
+  "eyebrow": "TELEGRAM #68",
+  "title": "Blur once, stretch forever",
+  "accent": "#2aabee",
+  "fileName": "MessageDrawable.java",
+  "codeLines": [
+   [
+    [
+     "tile",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "drawShadow",
+     "#fcd34d"
+    ],
+    [
+     "(50, 40)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "corners",
+     "#7dd3fc"
+    ],
+    [
+     ": copy",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "edges",
+     "#7dd3fc"
+    ],
+    [
+     ": stretch ",
+     "#b9b9c6"
+    ],
+    [
+     "1px",
+     "#ff8a3d"
+    ]
+   ]
+  ],
+  "resultName": "every bubble",
+  "results": [
+   [
+    "16 tiles total",
+    "#34d399"
+   ],
+   [
+    "any size",
+    "#2aabee"
+   ],
+   [
+    "no blur pass",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-fast-blur.png",
+  "eyebrow": "TELEGRAM #69",
+  "title": "Blur that ignores radius",
+  "accent": "#2aabee",
+  "fileName": "FastBlur.m",
+  "codeLines": [
+   [
+    [
+     "sum",
+     "#7dd3fc"
+    ],
+    [
+     " += enter",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "sum",
+     "#7dd3fc"
+    ],
+    [
+     " −= leave",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "weight",
+     "#7dd3fc"
+    ],
+    [
+     " = ramp",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// r = 4 or r = 60",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "radius 60",
+  "results": [
+   [
+    "262ms → 2ms",
+    "#34d399"
+   ],
+   [
+    "2 passes",
+    "#2aabee"
+   ],
+   [
+    "downscale first",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-frame-delta.png",
+  "eyebrow": "TELEGRAM #70",
+  "title": "Store what changed",
+  "accent": "#2aabee",
+  "fileName": "DCTAnimationCache",
+  "codeLines": [
+   [
+    [
+     "d",
+     "#7dd3fc"
+    ],
+    [
+     " = frame ^ ",
+     "#b9b9c6"
+    ],
+    [
+     "shown",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "runs",
+     "#fcd34d"
+    ],
+    [
+     "(d)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "deflate",
+     "#fcd34d"
+    ],
+    [
+     "(d)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// not the original!",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "60 frames",
+  "results": [
+   [
+    "20x smaller",
+    "#34d399"
+   ],
+   [
+    "0.2ms a frame",
+    "#2aabee"
+   ],
+   [
+    "no drift",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-flat-map.png",
+  "eyebrow": "TELEGRAM #71",
+  "title": "A Map without objects",
+  "accent": "#2aabee",
+  "fileName": "FlatHashTable.h",
+  "codeLines": [
+   [
+    [
+     "i",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "hash",
+     "#fcd34d"
+    ],
+    [
+     "(id) & mask",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "while",
+     "#f472b6"
+    ],
+    [
+     " (keys[i])",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  i",
+     "#7dd3fc"
+    ],
+    [
+     " = (i + ",
+     "#b9b9c6"
+    ],
+    [
+     "1",
+     "#ff8a3d"
+    ],
+    [
+     ") & mask",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "1M ids",
+  "results": [
+   [
+    "half the memory",
+    "#34d399"
+   ],
+   [
+    "2x faster lookup",
+    "#2aabee"
+   ],
+   [
+    "no tombstones",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-timer-heap.png",
+  "eyebrow": "TELEGRAM #72",
+  "title": "10,000 timers, 1 timeout",
+  "accent": "#2aabee",
+  "fileName": "Heap.h",
+  "codeLines": [
+   [
+    [
+     "parent",
+     "#7dd3fc"
+    ],
+    [
+     " = (i − 1) / ",
+     "#b9b9c6"
+    ],
+    [
+     "4",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "node",
+     "#7dd3fc"
+    ],
+    [
+     ".pos = i",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "fix",
+     "#fcd34d"
+    ],
+    [
+     "(node)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "setTimeout",
+     "#fcd34d"
+    ],
+    [
+     "(next)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "move a timer",
+  "results": [
+   [
+    "219ms → 9ms",
+    "#34d399"
+   ],
+   [
+    "O(log n)",
+    "#2aabee"
+   ],
+   [
+    "know your index",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-range-tree.png",
+  "eyebrow": "TELEGRAM #73",
+  "title": "Min and max in no time",
+  "accent": "#2aabee",
+  "fileName": "SegmentTree.java",
+  "codeLines": [
+   [
+    [
+     "tree",
+     "#7dd3fc"
+    ],
+    [
+     "[i] = ",
+     "#b9b9c6"
+    ],
+    [
+     "max",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  tree[",
+     "#b9b9c6"
+    ],
+    [
+     "2",
+     "#ff8a3d"
+    ],
+    [
+     "i],",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  tree[",
+     "#b9b9c6"
+    ],
+    [
+     "2",
+     "#ff8a3d"
+    ],
+    [
+     "i+",
+     "#b9b9c6"
+    ],
+    [
+     "1",
+     "#ff8a3d"
+    ],
+    [
+     "])",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "400k points",
+  "results": [
+   [
+    "0.5 µs",
+    "#34d399"
+   ],
+   [
+    "any range",
+    "#2aabee"
+   ],
+   [
+    "live appends",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-factor-pq.png",
+  "eyebrow": "TELEGRAM #74",
+  "title": "Cut one factor in two",
+  "accent": "#2aabee",
+  "fileName": "crypto.cpp",
+  "codeLines": [
+   [
+    [
+     "x",
+     "#7dd3fc"
+    ],
+    [
+     " = x² + c",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "q",
+     "#7dd3fc"
+    ],
+    [
+     " *= |x − y|",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (i % ",
+     "#b9b9c6"
+    ],
+    [
+     "128",
+     "#ff8a3d"
+    ],
+    [
+     " == 0)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  gcd",
+     "#fcd34d"
+    ],
+    [
+     "(q, pq)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "every login",
+  "results": [
+   [
+    "128 gcd → 1",
+    "#34d399"
+   ],
+   [
+    "3x faster",
+    "#2aabee"
+   ],
+   [
+    "retry when lost",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-date-format.png",
+  "eyebrow": "TELEGRAM #75",
+  "title": "Dates are slow. Cache them",
+  "accent": "#2aabee",
+  "fileName": "dateFormat.ts",
+  "codeLines": [
+   [
+    [
+     "cache",
+     "#7dd3fc"
+    ],
+    [
+     ".get(key)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  ?? ",
+     "#b9b9c6"
+    ],
+    [
+     "new",
+     "#f472b6"
+    ],
+    [
+     " Intl.",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  DateTimeFormat",
+     "#fcd34d"
+    ],
+    [
+     "(…)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "2,000 messages",
+  "results": [
+   [
+    "113ms → 1.6ms",
+    "#34d399"
+   ],
+   [
+    "one Map",
+    "#2aabee"
+   ],
+   [
+    "same output",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-lazy-record.png",
+  "eyebrow": "TELEGRAM #76",
+  "title": "Parse less, not faster",
+  "accent": "#2aabee",
+  "fileName": "Coding.swift",
+  "codeLines": [
+   [
+    [
+     "read",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "'text'",
+     "#a5e075"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "skip",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "length",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// JSON cannot skip",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "3 of 12 fields",
+  "results": [
+   [
+    "13x on long text",
+    "#34d399"
+   ],
+   [
+    "no parse",
+    "#2aabee"
+   ],
+   [
+    "new fields safe",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-byte-chain.png",
+  "eyebrow": "TELEGRAM #77",
+  "title": "Stop copying the buffer",
+  "accent": "#2aabee",
+  "fileName": "buffer.h",
+  "codeLines": [
+   [
+    [
+     "chunks",
+     "#7dd3fc"
+    ],
+    [
+     ".push(chunk)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (length < need)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  return",
+     "#f472b6"
+    ]
+   ],
+   [
+    [
+     "take",
+     "#fcd34d"
+    ],
+    [
+     "(need)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "one 12 MB packet",
+  "results": [
+   [
+    "1538ms → 4ms",
+    "#34d399"
+   ],
+   [
+    "copied once",
+    "#2aabee"
+   ],
+   [
+    "tiny: no gain",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-write-buffer.png",
+  "eyebrow": "TELEGRAM #78",
+  "title": "1,000 writes, 10 commits",
+  "accent": "#2aabee",
+  "fileName": "SqliteKeyValueAsync.cpp",
+  "codeLines": [
+   [
+    [
+     "pending",
+     "#7dd3fc"
+    ],
+    [
+     ".set(k, v)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (n >= ",
+     "#b9b9c6"
+    ],
+    [
+     "100",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "  || waited ",
+     "#b9b9c6"
+    ],
+    [
+     "10ms",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "    commit",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "IndexedDB",
+  "results": [
+   [
+    "425ms → 77ms",
+    "#34d399"
+   ],
+   [
+    "reads see it",
+    "#2aabee"
+   ],
+   [
+    "no endless wait",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-partial-index.png",
+  "eyebrow": "TELEGRAM #79",
+  "title": "Index only what you seek",
+  "accent": "#2aabee",
+  "fileName": "MessageDb.cpp",
+  "codeLines": [
+   [
+    [
+     "CREATE INDEX",
+     "#f472b6"
+    ],
+    [
+     " … ",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "WHERE",
+     "#f472b6"
+    ],
+    [
+     " (",
+     "#b9b9c6"
+    ],
+    [
+     "mask",
+     "#7dd3fc"
+    ],
+    [
+     " & ",
+     "#b9b9c6"
+    ],
+    [
+     "8",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  != ",
+     "#b9b9c6"
+    ],
+    [
+     "0",
+     "#ff8a3d"
+    ]
+   ]
+  ],
+  "resultName": "50 latest photos",
+  "results": [
+   [
+    "174ms → 4ms",
+    "#34d399"
+   ],
+   [
+    "text costs 0",
+    "#2aabee"
+   ],
+   [
+    "IndexedDB too",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-sparse-list.png",
+  "eyebrow": "TELEGRAM #80",
+  "title": "Jump straight to 2016",
+  "accent": "#2aabee",
+  "fileName": "SparseItemGrid.swift",
+  "codeLines": [
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (loading) ",
+     "#b9b9c6"
+    ],
+    [
+     "return",
+     "#f472b6"
+    ]
+   ],
+   [
+    [
+     "load",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "visibleHole",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  .then(",
+     "#b9b9c6"
+    ],
+    [
+     "lookAgain",
+     "#fcd34d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "120,000 photos",
+  "results": [
+   [
+    "2 requests",
+    "#34d399"
+   ],
+   [
+    "not 1,334",
+    "#2aabee"
+   ],
+   [
+    "right scrollbar",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-heavy-parts.png",
+  "eyebrow": "TELEGRAM #81",
+  "title": "Keep the row, drop the heavy",
+  "accent": "#2aabee",
+  "fileName": "data_session.cpp",
+  "codeLines": [
+   [
+    [
+     "for",
+     "#f472b6"
+    ],
+    [
+     " (row ",
+     "#b9b9c6"
+    ],
+    [
+     "of",
+     "#f472b6"
+    ],
+    [
+     " ",
+     "#b9b9c6"
+    ],
+    [
+     "heavy",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  if",
+     "#f472b6"
+    ],
+    [
+     " (far ",
+     "#b9b9c6"
+    ],
+    [
+     "2",
+     "#ff8a3d"
+    ],
+    [
+     " screens)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "    row.",
+     "#b9b9c6"
+    ],
+    [
+     "unload",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "100 images",
+  "results": [
+   [
+    "214MB → 17MB",
+    "#34d399"
+   ],
+   [
+    "same height",
+    "#2aabee"
+   ],
+   [
+    "self-registered",
     "#ff8a3d"
    ]
   ]

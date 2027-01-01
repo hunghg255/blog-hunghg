@@ -821,7 +821,7 @@ describe('tgPhone', () => {
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (64 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (82 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -918,6 +918,33 @@ Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)**
 - [#61 Nền chữ nhiều dòng bo cả góc lõm](/blogs/telegram-text-background)
 - [#62 Đổi đích giữa chừng mà không khựng](/blogs/telegram-velocity-carry)
 - [#63 Chữ đổi, chỉ phần khác nhau chuyển động](/blogs/telegram-animated-text)
+
+*Phần 10: hiệu năng, vẽ và bố cục*
+
+- [#64 Gộp lớp hoà trộn thành một ảnh khi đứng yên](/blogs/telegram-bake-layers)
+- [#65 Chỉ đo vị trí khi có gì có thể đã đổi](/blogs/telegram-layout-watch)
+- [#66 contain: chèn một tin mà không vẽ lại cả nghìn tin](/blogs/telegram-css-contain)
+- [#67 Tính bố cục chữ ở luồng khác, áp dụng ở luồng chính](/blogs/telegram-async-layout)
+- [#68 Bóng đổ vẽ một lần, kéo giãn cho mọi kích thước](/blogs/telegram-nine-slice)
+- [#69 Làm mờ ảnh, bán kính nào cũng một giá](/blogs/telegram-fast-blur)
+- [#70 Cache sticker động bằng phần chênh lệch](/blogs/telegram-frame-delta)
+
+*Phần 11: hiệu năng, CPU và cấu trúc dữ liệu*
+
+- [#71 Bảng băm phẳng, khoá nằm liền nhau](/blogs/telegram-flat-map)
+- [#72 Nghìn hẹn giờ, một setTimeout](/blogs/telegram-timer-heap)
+- [#73 Kéo vùng chọn trên triệu điểm](/blogs/telegram-range-tree)
+- [#74 Tách số 62 bit trong vài mili giây](/blogs/telegram-factor-pq)
+- [#75 Cái giá của toLocaleTimeString trong vòng lặp](/blogs/telegram-date-format)
+- [#76 Đọc ba trường mà không parse cả tin](/blogs/telegram-lazy-record)
+
+*Phần 12: hiệu năng, mạng, lưu trữ và bộ nhớ*
+
+- [#77 Ráp gói mạng mà không chép đi chép lại](/blogs/telegram-byte-chain)
+- [#78 Gom nghìn lần ghi vào một giao dịch](/blogs/telegram-write-buffer)
+- [#79 Chỉ mục chỉ chứa những dòng cần tìm](/blogs/telegram-partial-index)
+- [#80 Cuộn thẳng tới chín năm trước, không tải phần ở giữa](/blogs/telegram-sparse-list)
+- [#81 Thả phần nặng của dòng đã cuộn xa](/blogs/telegram-heavy-parts)
 
 :::
 
