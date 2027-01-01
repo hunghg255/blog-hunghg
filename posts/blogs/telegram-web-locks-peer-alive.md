@@ -22,7 +22,7 @@ Blog đã có bài [dùng Web Locks để bầu tab chủ](/blogs/web-leader-tab
 > - Không ping, không timeout, không báo nhầm khi trang chỉ đang bận.
 > - Cái bẫy: xin quá sớm, trước khi trang kia kịp giữ khoá, thì được trao ngay và tưởng nó đã chết.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-peer-lock" title="Demo tg-peer-lock" loading="lazy" style="height: 760px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-peer-lock" title="Demo tg-peer-lock" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-peer-lock" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgPeerLock.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgPeerLock.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

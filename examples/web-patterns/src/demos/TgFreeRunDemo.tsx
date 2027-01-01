@@ -30,11 +30,14 @@ export default function TgFreeRunDemo() {
     worker.onmessage = ({ data }) => {
       countRef.current++;
       if (data.kind !== 'answer') return;
-      const guess = estimateFrame(epochRef.current, Date.now(), PLAYBACK);
-      const same = guess === data.frame;
+      // so tại đúng lúc worker trả lời, không phải lúc tin về tới đây
+      const guess = estimateFrame(epochRef.current, data.askedAt, PLAYBACK);
+      // setTimeout có thể gọi muộn vài mili giây, nên lệch đúng một nhịp vẫn là khớp
+      const previous = estimateFrame(epochRef.current, data.askedAt - PLAYBACK.intervalMs, PLAYBACK);
+      const same = data.frame === guess || data.frame === previous;
       add(`worker đang ở khung ${data.frame}, luồng chính tính ra ${guess}${same ? '' : ' (lệch: lấy lại mốc)'}`, same ? 'ok' : 'warn');
-      // câu trả lời thật luôn thắng: đặt lại mốc từ đó
-      epochRef.current = { frame: data.frame, time: Date.now() };
+      // câu trả lời thật luôn thắng: đặt lại mốc từ nhịp gần nhất của worker
+      if (!same) epochRef.current = { frame: data.frame, time: data.tickAt };
     };
     return () => worker.terminate();
   }, [add]);
@@ -42,7 +45,7 @@ export default function TgFreeRunDemo() {
   useEffect(() => {
     epochRef.current = { frame: 0, time: Date.now() };
     countRef.current = 0;
-    workerRef.current?.postMessage({ kind: 'play', frame: 0, playback: PLAYBACK, notifyEachFrame: notify });
+    workerRef.current?.postMessage({ kind: 'play', ...epochRef.current, playback: PLAYBACK, notifyEachFrame: notify });
     const timer = setInterval(() => {
       const now = Date.now();
       setView({

@@ -20,7 +20,7 @@ Trên màn hình 1440×900, tính 2.500 điểm thay vì 1,3 triệu là bớt h
 > - Chuyển động là dời bốn điểm màu dọc theo một vòng tám chỗ đứng.
 > - Nhớ vẽ lại khi GPU bị mất, và đừng đọc ngược canvas để lấy màu trung bình: tính lại nhanh hơn.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-freeform-gradient" title="Demo tg-freeform-gradient" loading="lazy" style="height: 860px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-freeform-gradient" title="Demo tg-freeform-gradient" loading="lazy" style="height: 680px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-freeform-gradient" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgFreeformGradient.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgFreeformGradient.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
@@ -131,8 +131,8 @@ export function createGradientPlayer(canvas: HTMLCanvasElement, colors: readonly
       const from = phase;
       target += 1; // bấm dồn thì đích xa dần, chuyển động nối tiếp chứ không giật lại
       const startedAt = performance.now();
-      const step = (now: number) => {
-        const progress = Math.min(1, Math.max(0, now - startedAt) / durationMs);
+      const step = () => {
+        const progress = Math.min(1, (performance.now() - startedAt) / durationMs);
         phase = from + (target - from) * easeOut(progress);
         draw();
         if (progress < 1) raf = requestAnimationFrame(step);
@@ -248,8 +248,8 @@ export function createGradientPlayer(canvas: HTMLCanvasElement, colors: readonly
       const from = phase;
       target += 1; // bấm dồn thì đích xa dần, chuyển động nối tiếp chứ không giật lại
       const startedAt = performance.now();
-      const step = (now: number) => {
-        const progress = Math.min(1, Math.max(0, now - startedAt) / durationMs);
+      const step = () => {
+        const progress = Math.min(1, (performance.now() - startedAt) / durationMs);
         phase = from + (target - from) * easeOut(progress);
         draw();
         if (progress < 1) raf = requestAnimationFrame(step);

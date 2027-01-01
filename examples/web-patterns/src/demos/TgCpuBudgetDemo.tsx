@@ -38,7 +38,8 @@ export default function TgCpuBudgetDemo() {
     clickRef.current = () => run(() => void clicks++, true);
 
     let last = performance.now();
-    let raf = requestAnimationFrame(function tick(now) {
+    let raf = requestAnimationFrame(function tick() {
+      const now = performance.now(); // lúc thật sự được chạy, không phải lúc trình duyệt hẹn
       gaps = [...gaps, now - last].slice(-60);
       last = now;
       if (barRef.current) barRef.current.style.transform = `translateX(${(Math.sin(now / 400) + 1) * 50}%)`;
@@ -91,7 +92,7 @@ export default function TgCpuBudgetDemo() {
         {history.map((used, i) => (
           <span key={i} className={used > QUOTA * 1.2 ? 'over' : ''} style={{ height: `${Math.min(100, used / 10)}%` }} />
         ))}
-        <em style={{ bottom: `${QUOTA / 10}%` }}>hạn mức</em>
+        <em style={{ height: `${QUOTA / 10}%` }}>hạn mức</em>
       </div>
     </div>
   );

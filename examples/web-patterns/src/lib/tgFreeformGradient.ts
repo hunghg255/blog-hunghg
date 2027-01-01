@@ -96,8 +96,8 @@ export function createGradientPlayer(canvas: HTMLCanvasElement, colors: readonly
       const from = phase;
       target += 1; // bấm dồn thì đích xa dần, chuyển động nối tiếp chứ không giật lại
       const startedAt = performance.now();
-      const step = (now: number) => {
-        const progress = Math.min(1, Math.max(0, now - startedAt) / durationMs);
+      const step = () => {
+        const progress = Math.min(1, (performance.now() - startedAt) / durationMs);
         phase = from + (target - from) * easeOut(progress);
         draw();
         if (progress < 1) raf = requestAnimationFrame(step);

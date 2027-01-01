@@ -20,11 +20,11 @@ Không có con số nào đúng cho mọi mạng, nên Telegram Desktop không c
 > - Một phần mất từ 8 giây trở lên là tín hiệu xấu. Bốn tín hiệu thì bớt một kết nối.
 > - **Nhớ lần thất bại**: kết nối từng bị bớt nhiều lần thì phải chờ lâu hơn mới được thử lại.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-adaptive-download" title="Demo tg-adaptive-download" loading="lazy" style="height: 1000px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-adaptive-download" title="Demo tg-adaptive-download" loading="lazy" style="height: 700px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-adaptive-download" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgAdaptiveDownload.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgAdaptiveDownload.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
-Demo là mô phỏng, chạy một phút ảo trên cùng một mạng với ba cách. Ở mạng nhanh, cách tự dò tải được hơn gấp đôi mức cố định 4 phần. Ở mạng chậm, mức cố định 32 phần khiến mỗi phần chờ rất lâu, còn cách tự dò giữ hàng chờ ngắn. Chọn **Đang nhanh thì yếu đi** để thấy cả điểm yếu của nó, nói ở dưới.
+Demo là mô phỏng, chạy một phút ảo trên cùng một mạng với ba cách. Ở mạng nhanh, cách tự dò tải được hơn gấp đôi mức cố định 4 phần. Ở mạng chậm, mức cố định 32 phần khiến mỗi phần chờ rất lâu, còn cách tự dò giữ hàng chờ ngắn hơn nhiều. Chọn **Đang nhanh thì yếu đi** để thấy cả điểm yếu của nó, nói ở dưới.
 
 ## Telegram làm thế nào?
 
@@ -60,7 +60,9 @@ Băng thông quyết định mỗi giây nhận được bao nhiêu. Số phần
 
 > thời gian chờ ≈ dữ liệu đang chờ ÷ băng thông
 
-Với mạng 60 KB/s và 32 phần 128 KB, con số đó là khoảng 70 giây. Mạng 4 MB/s thì cùng hàng chờ đó chỉ mất 1 giây. Bộ dò tìm điểm mà đường vừa đầy, rồi dừng.
+Với mạng 60 KB/s và 32 phần 128 KB, con số đó là khoảng 70 giây. Mạng 4 MB/s thì cùng hàng chờ đó chỉ mất 1 giây.
+
+Bộ dò của Telegram **không** dừng đúng ở điểm đường vừa đầy. Nó nới tiếp cho tới khi chạm trần, hoặc tới khi một phần mất quá 8 giây. Trong demo ở mạng nhanh, nó lên tới 8 kết nối và mỗi phần chờ hơn 3 giây, lâu hơn cả mức cố định 32 phần. Với file lớn tải nền thì không sao, vì chỉ tổng tốc độ là quan trọng. Với ảnh người dùng vừa bấm thì phải nhờ tới hàng đợi ưu tiên. Muốn hàng chờ ngắn hơn thì hạ ngưỡng 8 giây xuống.
 
 ## Viết lại
 

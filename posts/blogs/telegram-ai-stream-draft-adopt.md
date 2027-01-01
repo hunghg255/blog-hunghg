@@ -20,7 +20,7 @@ Xoá nháp rồi thêm tin thật thì danh sách nhảy, hiệu ứng hiện ra
 > - Luồng đã dừng hoặc đã xong được ghi sổ, để cập nhật **tới muộn** không dựng bong bóng sống lại.
 > - Nháp có hạn. Bot chết giữa chừng thì bong bóng tự biến mất thay vì nhấp nháy mãi.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-stream-drafts" title="Demo tg-stream-drafts" loading="lazy" style="height: 820px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-stream-drafts" title="Demo tg-stream-drafts" loading="lazy" style="height: 740px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-stream-drafts" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgStreamDrafts.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgStreamDrafts.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

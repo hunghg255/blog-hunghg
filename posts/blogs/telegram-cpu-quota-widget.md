@@ -20,7 +20,7 @@ Cách dễ nghĩ nhất là đặt trần: chạy quá 100ms thì giết. Nhưng
 > - Một lần chạy quá tay thì ghi **nợ**, trả dần ở các cửa sổ sau. Nợ có trần.
 > - Việc do người dùng gây ra (bấm, gõ) **luôn được chạy**, kể cả khi đang nợ.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-cpu-budget" title="Demo tg-cpu-budget" loading="lazy" style="height: 860px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-cpu-budget" title="Demo tg-cpu-budget" loading="lazy" style="height: 540px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-cpu-budget" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgCpuBudget.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgCpuBudget.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

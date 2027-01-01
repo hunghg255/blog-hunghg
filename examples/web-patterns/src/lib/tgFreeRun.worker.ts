@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /** Worker giữ đồng hồ animation và tự vẽ. Chỉ trả lời khi được hỏi, hoặc gửi từng khung ở chế độ để so sánh. */
-import { nextFrame, type Playback } from './tgFreeRunClock';
+import { estimateFrame, nextFrame, type Playback } from './tgFreeRunClock';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 let context: OffscreenCanvasRenderingContext2D | null = null;
@@ -47,13 +47,16 @@ scope.addEventListener('message', ({ data }: MessageEvent) => {
   if (data.kind === 'play') {
     clearTimeout(timer);
     playback = data.playback as Playback;
-    frame = data.frame as number;
     notifyEachFrame = data.notifyEachFrame as boolean;
-    dueAt = Date.now();
+    // Mốc là lúc luồng chính bấm chạy, không phải lúc worker đọc được tin. Worker khởi động mất vài chục mili giây,
+    // lấy "bây giờ" làm mốc là hai bên lệch nhau mãi mãi.
+    const epoch = { frame: data.frame as number, time: data.time as number };
+    frame = estimateFrame(epoch, Date.now(), playback);
+    dueAt = epoch.time + Math.floor((Date.now() - epoch.time) / playback.intervalMs) * playback.intervalMs;
     draw();
     arm();
   }
-  if (data.kind === 'ask') scope.postMessage({ kind: 'answer', frame });
+  if (data.kind === 'ask') scope.postMessage({ kind: 'answer', frame, askedAt: Date.now(), tickAt: dueAt - (playback?.intervalMs ?? 0) });
   if (data.kind === 'block') {
     const until = performance.now() + 300;
     while (performance.now() < until);

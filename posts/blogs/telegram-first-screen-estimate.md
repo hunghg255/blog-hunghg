@@ -20,7 +20,7 @@ Mở một cuộc trò chuyện. App đã có sẵn 50 tin trong bộ nhớ, và
 > - Ước lượng phải là **chặn dưới**. Đoán thấp thì render dư vài tin. Đoán cao thì hở một khoảng trống.
 > - Mở ở cuối, ở tin chưa đọc hay giữa chừng đều dùng chung một hàm, chỉ khác tin neo.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-first-screen" title="Demo tg-first-screen" loading="lazy" style="height: 900px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-first-screen" title="Demo tg-first-screen" loading="lazy" style="height: 740px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-first-screen" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgFirstScreen.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgFirstScreen.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

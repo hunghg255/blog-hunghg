@@ -20,7 +20,7 @@ Cách nghĩ thường gặp là làm từng việc nhanh hơn. Telegram Web A ch
 > - Cổng mở thì đừng xả hết một lúc: Web K chia việc thành lô **dưới 6ms mỗi khung**, và hỏi lại cổng trước từng việc.
 > - Hàng đợi của Web K có một biến chống chạy trùng nhưng **không bao giờ được bật**. Bản viết lại sửa chỗ này.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-heavy-gate" title="Demo tg-heavy-gate" loading="lazy" style="height: 900px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-heavy-gate" title="Demo tg-heavy-gate" loading="lazy" style="height: 600px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-heavy-gate" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgHeavyGate.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgHeavyGate.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

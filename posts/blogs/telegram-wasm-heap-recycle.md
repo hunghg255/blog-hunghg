@@ -20,7 +20,7 @@ Cách sửa của họ nghe hơi thô bạo: vứt cả bộ giải mã đi, d�
 > - Khi bộ nhớ lớn hơn nhiều lần phần đang thức, tạo instance mới rồi bỏ cái cũ. Lần dùng sau, từng món tự thức dậy trong instance mới.
 > - Bên ngoài chỉ được cầm **số hiệu**, không bao giờ cầm con trỏ. Đó là điều kiện để cả trò này chạy được.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-wasm-recycle" title="Demo tg-wasm-recycle" loading="lazy" style="height: 900px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-wasm-recycle" title="Demo tg-wasm-recycle" loading="lazy" style="height: 520px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-wasm-recycle" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgWasmRecycler.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgWasmRecycler.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

@@ -56,10 +56,11 @@ export default function TgHeavyGateDemo() {
       setRunning(false);
     };
 
-    const step = (now: number) => {
+    const step = () => {
+      const now = performance.now(); // lúc thật sự được chạy, không phải lúc trình duyệt hẹn
       gaps.push(now - last);
       last = now;
-      const progress = Math.min(1, Math.max(0, now - startedAt) / DURATION);
+      const progress = Math.min(1, (now - startedAt) / DURATION);
       const eased = progress < 0.5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2;
       if (ballRef.current) ballRef.current.style.transform = `translateX(${eased * 100}%)`;
       if (progress < 1 && aliveRef.current) {

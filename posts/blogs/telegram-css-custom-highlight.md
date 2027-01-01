@@ -20,7 +20,7 @@ Cả hai client web của Telegram đã bỏ hẳn cách đó. Họ dùng **CSS 
 > - DOM giữ nguyên, nên link, emoji, vùng chọn và React đều không bị ảnh hưởng.
 > - Tiếng Việt cần thêm một bước: tìm **không dấu** nhưng phải tô đúng chỗ **có dấu**.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-text-highlight" title="Demo tg-text-highlight" loading="lazy" style="height: 760px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-text-highlight" title="Demo tg-text-highlight" loading="lazy" style="height: 640px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-text-highlight" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgTextHighlight.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgTextHighlight.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

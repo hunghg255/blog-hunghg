@@ -21,7 +21,7 @@ Bài [đọc trước ghi sau](/blogs/facebook-read-then-write-dom) đã nói v�
 > - Mẹo khó nhất là thời điểm: pha ghi phải nằm trong **microtask riêng**, nếu không `MutationObserver` sẽ gọi lại khi biến `phase` đã đổi.
 > - Bộ canh của Telegram có một ngoại lệ viết nhầm, làm nó bỏ qua mọi thay đổi về phần tử con.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-strict-dom" title="Demo tg-strict-dom" loading="lazy" style="height: 820px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-strict-dom" title="Demo tg-strict-dom" loading="lazy" style="height: 800px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-strict-dom" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgStrictDom.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgStrictDom.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

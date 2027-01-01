@@ -22,7 +22,7 @@ Lời giải của họ là một cuộc bàn giao: khoá đi qua đúng một l
 > - Kèm một con số đếm: nếu trong lúc đó app bị khoá ở tab khác, số đã đổi và khoá bị từ chối.
 > - Lấy khoá ra ở dòng đầu tiên khi trang khởi động, không chờ tới lúc cần.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-key-handoff" title="Demo tg-key-handoff" loading="lazy" style="height: 760px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-key-handoff" title="Demo tg-key-handoff" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-key-handoff" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgKeyHandoff.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgKeyHandoff.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

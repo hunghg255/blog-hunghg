@@ -22,7 +22,7 @@ Phần dán lại thì dễ. Phần khó, và là nội dung chính của bài, 
 > - Bản chụp chỉ dùng được khi **khớp mọi thứ**: phiên bản app, tài khoản, bề rộng, mật độ điểm ảnh, giao diện sáng tối.
 > - App có mật mã khoá thì **không bao giờ** hiện bản chụp, vì nó là nội dung riêng tư nằm ở dạng đọc được.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-boot-snapshot" title="Demo tg-boot-snapshot" loading="lazy" style="height: 900px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-boot-snapshot" title="Demo tg-boot-snapshot" loading="lazy" style="height: 800px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-boot-snapshot" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgBootSnapshot.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgBootSnapshot.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

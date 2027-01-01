@@ -20,7 +20,7 @@ Thứ làm được việc đó là một API có từ rất lâu mà ít ngư�
 > - Worker vẽ giữ `OffscreenCanvas`, nên luồng chính không còn đụng tới điểm ảnh nào.
 > - Cần giới hạn số khung đang chờ. Không có nó, bên giải mã nhanh hơn bên vẽ thì bộ nhớ phình tới khi tab sập.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-worker-pipe" title="Demo tg-worker-pipe" loading="lazy" style="height: 860px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-worker-pipe" title="Demo tg-worker-pipe" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-worker-pipe" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgWorkerPipe.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgWorkerPipe.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

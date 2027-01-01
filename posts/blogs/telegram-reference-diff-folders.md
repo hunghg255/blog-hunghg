@@ -20,7 +20,7 @@ Tính lại hết là nghìn chat nhân chục thư mục, cộng với sắp x�
 > - Kết quả của thư mục không đổi cũng **giữ nguyên tham chiếu**, nên component bên dưới cũng so `===` được.
 > - Giá phải trả: chỉ một chỗ sửa state tại chỗ là kết quả sai, và không có lỗi nào hiện ra.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-ref-diff" title="Demo tg-ref-diff" loading="lazy" style="height: 820px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-ref-diff" title="Demo tg-ref-diff" loading="lazy" style="height: 540px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-ref-diff" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgRefDiff.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgRefDiff.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

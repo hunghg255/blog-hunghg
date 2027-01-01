@@ -20,7 +20,7 @@ Lời giải cũng hiển nhiên: làm trước, lúc rảnh. Nhưng "làm trư�
 > - Khựng nhiều thì nghỉ lâu: nghỉ gấp đôi thời gian khựng, kẹp trong 300 tới 800ms.
 > - Bỏ qua hẳn trên mobile, khi người dùng tắt hiệu ứng, và khi bật tiết kiệm dữ liệu.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-idle-warmup" title="Demo tg-idle-warmup" loading="lazy" style="height: 880px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-idle-warmup" title="Demo tg-idle-warmup" loading="lazy" style="height: 640px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-idle-warmup" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgIdleWarmup.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgIdleWarmup.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 

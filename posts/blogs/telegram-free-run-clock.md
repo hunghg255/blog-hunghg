@@ -20,11 +20,11 @@ Telegram Web K làm khác: worker **tự giữ nhịp và không báo gì**. Ai 
 > - Phép tính phải **lặp lại đúng luật sang vòng của worker**. Dùng chia lấy dư là lệch dần khi bước nhảy không chia hết độ dài.
 > - Con số tính ra chỉ là ước lượng. Khi thật sự cần đúng (tạm dừng) thì hỏi worker, và câu trả lời của nó thắng.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-free-run" title="Demo tg-free-run" loading="lazy" style="height: 820px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-free-run" title="Demo tg-free-run" loading="lazy" style="height: 560px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-free-run" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgFreeRunClock.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgFreeRunClock.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
-Vòng tròn do worker vẽ. Nhìn ô "tin nhắn đã nhận": đứng ở 0 trong khi luồng chính vẫn biết khung hiện tại. Bấm **Hỏi worker để kiểm tra** vài lần, hai con số khớp nhau (thỉnh thoảng lệch một nhịp vì tin nhắn cần thời gian để đi). Ô "chia lấy dư" là cách tính ngây thơ, sai ngay sau vòng đầu. Bấm **Làm worker khựng 300ms** rồi hỏi lại: lần này lệch thật, và mốc được đặt lại.
+Vòng tròn do worker vẽ. Nhìn ô "tin nhắn đã nhận": đứng ở 0 trong khi luồng chính vẫn biết khung hiện tại. Bấm **Hỏi worker để kiểm tra** vài lần, hai con số khớp nhau (thỉnh thoảng lệch một nhịp vì `setTimeout` gọi muộn vài mili giây). Ô "chia lấy dư" là cách tính ngây thơ, sai ngay sau vòng đầu. Bấm **Làm worker khựng 300ms** rồi hỏi lại: lần này lệch thật, và mốc được đặt lại.
 
 ## Telegram làm thế nào?
 
@@ -172,6 +172,7 @@ export function estimateFrameNaive(epoch: Epoch, now: number, { minFrame, maxFra
 ## Đi qua code
 
 - **`ticksToWrap`** xử lý riêng vòng đầu, vì animation có thể bắt đầu từ giữa đoạn.
+- **Mốc là lúc bấm chạy, không phải lúc worker nhận được lệnh.** Bản demo đầu tiên của bài này lấy `Date.now()` ở phía worker làm mốc. Worker khởi động mất hơn 100ms, nên hai bên lệch nhau ba nhịp mãi mãi, dù công thức đúng. Hãy gửi kèm mốc trong tin nhắn `play`, và để worker tự nhảy tới khung đúng lúc đó.
 - **`ticksPerLap`** là số nhịp thật của một vòng, tính theo bước nhảy, không phải theo số khung.
 - **Một hàm `nextFrame` dùng ở cả hai phía** là cách chắc nhất để hai bên không lệch luật. Test bên dưới chạy song song hai cách tính trong 200 nhịp, với mọi bước nhảy từ 1 tới 4, hai chiều, có lặp và không lặp.
 

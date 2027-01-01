@@ -35,7 +35,8 @@ export default function TgIdleWarmupDemo() {
     let raf = 0;
     let last = performance.now();
     let recent: number[] = [];
-    const tick = (now: number) => {
+    const tick = () => {
+      const now = performance.now(); // lúc thật sự được chạy, không phải lúc trình duyệt hẹn
       recent = [...recent, now - last].slice(-120);
       last = now;
       if (barRef.current) barRef.current.style.transform = `translateX(${(Math.sin(now / 400) + 1) * 50}%)`;
