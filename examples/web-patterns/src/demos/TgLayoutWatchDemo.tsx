@@ -82,6 +82,11 @@ export default function TgLayoutWatchDemo() {
       </div>
       <div className='tglw' aria-hidden ref={root} style={{ width: wide ? '100%' : '82%' }}>
         <canvas />
+        <div className='tglw-sparkles'>
+          {Array.from({ length: SPARKLES }, (_, i) => (
+            <i key={i} style={{ animationDelay: `${-i * 37}ms` }} />
+          ))}
+        </div>
         <p>
           {Array.from({ length: EMOJI }, (_, i) => (
             <span key={i}>
@@ -90,11 +95,6 @@ export default function TgLayoutWatchDemo() {
             </span>
           ))}
         </p>
-        <div className='tglw-sparkles'>
-          {Array.from({ length: SPARKLES }, (_, i) => (
-            <i key={i} style={{ animationDelay: `${-i * 37}ms` }} />
-          ))}
-        </div>
       </div>
       <p className='hint'>Hàng chấm đổi màu liên tục bằng CSS. Nó không làm emoji nào nhúc nhích, nhưng buộc trình duyệt tính lại style ở mỗi lần đo.</p>
     </div>

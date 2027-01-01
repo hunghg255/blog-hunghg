@@ -1,5 +1,5 @@
 .tgpf { margin-bottom: 12px; }
-.tgpf-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr 92px; gap: 10px; align-items: center; margin-top: 8px; font-size: 13.5px; }
+.tgpf-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr minmax(92px, max-content); gap: 10px; align-items: center; margin-top: 8px; font-size: 13.5px; }
 .tgpf-row i { height: 16px; border-radius: 4px; background: var(--accent); transition: width 0.3s; }
 .tgpf-row i.ok { background: var(--ok); }
 .tgpf-row i.err { background: var(--err); }

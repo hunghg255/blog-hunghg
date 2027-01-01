@@ -15,7 +15,8 @@ const MOVES = /^(transform|translate|scale|rotate|width|height|m(in|ax)-|inset|t
 
 export class LayoutWatch {
   private changed = true;
-  private moving = new Map<EventTarget, number>();
+  /** mỗi phần tử có thể chạy nhiều chuyển động cùng lúc, nên nhớ theo cả tên */
+  private moving: { target: EventTarget | null; name: string; until: number }[] = [];
   private measuredAt = 0;
   private observer = new MutationObserver(() => (this.changed = true));
   private abort = new AbortController();
@@ -36,12 +37,17 @@ export class LayoutWatch {
     const touch = () => (this.changed = true);
     on(document, 'scroll', touch); // capture: bắt được cả cuộn trong khung con
     on(window, 'resize', touch);
-    on<TransitionEvent>(root, 'transitionrun', ({ target, propertyName }) => {
-      if (target && MOVES.test(propertyName)) this.moving.set(target, performance.now() + maxMotion);
+    const nameOf = (event: TransitionEvent | AnimationEvent) => ('propertyName' in event ? event.propertyName : event.animationName);
+    on<TransitionEvent | AnimationEvent>(root, 'transitionrun animationstart', (event) => {
+      const name = nameOf(event);
+      if (event.type === 'transitionrun' && !MOVES.test(name)) return;
+      this.moving.push({ target: event.target, name, until: performance.now() + maxMotion });
     });
-    on(root, 'animationstart', ({ target }) => void (target && this.moving.set(target, performance.now() + maxMotion)));
-    on(root, 'transitionend transitioncancel animationend animationcancel', ({ target }) => {
-      if (target && this.moving.delete(target)) this.changed = true; // vị trí cuối cùng
+    on<TransitionEvent | AnimationEvent>(root, 'transitionend transitioncancel animationend animationcancel', (event) => {
+      const name = nameOf(event);
+      const rest = this.moving.filter((m) => m.target !== event.target || m.name !== name);
+      if (rest.length < this.moving.length) this.changed = true; // đo lần cuối ở chỗ dừng
+      this.moving = rest;
     });
     this.observer.observe(root, MUTATIONS);
   }
@@ -49,8 +55,8 @@ export class LayoutWatch {
   /** Chạy hàm đo nếu cần. Trả về true nếu đã đo. Gọi ở đầu khung hình. */
   measure(read: () => void) {
     const now = performance.now();
-    for (const [target, until] of this.moving) if (until <= now) this.moving.delete(target);
-    if (!this.changed && !this.moving.size && now - this.measuredAt < this.maxAge) return false;
+    if (this.moving.length) this.moving = this.moving.filter((m) => m.until > now);
+    if (!this.changed && !this.moving.length && now - this.measuredAt < this.maxAge) return false;
     // những gì chính hàm đo gây ra không tính là thay đổi
     this.observer.disconnect();
     read();
