@@ -80,7 +80,7 @@ export default function TgLayoutWatchDemo() {
         <Stat label='lần đo mỗi giây' value={num(stats.perSecond)} />
         <Stat label='thời gian đo mỗi khung' value={`${num(stats.cost, 2)} ms`} />
       </div>
-      <div className='tglw' ref={root} style={{ width: wide ? '100%' : '82%' }}>
+      <div className='tglw' aria-hidden ref={root} style={{ width: wide ? '100%' : '82%' }}>
         <canvas />
         <p>
           {Array.from({ length: EMOJI }, (_, i) => (

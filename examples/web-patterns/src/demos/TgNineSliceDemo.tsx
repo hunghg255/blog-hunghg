@@ -5,7 +5,7 @@ import { Bars, breathe, timed, useRun, type Bar } from './tgPerf';
 const WIDTH = 560;
 const HEIGHT = 340;
 const COUNT = 200;
-const style: BoxStyle = { radius: 16, color: '#2b5278', shadowColor: 'rgba(0,0,0,0.55)', shadowBlur: 18, shadowOffsetY: 5 };
+const style: BoxStyle = { radius: 16, color: '#2b5278', shadowColor: 'rgba(0,0,0,0.55)', shadowBlur: 18, shadowOffsetY: 5, tail: 8 };
 
 const bubbles = Array.from({ length: COUNT }, (_, i) => ({
   x: 20 + (i % 2) * 90,

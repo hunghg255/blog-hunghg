@@ -75,7 +75,7 @@ export default function TgTextLayoutDemo() {
       { label: 'tính trên luồng chính', value: main.longest, tone: 'err' },
       { label: 'tính trong worker', value: worker.longest, tone: 'ok' },
     ]);
-    setNote(`Tổng thời gian tới khi có chữ: ${ms(main.time)} so với ${ms(worker.time)}. Worker không nhanh hơn, nó chỉ không chắn đường.`);
+    setNote(`Tổng thời gian tới khi có chữ: ${ms(main.time)} so với ${ms(worker.time)}. Con số này lên xuống tuỳ máy, còn hai thanh ở trên thì không.`);
   });
 
   return (

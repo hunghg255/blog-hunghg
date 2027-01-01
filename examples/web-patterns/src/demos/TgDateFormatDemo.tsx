@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DateFormats } from '../lib/tgDateFormat';
-import { Bars, breathe, timed, useRun, type Bar } from './tgPerf';
+import { Bars, num, breathe, timed, useRun, type Bar } from './tgPerf';
 
 const COUNT = 2000;
 const options = { hour: '2-digit', minute: '2-digit' } as const;
@@ -32,7 +32,7 @@ export default function TgDateFormatDemo() {
 
   return (
     <div className='page'>
-      <h1>Giờ gửi của {COUNT} tin nhắn</h1>
+      <h1>Giờ gửi của {num(COUNT)} tin nhắn</h1>
       <p className='hint'>Năm cách ra cùng một chuỗi như "{new Intl.DateTimeFormat('vi-VN', options).format(dates[0])}". Trung vị của 5 lần đo.</p>
       <div className='toolbar'>{button()}</div>
       {bars.length > 0 && <Bars bars={bars} />}

@@ -56,7 +56,7 @@ export default function TgByteChainDemo() {
       <h1>Ráp gói từ những mẩu 16 KB</h1>
       <p className='hint'>Dữ liệu tới từng mẩu như từ một ReadableStream. Hai cách ráp ra cùng các gói, khác ở số byte phải chép.</p>
       <div className='toolbar'>
-        <select value={shape} onChange={(e) => setShape(e.target.value as Shape)} disabled={busy}>
+        <select aria-label='Kích thước gói' value={shape} onChange={(e) => setShape(e.target.value as Shape)} disabled={busy}>
           {Object.entries(SHAPES).map(([key, { label }]) => (
             <option key={key} value={key}>
               {label}

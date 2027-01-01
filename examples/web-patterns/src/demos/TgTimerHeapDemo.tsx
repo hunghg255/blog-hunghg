@@ -32,6 +32,16 @@ export default function TgTimerHeapDemo() {
     sets.current++;
   };
 
+  /** hai giây chạm loạn xạ, cho máy không có chuột */
+  const storm = () => {
+    const until = performance.now() + 2000;
+    const step = (now: number) => {
+      for (let i = 0; i < 10; i++) touch(Math.floor(Math.random() * CELLS));
+      if (now < until) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
   const { busy, button } = useRun(async () => {
     const delays = Float64Array.from({ length: MOVES }, () => 60_000 + Math.random() * 60_000);
     const keys = Int32Array.from({ length: MOVES }, () => Math.floor(Math.random() * count));
@@ -68,6 +78,9 @@ export default function TgTimerHeapDemo() {
       <div className='stats'>
         <Stat label='lần đặt hoặc dời' value={num(stats.set)} />
         <Stat label='lần gọi setTimeout thật' value={num(stats.armed)} />
+      </div>
+      <div className='toolbar'>
+        <button onClick={storm}>Chạm ngẫu nhiên trong 2 giây</button>
       </div>
       <div className='toolbar'>
         <label className='switch'>

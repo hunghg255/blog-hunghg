@@ -70,7 +70,7 @@ export default function TgPartialIndexDemo() {
         {fill.button(ready ? 'Tạo lại' : '1. Tạo dữ liệu')}
         {ready && !fill.busy && (
           <>
-            <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+            <select aria-label='Loại tin' value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
               <option value='photo'>ảnh</option>
               <option value='file'>file</option>
               <option value='link'>link</option>

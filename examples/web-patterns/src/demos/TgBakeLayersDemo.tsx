@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { bakeWhenStill } from '../lib/tgBakeLayers';
 import { Stat } from './shared';
-import { num } from './tgPerf';
+import { Bars, num, timed, useRun, type Bar } from './tgPerf';
 import './TgBakeLayersDemo.css';
 
 const SHAPES = ['★', '♥', '☂', '✈', '☕', '♫', '✿', '☾'];
@@ -45,6 +45,7 @@ export default function TgBakeLayersDemo() {
   const [baked, setBaked] = useState(false);
   const [scrolling, setScrolling] = useState(false);
   const [stats, setStats] = useState({ fps: 0, worst: 0 });
+  const [bars, setBars] = useState<Bar[]>([]);
 
   useEffect(() => {
     paintGradient(gradient.current!, phase.current);
@@ -114,6 +115,36 @@ export default function TgBakeLayersDemo() {
     requestAnimationFrame(move);
   };
 
+  /** cùng phép tính mà trình duyệt phải làm ở mỗi khung khi không có GPU, trên một màn hình 1600×900 */
+  const { button } = useRun(async () => {
+    const sheet = () => new OffscreenCanvas(1600, 900).getContext('2d', { willReadFrequently: true })!;
+    const [back, shapes, screen] = [sheet(), sheet(), sheet()];
+    back.drawImage(gradient.current!, 0, 0, 1600, 900);
+    shapes.drawImage(pattern.current!, 0, 0, 1600, 900);
+    const blend = () => {
+      screen.globalCompositeOperation = 'source-over';
+      screen.globalAlpha = 1;
+      screen.drawImage(back.canvas, 0, 0);
+      screen.globalCompositeOperation = 'soft-light';
+      screen.globalAlpha = 0.6;
+      screen.drawImage(shapes.canvas, 0, 0);
+      screen.getImageData(0, 0, 1, 1);
+    };
+    blend();
+    const baked = sheet();
+    baked.drawImage(screen.canvas, 0, 0);
+    const copy = () => {
+      screen.globalCompositeOperation = 'source-over';
+      screen.globalAlpha = 1;
+      screen.drawImage(baked.canvas, 0, 0);
+      screen.getImageData(0, 0, 1, 1);
+    };
+    setBars([
+      { label: 'hoà trộn hai lớp', value: timed(blend, 9), tone: 'err' },
+      { label: 'chép một ảnh', value: timed(copy, 9), tone: 'ok' },
+    ]);
+  });
+
   return (
     <div className='page'>
       <h1>Gộp lớp hoà trộn khi nền đứng yên</h1>
@@ -127,18 +158,20 @@ export default function TgBakeLayersDemo() {
           <input type='checkbox' checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
           Cho phép gộp
         </label>
+        {button('Đo bằng CPU')}
         <span className={`badge ${baked ? 'ok' : 'err'}`}>{baked ? 'một ảnh' : 'hai lớp đang hoà trộn'}</span>
       </div>
       <div className='stats'>
         <Stat label='khung/giây khi cuộn' value={num(stats.fps)} />
         <Stat label='khung lâu nhất' value={`${num(stats.worst)} ms`} />
       </div>
+      {bars.length > 0 && <Bars bars={bars} title='Một khung 1600×900, tính bằng CPU' />}
       <div className='tgbl'>
         <div className='tgbl-layers'>
           <canvas ref={gradient} />
           <canvas ref={pattern} className='blend' />
         </div>
-        <div className='tgbl-chat' ref={scroller}>
+        <div className='tgbl-chat' aria-hidden ref={scroller}>
           {Array.from({ length: 60 }, (_, i) => (
             <p key={i} className={i % 3 ? '' : 'out'}>
               {['Nền này đẹp thế', 'Hoạ tiết mờ mờ phía sau ấy hả?', 'Ừ, cuộn vẫn mượt nữa'][i % 3]}

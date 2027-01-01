@@ -51,8 +51,9 @@ export default function TgContainDemo() {
         const forced: number[] = [];
         const frames: number[] = [];
         for (let i = 0; i < 9; i++) {
-          forced.push(layoutCost(el, () => run(el, i)));
-          frames.push(await frameCost(() => run(el, i + 1)));
+          // hai lần đổi phải khác nhau, nếu không lần sau chẳng có gì để tính
+          forced.push(layoutCost(el, () => run(el, i * 2)));
+          frames.push(await frameCost(() => run(el, i * 2 + 1)));
         }
         layout.push({
           label: LABELS[isolation],
@@ -77,7 +78,7 @@ export default function TgContainDemo() {
         <Bars key={group.title} {...group} />
       ))}
       <style ref={css} />
-      <div className='tgct' ref={box}>
+      <div className='tgct' ref={box} aria-hidden>
         <div ref={list} />
       </div>
     </div>

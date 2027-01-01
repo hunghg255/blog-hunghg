@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { idbStore, openStore, WriteBuffer } from '../lib/tgWriteBuffer';
-import { Bars, ms, useRun, type Bar } from './tgPerf';
+import { Bars, ms, num, useRun, type Bar } from './tgPerf';
 
 const COUNT = 1000;
 const NAME = 'tg-write-buffer-demo';
@@ -35,7 +35,7 @@ export default function TgWriteBufferDemo() {
         }),
       });
       setBars([...result]);
-      result.push({ label: `${COUNT} giao dịch cùng lúc`, value: await clock(() => Promise.all(Array.from({ length: COUNT }, (_, i) => one(i)))) });
+      result.push({ label: `${num(COUNT)} giao dịch cùng lúc`, value: await clock(() => Promise.all(Array.from({ length: COUNT }, (_, i) => one(i)))) });
       setBars([...result]);
       const buffer = new WriteBuffer(store);
       result.push({
@@ -49,7 +49,7 @@ export default function TgWriteBufferDemo() {
       const seen = await buffer.get('chat1');
       const readAt = performance.now() - start;
       await done;
-      setNote(`${buffer.commits} giao dịch cho ${COUNT + 1} lần ghi. Đọc lại ngay sau khi ghi thấy "${seen?.draft}" sau ${ms(readAt)}, trước khi nó xuống đĩa.`);
+      setNote(`${buffer.commits} giao dịch cho ${num(COUNT + 1)} lần ghi. Đọc lại ngay sau khi ghi thấy "${seen?.draft}" sau ${ms(readAt)}, trước khi nó xuống đĩa.`);
     } finally {
       db.close();
       await remove();
@@ -58,7 +58,7 @@ export default function TgWriteBufferDemo() {
 
   return (
     <div className='page'>
-      <h1>{COUNT} lần ghi nhỏ vào IndexedDB</h1>
+      <h1>{num(COUNT)} lần ghi nhỏ vào IndexedDB</h1>
       <p className='hint'>Ghi thật vào một cơ sở dữ liệu tạm trong trình duyệt của bạn, xong thì xoá.</p>
       <div className='toolbar'>{button()}</div>
       {bars.length > 0 && <Bars bars={bars} title='Tới khi mọi thứ đã lưu' />}
