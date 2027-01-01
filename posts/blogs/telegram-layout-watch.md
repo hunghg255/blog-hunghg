@@ -28,7 +28,7 @@ function tick() {
 > - Lọc bớt: đổi `aria-*`, đổi màu, đổi độ mờ không làm gì nhúc nhích.
 > - Vẫn đo mỗi giây một lần, cho những thứ lọt lưới.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-layout-watch" title="Demo tg-layout-watch" loading="lazy" style="height: 720px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-layout-watch" title="Demo tg-layout-watch" loading="lazy" style="height: 660px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-layout-watch" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgLayoutWatch.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgLayoutWatch.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
@@ -66,7 +66,7 @@ flowchart LR
   B[cuộn, đổi cỡ] --> D
   C[transition dời chỗ] --> M[đang chuyển động]
   T[đã 1 giây] --> Q
-  D --> Q{đầu khung:\ncần đo?}
+  D --> Q{đầu khung, cần đo?}
   M --> Q
   Q -->|có| R[đo, xoá dấu]
   Q -->|không| S[dùng số cũ]
