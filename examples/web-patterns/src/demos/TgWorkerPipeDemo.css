@@ -1,0 +1,4 @@
+.tgwp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tgwp-pipe h2 { font-size: 15px; margin: 0 0 8px; }
+.tgwp-canvas canvas { width: 160px; height: 160px; display: block; margin: 0 auto 12px; }
+.tgwp-pipe .stats { margin: 0; }

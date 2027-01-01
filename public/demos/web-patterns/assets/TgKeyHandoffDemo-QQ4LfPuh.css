@@ -1,0 +1,1 @@
+.tgkh-app{max-width:420px;margin-bottom:12px;min-height:64px;display:grid;align-items:center}.tgkh-app[data-open=true]{border-color:var(--ok)}.tgkh-app form{display:flex;gap:8px}.tgkh-app input{font:inherit;flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}.tgkh-app p{margin:0}

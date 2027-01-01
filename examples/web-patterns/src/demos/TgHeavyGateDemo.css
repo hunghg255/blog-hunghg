@@ -1,0 +1,8 @@
+.tghg-track { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; background: var(--surface); }
+.tghg-rail { width: calc(100% - 56px); }
+.tghg-ball { width: 56px; height: 56px; border-radius: 14px; background: #2aabee; }
+.tghg-progress { height: 8px; border-radius: 4px; background: var(--surface-2); margin: 12px 0 4px; overflow: hidden; }
+.tghg-progress span { display: block; height: 100%; background: var(--ok); }
+.tghg-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tghg-compare h2 { font-size: 15px; margin: 0 0 8px; }
+.tghg-compare .stats { margin: 0; }

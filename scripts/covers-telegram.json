@@ -86,7 +86,7 @@
   "resultName": "series",
   "results": [
    [
-    "24 deep dives + demos",
+    "42 deep dives + demos",
     "#34d399"
    ],
    [
@@ -2299,6 +2299,1458 @@
    ],
    [
     "tombstone, no ghost",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-heavy-gate.png",
+  "eyebrow": "TELEGRAM #25",
+  "title": "Nothing heavy during animation",
+  "accent": "#2aabee",
+  "fileName": "heavyAnimation.ts",
+  "codeLines": [
+   [
+    [
+     "counter",
+     "#7dd3fc"
+    ],
+    [
+     "++",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "setTimeout",
+     "#fcd34d"
+    ],
+    [
+     "(onEnd, ",
+     "#b9b9c6"
+    ],
+    [
+     "1000",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "while",
+     "#f472b6"
+    ],
+    [
+     " (spent < ",
+     "#b9b9c6"
+    ],
+    [
+     "6",
+     "#ff8a3d"
+    ],
+    [
+     "ms && calm)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  queue.shift()",
+     "#7dd3fc"
+    ],
+    [
+     "?.()",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "gate",
+  "results": [
+   [
+    "counter, not flag",
+    "#34d399"
+   ],
+   [
+    "auto-open after 1s",
+    "#2aabee"
+   ],
+   [
+    "6ms batches",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-strict-dom.png",
+  "eyebrow": "TELEGRAM #26",
+  "title": "Patch getters, catch thrashing",
+  "accent": "#2aabee",
+  "fileName": "stricterdom.ts",
+  "codeLines": [
+   [
+    [
+     "defineProperty",
+     "#fcd34d"
+    ],
+    [
+     "(proto, ",
+     "#b9b9c6"
+    ],
+    [
+     "'scrollTop'",
+     "#a5e075"
+    ],
+    [
+     ", {",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  get",
+     "#7dd3fc"
+    ],
+    [
+     "() { ",
+     "#b9b9c6"
+    ],
+    [
+     "onMeasure",
+     "#fcd34d"
+    ],
+    [
+     "(); }",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "phase",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "'mutate'",
+     "#a5e075"
+    ]
+   ],
+   [
+    [
+     "read in mutate",
+     "#f472b6"
+    ],
+    [
+     " → error",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "in dev only",
+  "results": [
+   [
+    "measure, then mutate",
+    "#34d399"
+   ],
+   [
+    "error at the line",
+    "#2aabee"
+   ],
+   [
+    "microtask order",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-worker-pipe.png",
+  "eyebrow": "TELEGRAM #27",
+  "title": "Worker to worker, no main thread",
+  "accent": "#2aabee",
+  "fileName": "gpuCanvas.ts",
+  "codeLines": [
+   [
+    [
+     "new ",
+     "#f472b6"
+    ],
+    [
+     "MessageChannel",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "decoder",
+     "#7dd3fc"
+    ],
+    [
+     ".postMessage(",
+     "#b9b9c6"
+    ],
+    [
+     "port1",
+     "#a5e075"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "renderer",
+     "#7dd3fc"
+    ],
+    [
+     ".postMessage(",
+     "#b9b9c6"
+    ],
+    [
+     "port2",
+     "#a5e075"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "port",
+     "#7dd3fc"
+    ],
+    [
+     ".postMessage(px, [",
+     "#b9b9c6"
+    ],
+    [
+     "px.buffer",
+     "#ff8a3d"
+    ],
+    [
+     "])",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "main thread",
+  "results": [
+   [
+    "0 frames touched",
+    "#34d399"
+   ],
+   [
+    "transfer, not copy",
+    "#2aabee"
+   ],
+   [
+    "2 in flight max",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-free-run.png",
+  "eyebrow": "TELEGRAM #28",
+  "title": "Free-run clock, zero messages",
+  "accent": "#2aabee",
+  "fileName": "lottiePlayer.ts",
+  "codeLines": [
+   [
+    [
+     "anchor",
+     "#7dd3fc"
+    ],
+    [
+     " = { frame, startedAt }",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "ticks",
+     "#7dd3fc"
+    ],
+    [
+     " = (now − start) / ",
+     "#b9b9c6"
+    ],
+    [
+     "interval",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "lap",
+     "#7dd3fc"
+    ],
+    [
+     " = snap to bound",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "frame % range",
+     "#f472b6"
+    ],
+    [
+     " ✗ drifts",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "per second",
+  "results": [
+   [
+    "0 messages",
+    "#34d399"
+   ],
+   [
+    "same rule, both sides",
+    "#2aabee"
+   ],
+   [
+    "ask on pause",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-wasm-recycle.png",
+  "eyebrow": "TELEGRAM #29",
+  "title": "A WASM heap never shrinks",
+  "accent": "#2aabee",
+  "fileName": "tlottieWasm.ts",
+  "codeLines": [
+   [
+    [
+     "memory",
+     "#7dd3fc"
+    ],
+    [
+     ".grow(",
+     "#b9b9c6"
+    ],
+    [
+     "n",
+     "#ff8a3d"
+    ],
+    [
+     ")  // one way",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (heap > ",
+     "#b9b9c6"
+    ],
+    [
+     "4",
+     "#ff8a3d"
+    ],
+    [
+     " × awake)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  new ",
+     "#f472b6"
+    ],
+    [
+     "WebAssembly.Instance",
+     "#fcd34d"
+    ],
+    [
+     "(module)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "handle",
+     "#7dd3fc"
+    ],
+    [
+     " → pointer = ",
+     "#b9b9c6"
+    ],
+    [
+     "0",
+     "#ff8a3d"
+    ]
+   ]
+  ],
+  "resultName": "recycle",
+  "results": [
+   [
+    "heap given back",
+    "#34d399"
+   ],
+   [
+    "handles survive",
+    "#2aabee"
+   ],
+   [
+    "asleep after 2 min",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-boot-snapshot.png",
+  "eyebrow": "TELEGRAM #30",
+  "title": "UI before JavaScript",
+  "accent": "#2aabee",
+  "fileName": "reader.inline.ts",
+  "codeLines": [
+   [
+    [
+     "localStorage",
+     "#7dd3fc"
+    ],
+    [
+     ".getItem(",
+     "#b9b9c6"
+    ],
+    [
+     "'snapshot'",
+     "#a5e075"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "version",
+     "#7dd3fc"
+    ],
+    [
+     " · ",
+     "#b9b9c6"
+    ],
+    [
+     "account",
+     "#7dd3fc"
+    ],
+    [
+     " · ",
+     "#b9b9c6"
+    ],
+    [
+     "width",
+     "#7dd3fc"
+    ]
+   ],
+   [
+    [
+     "theme",
+     "#7dd3fc"
+    ],
+    [
+     " · ",
+     "#b9b9c6"
+    ],
+    [
+     "passcode",
+     "#f472b6"
+    ],
+    [
+     " → drop",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "sanitize",
+     "#fcd34d"
+    ],
+    [
+     "(html) on read",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "next start",
+  "results": [
+   [
+    "shown before bundle",
+    "#34d399"
+   ],
+   [
+    "all must match",
+    "#2aabee"
+   ],
+   [
+    "never if locked",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-idle-warmup.png",
+  "eyebrow": "TELEGRAM #31",
+  "title": "Warm up while idle",
+  "accent": "#2aabee",
+  "fileName": "warmFirstInteractions.ts",
+  "codeLines": [
+   [
+    [
+     "await ",
+     "#f472b6"
+    ],
+    [
+     "quiet",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "300",
+     "#ff8a3d"
+    ],
+    [
+     "ms)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "stall",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "step",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "rest",
+     "#7dd3fc"
+    ],
+    [
+     " = clamp(stall × ",
+     "#b9b9c6"
+    ],
+    [
+     "2",
+     "#ff8a3d"
+    ],
+    [
+     ", 300, 800)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "pointerdown",
+     "#a5e075"
+    ],
+    [
+     " → back off",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "first open",
+  "results": [
+   [
+    "shaders compiled",
+    "#34d399"
+   ],
+   [
+    "one step at a time",
+    "#2aabee"
+   ],
+   [
+    "rests when it janks",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-ref-diff.png",
+  "eyebrow": "TELEGRAM #32",
+  "title": "5000 chats, check one",
+  "accent": "#2aabee",
+  "fileName": "folderManager.ts",
+  "codeLines": [
+   [
+    [
+     "chats.byId",
+     "#7dd3fc"
+    ],
+    [
+     " !== ",
+     "#f472b6"
+    ],
+    [
+     "prev.byId",
+     "#7dd3fc"
+    ]
+   ],
+   [
+    [
+     "for",
+     "#f472b6"
+    ],
+    [
+     " (id of ids)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  if",
+     "#f472b6"
+    ],
+    [
+     " (next[id] !== prev[id])",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "    place",
+     "#fcd34d"
+    ],
+    [
+     "(next[id])",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "one new message",
+  "results": [
+   [
+    "1 chat re-checked",
+    "#34d399"
+   ],
+   [
+    "same ref = skip",
+    "#2aabee"
+   ],
+   [
+    "mutation breaks it",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-adaptive-download.png",
+  "eyebrow": "TELEGRAM #33",
+  "title": "How many parallel downloads?",
+  "accent": "#2aabee",
+  "fileName": "download_manager.cpp",
+  "codeLines": [
+   [
+    [
+     "sessions",
+     "#7dd3fc"
+    ],
+    [
+     ": ",
+     "#b9b9c6"
+    ],
+    [
+     "1",
+     "#ff8a3d"
+    ],
+    [
+     " → ",
+     "#b9b9c6"
+    ],
+    [
+     "8",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "parts",
+     "#7dd3fc"
+    ],
+    [
+     ": ",
+     "#b9b9c6"
+    ],
+    [
+     "4",
+     "#ff8a3d"
+    ],
+    [
+     " → ",
+     "#b9b9c6"
+    ],
+    [
+     "16",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (full && fast) grow",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "4 × slow",
+     "#f472b6"
+    ],
+    [
+     " → remove session",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "adaptive",
+  "results": [
+   [
+    "starts small",
+    "#34d399"
+   ],
+   [
+    "probes up",
+    "#2aabee"
+   ],
+   [
+    "remembers failures",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-peer-lock.png",
+  "eyebrow": "TELEGRAM #34",
+  "title": "Is that tab still alive?",
+  "accent": "#2aabee",
+  "fileName": "superMessagePort.ts",
+  "codeLines": [
+   [
+    [
+     "locks",
+     "#7dd3fc"
+    ],
+    [
+     ".request(",
+     "#b9b9c6"
+    ],
+    [
+     "id",
+     "#a5e075"
+    ],
+    [
+     ", forever)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "port",
+     "#7dd3fc"
+    ],
+    [
+     ".postMessage(",
+     "#b9b9c6"
+    ],
+    [
+     "id",
+     "#a5e075"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// other side",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "locks",
+     "#7dd3fc"
+    ],
+    [
+     ".request(",
+     "#b9b9c6"
+    ],
+    [
+     "id",
+     "#a5e075"
+    ],
+    [
+     ", ",
+     "#b9b9c6"
+    ],
+    [
+     "onGone",
+     "#fcd34d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "tab crashed",
+  "results": [
+   [
+    "event, not ping",
+    "#34d399"
+   ],
+   [
+    "busy ≠ dead",
+    "#2aabee"
+   ],
+   [
+    "query() first",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-text-highlight.png",
+  "eyebrow": "TELEGRAM #35",
+  "title": "Highlight text, keep the DOM",
+  "accent": "#2aabee",
+  "fileName": "textHighlight.ts",
+  "codeLines": [
+   [
+    [
+     "range",
+     "#7dd3fc"
+    ],
+    [
+     ".setStart(a, ",
+     "#b9b9c6"
+    ],
+    [
+     "3",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "new ",
+     "#f472b6"
+    ],
+    [
+     "Highlight",
+     "#fcd34d"
+    ],
+    [
+     "(range)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "CSS.highlights",
+     "#7dd3fc"
+    ],
+    [
+     ".set(",
+     "#b9b9c6"
+    ],
+    [
+     "'search'",
+     "#a5e075"
+    ],
+    [
+     ", h)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "::highlight",
+     "#fcd34d"
+    ],
+    [
+     "(search) { … }",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "DOM changes",
+  "results": [
+   [
+    "0 mutations",
+    "#34d399"
+   ],
+   [
+    "spans many tags",
+    "#2aabee"
+   ],
+   [
+    "Vietnamese, no accents",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-cpu-budget.png",
+  "eyebrow": "TELEGRAM #36",
+  "title": "A CPU quota with debt",
+  "accent": "#2aabee",
+  "fileName": "cpu-budget.ts",
+  "codeLines": [
+   [
+    [
+     "quota",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "300",
+     "#ff8a3d"
+    ],
+    [
+     "ms / second",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (used < quota) run()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "else",
+     "#f472b6"
+    ],
+    [
+     " retryAt(oldest bucket)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "debt",
+     "#7dd3fc"
+    ],
+    [
+     " += ms − room",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "untrusted widget",
+  "results": [
+   [
+    "delayed, not killed",
+    "#34d399"
+   ],
+   [
+    "debt is paid back",
+    "#2aabee"
+   ],
+   [
+    "clicks always run",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-stream-drafts.png",
+  "eyebrow": "TELEGRAM #37",
+  "title": "The AI draft becomes the message",
+  "accent": "#2aabee",
+  "fileName": "streamedMessageDrafts.ts",
+  "codeLines": [
+   [
+    [
+     "prefix",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "common",
+     "#fcd34d"
+    ],
+    [
+     "(draft, final)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "best",
+     "#7dd3fc"
+    ],
+    [
+     " = longest prefix",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "key",
+     "#7dd3fc"
+    ],
+    [
+     " stays ",
+     "#b9b9c6"
+    ],
+    [
+     "'draft-1'",
+     "#a5e075"
+    ]
+   ],
+   [
+    [
+     "stopped.has",
+     "#fcd34d"
+    ],
+    [
+     "(id) → ignore",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "final arrives",
+  "results": [
+   [
+    "same bubble",
+    "#34d399"
+   ],
+   [
+    "no remount",
+    "#2aabee"
+   ],
+   [
+    "late update dropped",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-first-screen.png",
+  "eyebrow": "TELEGRAM #38",
+  "title": "Render one screen first",
+  "accent": "#2aabee",
+  "fileName": "firstScreenHistory.ts",
+  "codeLines": [
+   [
+    [
+     "estimate",
+     "#fcd34d"
+    ],
+    [
+     "(msg) <= real",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "while",
+     "#f472b6"
+    ],
+    [
+     " (filled < viewport)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  filled",
+     "#7dd3fc"
+    ],
+    [
+     " += ",
+     "#b9b9c6"
+    ],
+    [
+     "estimate",
+     "#fcd34d"
+    ],
+    [
+     "(next)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "render",
+     "#fcd34d"
+    ],
+    [
+     "(from, to)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "guess low",
+  "results": [
+   [
+    "never a gap",
+    "#34d399"
+   ],
+   [
+    "no DOM needed",
+    "#2aabee"
+   ],
+   [
+    "rest comes later",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-freeform-gradient.png",
+  "eyebrow": "TELEGRAM #39",
+  "title": "A gradient in 2,500 pixels",
+  "accent": "#2aabee",
+  "fileName": "freeformGradient.ts",
+  "codeLines": [
+   [
+    [
+     "canvas",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "50",
+     "#ff8a3d"
+    ],
+    [
+     " × ",
+     "#b9b9c6"
+    ],
+    [
+     "50",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "weight",
+     "#7dd3fc"
+    ],
+    [
+     " = (1 − distance)³",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "color",
+     "#7dd3fc"
+    ],
+    [
+     " = Σ w·c / Σ w",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "width",
+     "#fcd34d"
+    ],
+    [
+     ": 100%  // GPU scales",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "1440 × 900",
+  "results": [
+   [
+    "500× fewer pixels",
+    "#34d399"
+   ],
+   [
+    "moves per message",
+    "#2aabee"
+   ],
+   [
+    "contextrestored",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-word-reveal.png",
+  "eyebrow": "TELEGRAM #40",
+  "title": "Word reveal over a live editor",
+  "accent": "#2aabee",
+  "fileName": "aiRewriteReveal.ts",
+  "codeLines": [
+   [
+    [
+     "range",
+     "#7dd3fc"
+    ],
+    [
+     ".getClientRects()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "layer",
+     "#7dd3fc"
+    ],
+    [
+     ".append(span)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "text",
+     "#7dd3fc"
+    ],
+    [
+     ".color = ",
+     "#b9b9c6"
+    ],
+    [
+     "'transparent'",
+     "#a5e075"
+    ]
+   ],
+   [
+    [
+     "words > ",
+     "#b9b9c6"
+    ],
+    [
+     "48",
+     "#ff8a3d"
+    ],
+    [
+     " → by line",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "editor",
+  "results": [
+   [
+    "untouched",
+    "#34d399"
+   ],
+   [
+    "caret still works",
+    "#2aabee"
+   ],
+   [
+    "fixed total time",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-key-handoff.png",
+  "eyebrow": "TELEGRAM #41",
+  "title": "A key that survives one reload",
+  "accent": "#2aabee",
+  "fileName": "keyHandoff.ts",
+  "codeLines": [
+   [
+    [
+     "sessionStorage",
+     "#7dd3fc"
+    ],
+    [
+     ".set(key + time)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "location",
+     "#7dd3fc"
+    ],
+    [
+     ".reload()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "take",
+     "#fcd34d"
+    ],
+    [
+     "() → remove first",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "age < ",
+     "#b9b9c6"
+    ],
+    [
+     "15",
+     "#ff8a3d"
+    ],
+    [
+     "s && !locked",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "passcode",
+  "results": [
+   [
+    "asked once",
+    "#34d399"
+   ],
+   [
+    "removed on read",
+    "#2aabee"
+   ],
+   [
+    "void if locked",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-canvas-window.png",
+  "eyebrow": "TELEGRAM #42",
+  "title": "One canvas for an endless list",
+  "accent": "#2aabee",
+  "fileName": "useCoordsInSharedCanvas.ts",
+  "codeLines": [
+   [
+    [
+     "height",
+     "#7dd3fc"
+    ],
+    [
+     " = viewport × ",
+     "#b9b9c6"
+    ],
+    [
+     "3",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (edge < ",
+     "#b9b9c6"
+    ],
+    [
+     "½",
+     "#ff8a3d"
+    ],
+    [
+     " screen) move",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "canvas",
+     "#7dd3fc"
+    ],
+    [
+     ".top += ",
+     "#b9b9c6"
+    ],
+    [
+     "s",
+     "#ff8a3d"
+    ]
+   ],
+   [
+    [
+     "drawImage",
+     "#fcd34d"
+    ],
+    [
+     "(copy, 0, −",
+     "#b9b9c6"
+    ],
+    [
+     "s",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "scrolling",
+  "results": [
+   [
+    "no lag",
+    "#34d399"
+   ],
+   [
+    "invisible jump",
+    "#2aabee"
+   ],
+   [
+    "9000 emoji, 1 canvas",
     "#ff8a3d"
    ]
   ]

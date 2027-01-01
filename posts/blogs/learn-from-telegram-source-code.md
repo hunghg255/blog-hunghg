@@ -18,7 +18,7 @@ Bài mở đầu này vẽ bức tranh tổng thể: Telegram Web A được gh�
 > - Telegram Web A là client web **mã nguồn mở** của Telegram ([Ajaxy/telegram-tt](https://github.com/Ajaxy/telegram-tt), giấy phép GPL-3.0). Bản trong repo [hunghg255/codebase](https://github.com/hunghg255/codebase) là code lấy từ trình duyệt (source map), còn mang tên cũ "Telegram WebZ".
 > - Bốn mảnh chính: **teact** (React tự viết, khoảng 1.500 dòng), **teactn** (một global state duy nhất + reducer), **gramjs chạy trong Web Worker** (giao thức MTProto), và **service worker** (cache, push, phát media).
 > - Hầu hết kỹ thuật hay nằm ở chỗ các mảnh này gặp nhau: cập nhật từ worker được gom theo nhịp animation, state được lưu lúc rảnh, UI vẽ trước khi server trả lời.
-> - Series gồm 24 bài chia 4 phần: dữ liệu và đồng bộ, animation và giao diện, media/mobile/thông báo, soạn tin/media/chi tiết UI. Mỗi bài có code viết lại và demo chạy trong bài.
+> - Series gồm 42 bài chia 6 phần: dữ liệu và đồng bộ, animation và giao diện, media/mobile/thông báo, soạn tin/media/chi tiết UI, lập lịch/worker/bộ nhớ, và kỹ thuật mới của bản cuối 2026. Mỗi bài có code viết lại và demo chạy trong bài.
 
 ## Telegram Web A là gì?
 
@@ -89,6 +89,10 @@ Danh sách đầy đủ ở cuối bài và ở [trang series](/series/telegram)
 - **Phần 2, animation và giao diện**: sắp xếp danh sách chat bằng FLIP mà không đo DOM; ảnh bay giữa hai cây DOM trong media viewer; bố cục album theo hàm chi phí; giờ gửi nằm gọn trong bong bóng chat; composer biến hình và component `Transition`.
 - **Phần 3, media, mobile, thông báo**: thumbnail 100 byte; player sticker; `--vh`, bàn phím ảo, nhấn giữ và số điện thoại; đánh dấu đã đọc và thông báo không trùng.
 - **Phần 4, soạn tin, media, chi tiết UI**: rich text ⇄ entities, thanh định dạng nổi và nháp theo chat; ô nhập tự giãn, tin chỉ có emoji và gom tin theo ngày/người/album; bảng emoji/sticker chỉ render nhóm đang xem; `mediaLoader` gộp request, ảnh mờ sang nét; trình phát audio toàn cục; màn tải đua 700ms và ba mức animation; PanZoom bằng `matrix()`; ngày dính khi cuộn và khoá cuộn khi đổi tab; vùng thả file, nén ảnh, copy ảnh; tiêu đề nhấp nháy và favicon đếm tin mới.
+- **Phần 5, lập lịch, worker, bộ nhớ, khởi động**: hoãn việc khi có animation nặng; vá getter để bắt layout thrashing; hai worker nói thẳng với nhau; đồng hồ chung thay cho tin nhắn từng khung; thay instance WASM để trả bộ nhớ; bản chụp giao diện hiện trước JavaScript; làm nóng lúc rảnh; cập nhật thư mục bằng so tham chiếu; tự dò số phần tải song song; Web Locks báo tab kia đã chết.
+- **Phần 6, kỹ thuật mới trong bản cuối 2026**: tô sáng chữ bằng CSS Custom Highlight; hạn mức CPU cho widget; bong bóng AI trở thành tin thật; đoán thấp để render đúng một màn hình; nền loang màu 50×50; chữ hiện từng từ trên ô soạn; bàn giao khoá giải mã qua lần tải lại; một canvas ba màn hình cho danh sách dài.
+
+Phần 5 và 6 đọc thẳng từ repo công khai tại các commit tháng 12/2026, và mở rộng ra ngoài Web A: thêm Telegram Web K ([morethanwords/tweb](https://github.com/morethanwords/tweb)), cùng một bài từ Telegram Desktop. Link trong các bài này trỏ tới đúng commit và đúng dòng. Bản mới khác bản dump ở Phần 1 tới 4 khá nhiều, nên tên file có thể không trùng.
 
 Mỗi bài theo một khuôn: vấn đề, Telegram làm thế nào (kèm đường dẫn file), cơ chế bên dưới, code viết lại, edge case, test mẫu. Với mỗi bài, mình cố tìm cả **lỗi** trong code gốc: một codebase tốt vẫn có lỗi, và hiểu vì sao nó sai giúp hiểu kỹ thuật kỹ hơn.
 
@@ -120,7 +124,7 @@ Hoặc mở thẳng trên [StackBlitz](https://stackblitz.com/github/hunghg255/b
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (25 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (43 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -163,6 +167,30 @@ Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)**
 - [#22 Ngày dính khi cuộn, khoá cuộn, dừng momentum iOS](/blogs/telegram-sticky-date-scroll-lock)
 - [#23 Vùng thả file, nén ảnh trước khi gửi, copy ảnh](/blogs/telegram-drop-zone-compress-copy)
 - [#24 Tiêu đề nhấp nháy và favicon đếm tin mới](/blogs/telegram-title-favicon-unread)
+
+*Phần 5: lập lịch, worker, bộ nhớ, khởi động*
+
+- [#25 Cổng chờ animation, xả việc theo lô 6ms](/blogs/telegram-heavy-animation-gate)
+- [#26 Bắt layout thrashing bằng getter đã vá](/blogs/telegram-strict-dom-phases)
+- [#27 Worker nối thẳng worker bằng MessageChannel](/blogs/telegram-worker-to-worker-port)
+- [#28 Đồng hồ chung thay cho tin nhắn từng khung](/blogs/telegram-free-run-clock)
+- [#29 Thay instance WASM để trả bộ nhớ](/blogs/telegram-wasm-heap-recycle)
+- [#30 Bản chụp giao diện hiện trước khi JS tải xong](/blogs/telegram-boot-snapshot)
+- [#31 Làm nóng lúc rảnh, tự giãn theo độ khựng](/blogs/telegram-idle-warmup)
+- [#32 Cập nhật thư mục chat bằng so tham chiếu](/blogs/telegram-reference-diff-folders)
+- [#33 Tự dò số phần tải song song](/blogs/telegram-adaptive-download-sessions)
+- [#34 Web Locks báo tab kia đã đóng hoặc sập](/blogs/telegram-web-locks-peer-alive)
+
+*Phần 6: kỹ thuật mới trong bản cuối 2026*
+
+- [#35 Tô sáng chữ bằng CSS Custom Highlight](/blogs/telegram-css-custom-highlight)
+- [#36 Hạn mức CPU có ghi nợ cho widget](/blogs/telegram-cpu-quota-widget)
+- [#37 Bong bóng AI trở thành tin thật](/blogs/telegram-ai-stream-draft-adopt)
+- [#38 Ước lượng thấp để render đúng một màn hình](/blogs/telegram-first-screen-estimate)
+- [#39 Nền loang màu trên canvas 50×50](/blogs/telegram-freeform-gradient)
+- [#40 Lớp phủ hiện chữ từng từ trên ô soạn](/blogs/telegram-word-reveal)
+- [#41 Bàn giao khoá giải mã, dùng một lần](/blogs/telegram-passcode-key-handoff)
+- [#42 Canvas ba màn hình tự dời theo cuộn](/blogs/telegram-shared-canvas-window)
 
 :::
 

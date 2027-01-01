@@ -1,0 +1,3 @@
+.tgcw-scroller { position: relative; max-width: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.tgcw-scroller canvas { position: absolute; left: 0; top: 0; display: block; }
+.tgcw-scroller canvas.outline { outline: 3px dashed var(--accent); outline-offset: -3px; }

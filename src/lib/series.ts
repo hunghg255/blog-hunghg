@@ -130,7 +130,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'telegram',
     title: 'Học từ mã nguồn Telegram',
     description:
-      'Đi sâu vào Telegram Web A: gửi tin lạc quan, lịch sử tin nhắn, store tự viết, animation FLIP, bố cục album, thumbnail 100 byte… mỗi bài có code viết lại và demo chạy trong bài.',
+      'Đi sâu vào Telegram Web: gửi tin lạc quan, store tự viết, animation FLIP, worker nói thẳng với worker, bộ nhớ WASM, bong bóng AI viết dần… mỗi bài có code viết lại và demo chạy trong bài.',
     image: 'https://blog.hunghg.me/blogs/tg-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -138,6 +138,8 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 2: animation và giao diện', from: 6, to: 10 },
       { title: 'Phần 3: media, mobile, thông báo', from: 11, to: 14 },
       { title: 'Phần 4: soạn tin, media, chi tiết UI', from: 15, to: 24 },
+      { title: 'Phần 5: lập lịch, worker, bộ nhớ, khởi động', from: 25, to: 34 },
+      { title: 'Phần 6: kỹ thuật mới trong bản cuối 2026', from: 35, to: 42 },
     ],
   },
   udemy: {
