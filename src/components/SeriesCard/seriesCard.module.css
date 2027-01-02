@@ -71,7 +71,11 @@
 /* Mục lục: một hàng ngang dưới cả thẻ, mở ra thì cuộn bên trong */
 .toc {
   grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  background: none;
   border-top: 1px solid var(--border);
+  border-radius: 0;
 }
 
 .toc summary {
@@ -82,9 +86,16 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--secondary);
+  background: none;
+  border-radius: 0;
   cursor: pointer;
   list-style: none;
   transition: color 0.2s var(--ease);
+}
+
+/* theme.css tô nền cho details[open] summary */
+.toc[open] summary {
+  background: none;
 }
 
 .toc summary::-webkit-details-marker {
