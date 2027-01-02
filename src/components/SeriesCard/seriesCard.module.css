@@ -1,7 +1,7 @@
 .card {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   overflow: hidden;
   border: 1px solid rgba(255, 138, 61, 0.35);
   border-radius: var(--radius);
@@ -10,18 +10,20 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
 }
 
+/* Khung cao bằng phần chữ, ảnh giữ tỉ lệ và nằm giữa. Không đặt aspect-ratio
+   cho khung: khung bị kéo cao thì bề rộng tính ngược ra sẽ đè lên phần chữ. */
 .cover {
-  display: block;
-  aspect-ratio: 1200 / 630;
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  background: var(--surface-2);
+  background: var(--background);
   border-right: 1px solid var(--border);
 }
 
 .cover img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 1200 / 630;
   transition: transform 0.5s var(--ease);
 }
 
@@ -68,26 +70,108 @@
   color: var(--secondary);
 }
 
-.parts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* Mục lục: một hàng ngang dưới cả thẻ, mở ra thì cuộn bên trong */
+.toc {
+  grid-column: 1 / -1;
   margin: 0;
   padding: 0;
+  background: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.toc summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--secondary);
+  background: none;
+  border-radius: 0;
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.2s var(--ease);
+}
+
+/* theme.css tô nền cho details[open] summary */
+.toc[open] summary {
+  background: none;
+}
+
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s var(--ease);
+}
+
+.toc[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.toc summary:hover {
+  color: var(--accent);
+}
+
+.toc summary small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tertiary);
+}
+
+/* thẻ cắt phần tràn, nên vẽ viền focus vào phía trong */
+.toc summary:focus-visible,
+.parts a:focus-visible {
+  outline-offset: -2px;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  max-height: min(340px, 60vh);
+  margin: 0;
+  padding: 0 14px 14px;
+  overflow-y: auto;
   list-style: none;
 }
 
-.parts li {
-  padding: 4px 10px;
-  font-size: 13px;
+.parts a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--secondary);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.parts a:hover {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .parts small {
-  margin-left: 6px;
+  flex-shrink: 0;
+  font-size: 12.5px;
   color: var(--tertiary);
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
@@ -133,5 +217,12 @@
   }
   .body {
     padding: 20px;
+  }
+  .toc summary {
+    padding: 14px 20px;
+  }
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 10px 12px;
   }
 }

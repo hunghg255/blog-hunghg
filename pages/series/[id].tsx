@@ -4,6 +4,7 @@ import { GetStaticPaths, GetStaticProps } from 'next';
 import Layout from '~components/Layout/Layout';
 import PostCard, { PostSummary } from '~components/PostCard/PostCard';
 import { SERIES, SeriesInfo, getSeriesPosts } from '~lib/series';
+import { seriesPartAnchor } from '~lib/seriesPartAnchor';
 import utilStyles from '~styles/utils.module.css';
 import { siteTitle } from 'src/constants/constant';
 
@@ -36,7 +37,11 @@ export default function SeriesPage({ series, posts }: { series: SeriesInfo; post
           );
           if (items.length === 0) return null;
           return (
-            <section key={part.title} className={utilStyles.blockSection}>
+            <section
+              key={part.title}
+              id={seriesPartAnchor(part)}
+              className={utilStyles.blockSection}
+            >
               <div className={utilStyles.sectionHeader}>
                 <h2 className={utilStyles.sectionTitle}>{part.title}</h2>
               </div>

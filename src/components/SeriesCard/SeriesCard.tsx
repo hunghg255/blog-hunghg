@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { seriesPartAnchor } from '~lib/seriesPartAnchor';
 import styles from './seriesCard.module.css';
 
 export type SeriesCardData = {
@@ -11,7 +12,16 @@ export type SeriesCardData = {
   parts: { title: string; from: number; to: number }[];
 };
 
-/** Thẻ rộng đại diện cho cả một series trong danh sách bài viết. */
+/** Khoảng số bài của một phần, vd "#9–#20". Bài mở đầu (số 0) không có số. */
+function rangeLabel({ from, to }: { from: number; to: number }) {
+  if (to > from) return `#${from}–#${to}`;
+  return from > 0 ? `#${from}` : '';
+}
+
+/**
+ * Thẻ rộng đại diện cho cả một series trong danh sách bài viết.
+ * Mục lục gập sẵn và có chiều cao tối đa, nên thẻ không dài ra khi series thêm phần.
+ */
 export default function SeriesCard({ series }: { series: SeriesCardData }) {
   return (
     <article className={styles.card}>
@@ -27,18 +37,6 @@ export default function SeriesCard({ series }: { series: SeriesCardData }) {
           <Link href={`/series/${series.id}`}>{series.title}</Link>
         </h3>
         <p className={styles.description}>{series.description}</p>
-        <ul className={styles.parts}>
-          {series.parts.map((part) => (
-            <li key={part.title}>
-              {part.title}
-              {part.to > part.from && (
-                <small>
-                  #{part.from}–#{part.to}
-                </small>
-              )}
-            </li>
-          ))}
-        </ul>
         <div className={styles.actions}>
           <Link href={`/series/${series.id}`} className={styles.primary}>
             Xem cả series <span aria-hidden>→</span>
@@ -50,6 +48,23 @@ export default function SeriesCard({ series }: { series: SeriesCardData }) {
           )}
         </div>
       </div>
+      {series.parts.length > 0 && (
+        <details className={styles.toc}>
+          <summary>
+            Mục lục <small>{series.parts.length} mục</small>
+          </summary>
+          <ul className={styles.parts} aria-label={`Mục lục series ${series.title}`}>
+            {series.parts.map((part) => (
+              <li key={part.title}>
+                <Link href={`/series/${series.id}#${seriesPartAnchor(part)}`}>
+                  <span>{part.title}</span>
+                  <small>{rangeLabel(part)}</small>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </article>
   );
 }
