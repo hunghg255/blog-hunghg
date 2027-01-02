@@ -1,0 +1,3 @@
+.tghp { overflow-y: auto; border-radius: 10px; background: var(--surface); }
+.tghp > div { position: relative; }
+.tghp canvas { position: absolute; left: 10px; width: 285px; height: 160px; border-radius: 10px; }

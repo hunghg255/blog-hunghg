@@ -1,0 +1,4 @@
+.tgsp { display: grid; grid-template-columns: repeat(60, 1fr); gap: 2px; margin-bottom: 8px; }
+.tgsp i { aspect-ratio: 1; border-radius: 1px; background: var(--surface-2); }
+.tgsp i.net { background: var(--err); }
+.tgsp i.saved { background: var(--ok); }

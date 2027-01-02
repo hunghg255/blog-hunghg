@@ -1,0 +1,4 @@
+.tgsg-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.tgsg-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.tgsg b { display: block; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.tgsg ul { margin: 0; padding-left: 18px; max-height: 110px; overflow: auto; color: var(--muted); font-size: 13px; }
