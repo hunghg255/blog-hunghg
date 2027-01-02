@@ -20,7 +20,7 @@ Nghe như việc của một mạng nơ-ron. Thực ra đó là một thuật to
 > - Điểm số là khoảng cách trung bình giữa 48 cặp điểm. Dưới 0,8 thì giữ nguyên nét vẽ.
 > - Thêm một hình mới là thêm một mẫu, không phải huấn luyện lại gì.
 
-<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-unistroke" title="Demo tg-unistroke" loading="lazy" style="height: 620px"></iframe>
+<iframe class="demo-frame" src="/demos/web-patterns/index.html?theme=dark#/tg-unistroke" title="Demo tg-unistroke" loading="lazy" style="height: 640px"></iframe>
 
 <p class="demo-links">▶ <a href="/demos/web-patterns/index.html#/tg-unistroke" target="_blank" rel="noopener">Mở demo toàn màn hình ↗</a> · <a href="https://stackblitz.com/github/hunghg255/blog-hunghg/tree/master/examples/web-patterns?file=src/lib/tgUnistroke.ts" target="_blank" rel="noopener">Sửa code trên StackBlitz ↗</a> · <a href="https://github.com/hunghg255/blog-hunghg/blob/master/examples/web-patterns/src/lib/tgUnistroke.ts" target="_blank" rel="noopener">Xem source trên GitHub ↗</a></p>
 
