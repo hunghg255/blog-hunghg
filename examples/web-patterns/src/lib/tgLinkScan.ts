@@ -28,6 +28,7 @@ export function findLinks(text: string): Found[] {
     while (end > dot && text[end - 1] === '.') end--;
     const host = text.slice(start, end);
     if (start === dot || !TLDS.has(host.slice(host.lastIndexOf('.') + 1).toLowerCase())) continue;
+    if (text[start - 1] === '@') continue; // email, để bước khác lo
 
     const scheme = /https?:\/\/$/i.exec(text.slice(Math.max(0, start - 8), start));
     if (scheme) start -= scheme[0].length;

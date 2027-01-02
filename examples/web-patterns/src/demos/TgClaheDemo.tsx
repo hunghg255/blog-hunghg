@@ -40,7 +40,7 @@ export default function TgClaheDemo() {
   const views = [useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null)];
   const [photo, setPhoto] = useState(nightPhoto);
   const [amount, setAmount] = useState(1);
-  const [clip, setClip] = useState(1.25);
+  const [clip, setClip] = useState(4);
   const [took, setTook] = useState(0);
 
   useEffect(() => {
@@ -67,7 +67,7 @@ export default function TgClaheDemo() {
   return (
     <div className='page'>
       <h1>Nút làm đẹp ảnh tối</h1>
-      <p className='hint'>Chọn ảnh tối của bạn để thử. Ảnh được xử lý ngay trong trình duyệt, không gửi đi đâu.</p>
+      <p className='hint'>Chọn ảnh tối của bạn để thử. Ảnh được xử lý ngay trong trình duyệt, không gửi đi đâu. Telegram đặt trần 1,25, rất nhẹ tay.</p>
       <div className='toolbar'>
         <input type='file' accept='image/*' aria-label='Chọn ảnh' onChange={(e) => void open(e.target.files?.[0])} />
         <label>
@@ -80,7 +80,7 @@ export default function TgClaheDemo() {
       <div className='tgcl'>
         {['ảnh gốc', 'một bảng cho cả ảnh', `16 ô, có trần (${num(took, 1)} ms)`].map((label, i) => (
           <figure key={i}>
-            <canvas ref={views[i]} width={photo.width} height={photo.height} />
+            <canvas ref={views[i]} role='img' aria-label={label} width={photo.width} height={photo.height} />
             <figcaption>{label}</figcaption>
           </figure>
         ))}

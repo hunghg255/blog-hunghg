@@ -86,7 +86,7 @@
   "resultName": "series",
   "results": [
    [
-    "81 deep dives + demos",
+    "94 deep dives + demos",
     "#34d399"
    ],
    [
@@ -6509,6 +6509,1124 @@
    ],
    [
     "self-registered",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-signal.png",
+  "eyebrow": "TELEGRAM #82",
+  "title": "60 updates, one render",
+  "accent": "#2aabee",
+  "fileName": "signals.ts",
+  "codeLines": [
+   [
+    [
+     "const",
+     "#f472b6"
+    ],
+    [
+     " [",
+     "#b9b9c6"
+    ],
+    [
+     "time",
+     "#7dd3fc"
+    ],
+    [
+     ", ",
+     "#b9b9c6"
+    ],
+    [
+     "setTime",
+     "#fcd34d"
+    ],
+    [
+     "]",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  = ",
+     "#b9b9c6"
+    ],
+    [
+     "createSignal",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "0",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "time",
+     "#7dd3fc"
+    ],
+    [
+     ".",
+     "#b9b9c6"
+    ],
+    [
+     "subscribe",
+     "#fcd34d"
+    ],
+    [
+     "(draw)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// React never knows",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "300 updates",
+  "results": [
+   [
+    "57.6ms → 1ms",
+    "#34d399"
+   ],
+   [
+    "0 renders",
+    "#2aabee"
+   ],
+   [
+    "DOM only",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-frozen-props.png",
+  "eyebrow": "TELEGRAM #83",
+  "title": "Freeze what is closing",
+  "accent": "#2aabee",
+  "fileName": "freezeWhenClosed.ts",
+  "codeLines": [
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (isOpen)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  last",
+     "#7dd3fc"
+    ],
+    [
+     " = props",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "return",
+     "#f472b6"
+    ],
+    [
+     " ",
+     "#b9b9c6"
+    ],
+    [
+     "render",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  isOpen ? props : ",
+     "#b9b9c6"
+    ],
+    [
+     "last",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "200 parent renders",
+  "results": [
+   [
+    "150ms → 4ms",
+    "#34d399"
+   ],
+   [
+    "no blank text",
+    "#2aabee"
+   ],
+   [
+    "tiny hook",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-exact-write.png",
+  "eyebrow": "TELEGRAM #84",
+  "title": "Measure first, write once",
+  "accent": "#2aabee",
+  "fileName": "storer.h",
+  "codeLines": [
+   [
+    [
+     "size",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "calc",
+     "#fcd34d"
+    ],
+    [
+     "(packet)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "buffer",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "alloc",
+     "#fcd34d"
+    ],
+    [
+     "(size)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "write",
+     "#fcd34d"
+    ],
+    [
+     "(packet, buffer)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// not always faster!",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "20,000 messages",
+  "results": [
+   [
+    "2.5MB not 10.9",
+    "#34d399"
+   ],
+   [
+    "4x on small ones",
+    "#2aabee"
+   ],
+   [
+    "slower on big",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-link-scan.png",
+  "eyebrow": "TELEGRAM #85",
+  "title": "Find links by the dot",
+  "accent": "#2aabee",
+  "fileName": "MessageEntity.cpp",
+  "codeLines": [
+   [
+    [
+     "dot",
+     "#7dd3fc"
+    ],
+    [
+     " = text.",
+     "#b9b9c6"
+    ],
+    [
+     "indexOf",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "'.'",
+     "#a5e075"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// then look both ways",
+     "#a5e075"
+    ]
+   ],
+   [
+    [
+     "left",
+     "#fcd34d"
+    ],
+    [
+     "(dot)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "right",
+     "#fcd34d"
+    ],
+    [
+     "(dot)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "50,000 letters",
+  "results": [
+   [
+    "1504ms → 0ms",
+    "#34d399"
+   ],
+   [
+    "linear",
+    "#2aabee"
+   ],
+   [
+    "3.6x on chat",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-live-view.png",
+  "eyebrow": "TELEGRAM #86",
+  "title": "Live lists, no re-query",
+  "accent": "#2aabee",
+  "fileName": "ViewTracker.swift",
+  "codeLines": [
+   [
+    [
+     "for",
+     "#f472b6"
+    ],
+    [
+     " (change ",
+     "#b9b9c6"
+    ],
+    [
+     "of",
+     "#f472b6"
+    ],
+    [
+     " tx)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  if",
+     "#f472b6"
+    ],
+    [
+     " (",
+     "#b9b9c6"
+    ],
+    [
+     "matches",
+     "#fcd34d"
+    ],
+    [
+     "(change))",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "    view",
+     "#7dd3fc"
+    ],
+    [
+     ".",
+     "#b9b9c6"
+    ],
+    [
+     "replay",
+     "#fcd34d"
+    ],
+    [
+     "(change)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// refill only on a hole",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "500 transactions",
+  "results": [
+   [
+    "1811ms → 2ms",
+    "#34d399"
+   ],
+   [
+    "10 open lists",
+    "#2aabee"
+   ],
+   [
+    "100k rows",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-connection-race.png",
+  "eyebrow": "TELEGRAM #87",
+  "title": "Race, but wait a little",
+  "accent": "#2aabee",
+  "fileName": "session_private.cpp",
+  "codeLines": [
+   [
+    [
+     "race",
+     "#fcd34d"
+    ],
+    [
+     "([tcp, http, v6])",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "won",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "first",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "if",
+     "#f472b6"
+    ],
+    [
+     " (!best) ",
+     "#b9b9c6"
+    ],
+    [
+     "wait",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "2s",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "close",
+     "#fcd34d"
+    ],
+    [
+     "(the others)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "three routes",
+  "results": [
+   [
+    "first one up",
+    "#34d399"
+   ],
+   [
+    "best one kept",
+    "#2aabee"
+   ],
+   [
+    "2s at most",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-heartbeat.png",
+  "eyebrow": "TELEGRAM #88",
+  "title": "A heartbeat that stretches",
+  "accent": "#2aabee",
+  "fileName": "SessionConnection.h",
+  "codeLines": [
+   [
+    [
+     "rtt",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "max",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "2",
+     "#ff8a3d"
+    ],
+    [
+     ", ",
+     "#b9b9c6"
+    ],
+    [
+     "1.5",
+     "#ff8a3d"
+    ],
+    [
+     "r + ",
+     "#b9b9c6"
+    ],
+    [
+     "1",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "ping",
+     "#fcd34d"
+    ],
+    [
+     " after rtt",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "dead",
+     "#fcd34d"
+    ],
+    [
+     " after ",
+     "#b9b9c6"
+    ],
+    [
+     "2.5",
+     "#ff8a3d"
+    ],
+    [
+     " rtt",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// ride on other packets",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "a dead line",
+  "results": [
+   [
+    "5s, not 40s",
+    "#34d399"
+   ],
+   [
+    "slow is not dead",
+    "#2aabee"
+   ],
+   [
+    "0 extra packets",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-prefix-commit.png",
+  "eyebrow": "TELEGRAM #89",
+  "title": "Commit the prefix, not the max",
+  "accent": "#2aabee",
+  "fileName": "ChangesProcessor.h",
+  "codeLines": [
+   [
+    [
+     "done",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "7",
+     "#ff8a3d"
+    ],
+    [
+     "); ",
+     "#b9b9c6"
+    ],
+    [
+     "done",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "5",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "while",
+     "#f472b6"
+    ],
+    [
+     " (next is done)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  mark",
+     "#7dd3fc"
+    ],
+    [
+     "++",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "save",
+     "#fcd34d"
+    ],
+    [
+     "(mark)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "a crash halfway",
+  "results": [
+   [
+    "nothing lost",
+    "#34d399"
+   ],
+   [
+    "a few redone",
+    "#2aabee"
+   ],
+   [
+    "O(1) each",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-startup-parts.png",
+  "eyebrow": "TELEGRAM #90",
+  "title": "Remember what opened it",
+  "accent": "#2aabee",
+  "fileName": "streaming_reader.cpp",
+  "codeLines": [
+   [
+    [
+     "read",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "0",
+     "#ff8a3d"
+    ],
+    [
+     "); ",
+     "#b9b9c6"
+    ],
+    [
+     "read",
+     "#fcd34d"
+    ],
+    [
+     "(tail)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "player.",
+     "#b9b9c6"
+    ],
+    [
+     "started",
+     "#fcd34d"
+    ],
+    [
+     "()",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "save",
+     "#fcd34d"
+    ],
+    [
+     "(",
+     "#b9b9c6"
+    ],
+    [
+     "partsSoFar",
+     "#7dd3fc"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// next time: 1 lookup",
+     "#a5e075"
+    ]
+   ]
+  ],
+  "resultName": "open it again",
+  "results": [
+   [
+    "5 requests → 0",
+    "#34d399"
+   ],
+   [
+    "459ms → 0.3ms",
+    "#2aabee"
+   ],
+   [
+    "no MP4 parser",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-liquid-glass.png",
+  "eyebrow": "TELEGRAM #91",
+  "title": "Liquid glass in one shader",
+  "accent": "#2aabee",
+  "fileName": "liquid_glass.agsl",
+  "codeLines": [
+   [
+    [
+     "d",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "edge",
+     "#fcd34d"
+    ],
+    [
+     "(p)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "n",
+     "#7dd3fc"
+    ],
+    [
+     " = slope from d",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "ray",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "refract",
+     "#fcd34d"
+    ],
+    [
+     "(view, n)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "color",
+     "#7dd3fc"
+    ],
+    [
+     " = image[p + ray]",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "every pixel",
+  "results": [
+   [
+    "1 texture read",
+    "#34d399"
+   ],
+   [
+    "bends at the rim",
+    "#2aabee"
+   ],
+   [
+    "flat inside",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-unistroke.png",
+  "eyebrow": "TELEGRAM #92",
+  "title": "Shapes without ML",
+  "accent": "#2aabee",
+  "fileName": "ShapeDetector.java",
+  "codeLines": [
+   [
+    [
+     "p",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "resample",
+     "#fcd34d"
+    ],
+    [
+     "(stroke, ",
+     "#b9b9c6"
+    ],
+    [
+     "48",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "p",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "rotate",
+     "#fcd34d"
+    ],
+    [
+     "(p); ",
+     "#b9b9c6"
+    ],
+    [
+     "scale",
+     "#fcd34d"
+    ],
+    [
+     "(p)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "best",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "nearest",
+     "#fcd34d"
+    ],
+    [
+     "(templates)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "one stroke",
+  "results": [
+   [
+    "0.3 ms",
+    "#34d399"
+   ],
+   [
+    "24KB of data",
+    "#2aabee"
+   ],
+   [
+    "from 2007",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-clahe.png",
+  "eyebrow": "TELEGRAM #93",
+  "title": "Brighten the dark, gently",
+  "accent": "#2aabee",
+  "fileName": "image.cpp",
+  "codeLines": [
+   [
+    [
+     "for",
+     "#f472b6"
+    ],
+    [
+     " (tile ",
+     "#b9b9c6"
+    ],
+    [
+     "of",
+     "#f472b6"
+    ],
+    [
+     " ",
+     "#b9b9c6"
+    ],
+    [
+     "16",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  h",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "histogram",
+     "#fcd34d"
+    ],
+    [
+     "(tile)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "  clip",
+     "#fcd34d"
+    ],
+    [
+     "(h, ",
+     "#b9b9c6"
+    ],
+    [
+     "1.25",
+     "#ff8a3d"
+    ],
+    [
+     ")",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "blend",
+     "#fcd34d"
+    ],
+    [
+     "(4 nearest tables)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "640 × 480",
+  "results": [
+   [
+    "7 ms",
+    "#34d399"
+   ],
+   [
+    "no noisy sky",
+    "#2aabee"
+   ],
+   [
+    "no seams",
+    "#ff8a3d"
+   ]
+  ]
+ },
+ {
+  "file": "tg-quote-anchor.png",
+  "eyebrow": "TELEGRAM #94",
+  "title": "Quotes that survive edits",
+  "accent": "#2aabee",
+  "fileName": "MessageQuote.cpp",
+  "codeLines": [
+   [
+    [
+     "save",
+     "#fcd34d"
+    ],
+    [
+     "(text, offset)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "// later, after edits",
+     "#a5e075"
+    ]
+   ],
+   [
+    [
+     "left",
+     "#7dd3fc"
+    ],
+    [
+     "  = ",
+     "#b9b9c6"
+    ],
+    [
+     "lastIndexOf",
+     "#fcd34d"
+    ],
+    [
+     "(…)",
+     "#b9b9c6"
+    ]
+   ],
+   [
+    [
+     "right",
+     "#7dd3fc"
+    ],
+    [
+     " = ",
+     "#b9b9c6"
+    ],
+    [
+     "indexOf",
+     "#fcd34d"
+    ],
+    [
+     "(…)",
+     "#b9b9c6"
+    ]
+   ]
+  ],
+  "resultName": "message edited",
+  "results": [
+   [
+    "nearest match",
+    "#34d399"
+   ],
+   [
+    "2 calls",
+    "#2aabee"
+   ],
+   [
+    "-1 if gone",
     "#ff8a3d"
    ]
   ]

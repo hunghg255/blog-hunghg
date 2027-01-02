@@ -18,7 +18,7 @@ Bài mở đầu này vẽ bức tranh tổng thể: Telegram Web A được gh�
 > - Telegram Web A là client web **mã nguồn mở** của Telegram ([Ajaxy/telegram-tt](https://github.com/Ajaxy/telegram-tt), giấy phép GPL-3.0). Bản trong repo [hunghg255/codebase](https://github.com/hunghg255/codebase) là code lấy từ trình duyệt (source map), còn mang tên cũ "Telegram WebZ".
 > - Bốn mảnh chính: **teact** (React tự viết, khoảng 1.500 dòng), **teactn** (một global state duy nhất + reducer), **gramjs chạy trong Web Worker** (giao thức MTProto), và **service worker** (cache, push, phát media).
 > - Hầu hết kỹ thuật hay nằm ở chỗ các mảnh này gặp nhau: cập nhật từ worker được gom theo nhịp animation, state được lưu lúc rảnh, UI vẽ trước khi server trả lời.
-> - Series gồm 81 bài chia 12 phần: dữ liệu và đồng bộ, animation và giao diện, media/mobile/thông báo, soạn tin/media/chi tiết UI, lập lịch/worker/bộ nhớ, kỹ thuật mới của bản cuối 2026, giao thức và bảo mật, cấu trúc dữ liệu trong TDLib, đồ hoạ từ các app di động, và ba phần về hiệu năng. Mỗi bài có code viết lại và demo chạy trong bài.
+> - Series gồm 94 bài chia 15 phần: dữ liệu và đồng bộ, animation và giao diện, media/mobile/thông báo, soạn tin/media/chi tiết UI, lập lịch/worker/bộ nhớ, kỹ thuật mới của bản cuối 2026, giao thức và bảo mật, cấu trúc dữ liệu trong TDLib, đồ hoạ từ các app di động, ba phần về hiệu năng, và ba phần mới nhất về render, mạng và đồ hoạ. Mỗi bài có code viết lại và demo chạy trong bài.
 
 ## Telegram Web A là gì?
 
@@ -97,6 +97,9 @@ Danh sách đầy đủ ở cuối bài và ở [trang series](/series/telegram)
 - **Phần 10, hiệu năng khi vẽ và bố cục**: gộp lớp hoà trộn lúc đứng yên; chỉ đo vị trí khi có gì đổi; `contain` giúp chỗ nào và hại chỗ nào; tính bố cục chữ ở luồng khác; bóng đổ chín mảnh; làm mờ không phụ thuộc bán kính; cache khung hình bằng phần chênh lệch.
 - **Phần 11, hiệu năng CPU và cấu trúc dữ liệu**: bảng băm phẳng; nghìn hẹn giờ với một `setTimeout`; min max của khoảng bất kỳ; tách số 62 bit lúc đăng nhập; `Intl.DateTimeFormat` đắt thế nào; bản ghi chỉ đọc trường cần.
 - **Phần 12, hiệu năng mạng, lưu trữ và bộ nhớ**: ráp gói không chép lại; gom lần ghi vào một giao dịch; chỉ mục một phần; cuộn thẳng tới chín năm trước; thả phần nặng của dòng ở xa.
+- **Phần 13, render và tính toán**: signal cho thứ đổi 60 lần một giây; đóng băng props của hộp thoại đang đóng; đo trước rồi ghi vào đúng một vùng nhớ; tìm link bắt đầu từ dấu chấm; danh sách tự cập nhật mà không truy vấn lại.
+- **Phần 14, mạng**: đua nhiều đường kết nối nhưng biết chờ; nhịp tim co giãn theo độ trễ; mốc chỉ tiến khi phía trước đã xong; nhớ những mẩu đã mở được file.
+- **Phần 15, đồ hoạ và tương tác**: kính lỏng trong một shader; nhận ra hình vẽ tay; làm rõ ảnh tối theo vùng; trích dẫn bám chỗ cũ khi tin bị sửa.
 
 Phần 5 và 6 đọc thẳng từ repo công khai tại các commit tháng 12/2026, và mở rộng ra ngoài Web A: thêm Telegram Web K ([morethanwords/tweb](https://github.com/morethanwords/tweb)), cùng một bài từ Telegram Desktop. Link trong các bài này trỏ tới đúng commit và đúng dòng. Bản mới khác bản dump ở Phần 1 tới 4 khá nhiều, nên tên file có thể không trùng.
 
@@ -132,7 +135,7 @@ Hoặc mở thẳng trên [StackBlitz](https://stackblitz.com/github/hunghg255/b
 
 ---
 
-Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (82 bài, đọc theo thứ tự).
+Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)** (95 bài, đọc theo thứ tự).
 
 ::: spoiler Xem nhanh danh sách bài trong series
 
@@ -256,6 +259,28 @@ Bài này thuộc series **[Học từ mã nguồn Telegram](/series/telegram)**
 - [#79 Chỉ mục chỉ chứa những dòng cần tìm](/blogs/telegram-partial-index)
 - [#80 Cuộn thẳng tới chín năm trước, không tải phần ở giữa](/blogs/telegram-sparse-list)
 - [#81 Thả phần nặng của dòng đã cuộn xa](/blogs/telegram-heavy-parts)
+
+*Phần 13: render và tính toán*
+
+- [#82 Signal: đổi 60 lần một giây, không render lại](/blogs/telegram-signal)
+- [#83 Đóng băng props của hộp thoại đang đóng](/blogs/telegram-frozen-props)
+- [#84 Đo trước rồi ghi vào đúng một vùng nhớ](/blogs/telegram-exact-write)
+- [#85 Tìm link bắt đầu từ dấu chấm](/blogs/telegram-link-scan)
+- [#86 Danh sách sống không truy vấn lại](/blogs/telegram-live-view)
+
+*Phần 14: mạng*
+
+- [#87 Đua kết nối nhưng biết chờ đường tốt hơn](/blogs/telegram-connection-race)
+- [#88 Nhịp tim co giãn theo độ trễ](/blogs/telegram-heartbeat)
+- [#89 Mốc liền mạch: việc xong lộn xộn vẫn an toàn](/blogs/telegram-prefix-commit)
+- [#90 Nhớ những mẩu đã mở được file](/blogs/telegram-startup-parts)
+
+*Phần 15: đồ hoạ và tương tác*
+
+- [#91 Kính lỏng trong một shader](/blogs/telegram-liquid-glass)
+- [#92 Nhận ra hình vẽ tay không cần máy học](/blogs/telegram-unistroke)
+- [#93 Làm rõ ảnh tối theo 16 ô](/blogs/telegram-clahe)
+- [#94 Trích dẫn bám chỗ cũ khi tin bị sửa](/blogs/telegram-quote-anchor)
 
 :::
 

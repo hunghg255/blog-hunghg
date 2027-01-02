@@ -42,7 +42,7 @@ export default function TgQuoteAnchorDemo() {
         >
           Trích đoạn này
         </button>
-        <button onClick={() => setText((old) => `Mọi người lưu ý nhé!\n${old}`)}>Thêm một dòng ở đầu</button>
+        <button onClick={() => setText((old) => `Lưu ý nhé!\n${old}`)}>Thêm một dòng ở đầu</button>
         <button onClick={() => setText((old) => old.replace(/Thứ hai.*\n/, ''))}>Xoá lịch thứ hai</button>
         <button onClick={() => setText(START)}>Trả lại</button>
       </div>

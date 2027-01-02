@@ -26,7 +26,7 @@ function paintBackground(scale: number) {
 export default function TgLiquidGlassDemo() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const glass = useRef<ReturnType<typeof createGlass>>(null);
-  const [options, setOptions] = useState({ thickness: 26, index: 1.5, strength: 0.6 });
+  const [options, setOptions] = useState({ thickness: 26, index: 1.5, strength: 0.15 });
   const [position, setPosition] = useState({ x: 260, y: 180 });
   const [failed, setFailed] = useState(false);
   const scale = Math.min(2, window.devicePixelRatio || 1);
@@ -62,11 +62,11 @@ export default function TgLiquidGlassDemo() {
       <h1>Kính lỏng trong một shader</h1>
       <p className='hint'>Kéo trên ảnh để dời tấm kính. Chiết suất bằng 1 thì kính biến mất, chỉ còn viền sáng.</p>
       {failed && <p className='err'>Trình duyệt này không có WebGL.</p>}
-      <canvas ref={canvas} className='tglg' width={WIDTH * scale} height={HEIGHT * scale} onPointerDown={move} onPointerMove={move} />
+      <canvas ref={canvas} role='img' aria-label='Tấm kính kéo được trên nền ô lưới' className='tglg' width={WIDTH * scale} height={HEIGHT * scale} onPointerDown={move} onPointerMove={move} />
       <div className='toolbar tglg-tools'>
         {slider('index', 'Chiết suất', 1, 2.2, 0.05)}
         {slider('thickness', 'Bề rộng mép', 4, 58, 1)}
-        {slider('strength', 'Độ bẻ', 0, 1.5, 0.05)}
+        {slider('strength', 'Độ bẻ', 0, 0.75, 0.01)}
       </div>
     </div>
   );

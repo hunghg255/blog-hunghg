@@ -5,7 +5,7 @@ import { num } from './tgPerf';
 import './TgHeartbeatDemo.css';
 
 const SPAN = 120;
-const CUT = 60;
+const CUT = 65;
 interface Run {
   pings: { at: number; riding: boolean }[];
   detected: number | undefined;
@@ -70,7 +70,7 @@ export default function TgHeartbeatDemo() {
   return (
     <div className='page'>
       <h1>Bao lâu thì biết mạng đã đứt?</h1>
-      <p className='hint'>Hai phút trên đồng hồ ảo, mạng đứt ở giây 60. Vùng đỏ là lúc ứng dụng vẫn tưởng mình còn kết nối.</p>
+      <p className='hint'>Hai phút trên đồng hồ ảo, mạng đứt ở giây 65. Vùng đỏ là lúc ứng dụng vẫn tưởng mình còn kết nối.</p>
       <div className='toolbar'>
         <label>
           Độ trễ{' '}
@@ -93,7 +93,7 @@ export default function TgHeartbeatDemo() {
           <i className='tghb-key ping' /> ping gửi riêng <i className='tghb-key ride' /> ping đi nhờ gói khác
         </p>
       </div>
-      <div className='stats'>
+      <div className='stats tghb-stats'>
         <Stat label='được đi nhờ sau' value={`${num(beat.mayPingAfter, 1)} giây`} />
         <Stat label='phải gửi riêng sau' value={`${num(beat.mustPingAfter, 1)} giây`} />
         <Stat label='coi là đứt sau' value={`${num(beat.deadAfter, 1)} giây`} />

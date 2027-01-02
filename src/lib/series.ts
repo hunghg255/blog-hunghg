@@ -130,7 +130,7 @@ export const SERIES: Record<string, SeriesInfo> = {
     id: 'telegram',
     title: 'Học từ mã nguồn Telegram',
     description:
-      'Đi sâu vào Telegram: gửi tin lạc quan, store tự viết, animation FLIP, worker nói thẳng với worker, binlog chịu mất điện, cây Merkle, hạt chạy trên GPU, và 18 kỹ thuật hiệu năng có số đo… mỗi bài có code viết lại và demo chạy trong bài.',
+      'Đi sâu vào Telegram: gửi tin lạc quan, store tự viết, animation FLIP, worker nói thẳng với worker, binlog chịu mất điện, cây Merkle, hạt chạy trên GPU, kính lỏng bằng shader, và hơn 20 kỹ thuật hiệu năng có số đo… mỗi bài có code viết lại và demo chạy trong bài.',
     image: 'https://blog.hunghg.me/blogs/tg-series.png',
     parts: [
       { title: 'Mở đầu', from: 0, to: 0 },
@@ -146,6 +146,9 @@ export const SERIES: Record<string, SeriesInfo> = {
       { title: 'Phần 10: hiệu năng, vẽ và bố cục', from: 64, to: 70 },
       { title: 'Phần 11: hiệu năng, CPU và cấu trúc dữ liệu', from: 71, to: 76 },
       { title: 'Phần 12: hiệu năng, mạng, lưu trữ và bộ nhớ', from: 77, to: 81 },
+      { title: 'Phần 13: render và tính toán', from: 82, to: 86 },
+      { title: 'Phần 14: mạng', from: 87, to: 90 },
+      { title: 'Phần 15: đồ hoạ và tương tác', from: 91, to: 94 },
     ],
   },
   udemy: {

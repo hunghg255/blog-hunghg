@@ -90,7 +90,7 @@ export default function TgUnistrokeDemo() {
     <div className='page'>
       <h1>Vẽ nguệch ngoạc, ra hình đẹp</h1>
       <p className='hint'>Vẽ một nét liền: hình tròn, hình chữ nhật, tam giác, ngôi sao hoặc mũi tên.</p>
-      <canvas ref={canvas} className='tgun' width={WIDTH} height={HEIGHT} onPointerDown={down} onPointerMove={move} onPointerUp={up} />
+      <canvas ref={canvas} role='img' aria-label='Khung vẽ' className='tgun' width={WIDTH} height={HEIGHT} onPointerDown={down} onPointerMove={move} onPointerUp={up} />
       {scores && (
         <div className='card'>
           <b>{scores[0].score >= 0.8 ? `Nhận ra: ${scores[0].name}` : 'Không đủ giống hình nào, giữ nguyên nét vẽ'}</b> <span className='muted'>{num(took, 2)} ms</span>

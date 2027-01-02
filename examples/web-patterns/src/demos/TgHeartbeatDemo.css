@@ -8,3 +8,4 @@
 .tghb-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 8px; }
 .tghb-key:first-child { margin-left: 0; }
 .card > .hint { margin: 0; }
+.tghb-stats { margin-top: 12px; }
