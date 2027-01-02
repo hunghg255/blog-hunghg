@@ -1,0 +1,5 @@
+.tgun { display: block; width: 100%; height: auto; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: 12px; cursor: crosshair; touch-action: none; }
+.tgun-row { display: grid; grid-template-columns: 120px 1fr 44px; gap: 10px; align-items: center; margin-top: 6px; font-size: 13.5px; }
+.tgun-row i { height: 12px; border-radius: 4px; background: var(--muted); }
+.tgun-row i.ok { background: var(--ok); }
+.tgun-row em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }

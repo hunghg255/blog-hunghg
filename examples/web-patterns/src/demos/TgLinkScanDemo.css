@@ -1,0 +1,4 @@
+.tgls { width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); resize: vertical; }
+.tgls-out { margin: 8px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tgls-out mark { background: color-mix(in oklab, var(--ok) 25%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+.tgls-out mark.mention { background: color-mix(in oklab, var(--accent) 30%, transparent); }

@@ -1,0 +1,1 @@
+.tglv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.tglv button{padding:8px 4px;font-size:13px;font-variant-numeric:tabular-nums;animation:tglv .5s}@keyframes tglv{0%{background:var(--accent)}}

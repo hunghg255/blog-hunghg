@@ -1,0 +1,4 @@
+.tgcl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.tgcl figure { margin: 0; }
+.tgcl canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+.tgcl figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
